@@ -1,4 +1,6 @@
-# LLM Blackboard Swarm Compiler
+# Ivaldi
+
+> *Named after the Norse **Sons of Ívaldi** — the legendary collective of master-smiths who forged Gungnir in a mythic crafting tournament.*
 
 A general-purpose, **High-to-Low LLM-orchestrated superoptimizing compiler** built around a **4-Zone Blackboard**, **multi-island evolutionary specialists**, **deterministic Clang/LLVM + UBSan + memory-canary + `llvm-objdump` verification**, and **mandatory white-box Red-Team adversarial auditing**.
 
