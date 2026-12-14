@@ -1,0 +1,1187 @@
+{
+  "task_name": "q4_morton_box",
+  "quadrant": "Q4_MICROKERNEL",
+  "primary_label": "N=200k uint64 codes",
+  "scale_label": "N=800k uint64 codes",
+  "scale_ratio_name": "4xN/1xN",
+  "throughput_unit": "MKeys/s",
+  "python_baseline_ms": 1891.8930001091212,
+  "python_scale_ms": 7567.572000436485,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "seed_empty",
+      "source": "seed",
+      "description": "Empty n=0",
+      "inputs": {
+        "codes_b64": "",
+        "n": 0,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_empty_box_x",
+      "source": "seed",
+      "description": "Invalid/empty box x_min > x_max (unsigned sub trap!)",
+      "inputs": {
+        "codes_b64": "AAAAAAAAAAABAAAAAAAAAFVVVVVVVVVV//////////8=",
+        "n": 4,
+        "x_min": 100,
+        "x_max": 50,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_empty_box_y",
+      "source": "seed",
+      "description": "Empty box y_min > y_max",
+      "inputs": {
+        "codes_b64": "AAAAAAAAAAACAAAAAAAAAKqqqqqqqqqq//////////8=",
+        "n": 4,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 200,
+        "y_max": 100
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_full_u32_highbit",
+      "source": "seed",
+      "description": "Full uint32 range + high-bit 0xFFFFFFFFFFFFFFFF (signed cmp trap!)",
+      "inputs": {
+        "codes_b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAABVVVVVVVVVVaqqqqqqqqqqAAAAAAAAAIAAAAAAAAAAQP//////////",
+        "n": 9,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 9,
+        "hash": 14970076879386038261
+      }
+    },
+    {
+      "id": "seed_highbit_box",
+      "source": "seed",
+      "description": "Box strictly in upper half >= 0x80000000",
+      "inputs": {
+        "codes_b64": "//////////8AAAAAAAAAwFVVVVVVVVWVV1VVVVVVVdU=",
+        "n": 4,
+        "x_min": 2147483648,
+        "x_max": 4294967295,
+        "y_min": 2147483648,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 3,
+        "hash": 6018027440424182961
+      }
+    },
+    {
+      "id": "seed_xy_swap",
+      "source": "seed",
+      "description": "Asymmetric x/y box catches even/odd bit swap",
+      "inputs": {
+        "codes_b64": "ZKoCAAAAAACYVQEAAAAAAA==",
+        "n": 2,
+        "x_min": 0,
+        "x_max": 100,
+        "y_min": 400,
+        "y_max": 600
+      },
+      "expected": {
+        "count": 1,
+        "hash": 11400714819323198493
+      }
+    },
+    {
+      "id": "seed_exact_point",
+      "source": "seed",
+      "description": "Single-point box x_min==x_max, y_min==y_max",
+      "inputs": {
+        "codes_b64": "ArqO/oMAAAADuo7+gwAAAA==",
+        "n": 2,
+        "x_min": 123456,
+        "x_max": 123456,
+        "y_min": 654321,
+        "y_max": 654321
+      },
+      "expected": {
+        "count": 1,
+        "hash": 11400714819323198493
+      }
+    },
+    {
+      "id": "seed_len_1",
+      "source": "seed",
+      "description": "Tail length n=1",
+      "inputs": {
+        "codes_b64": "Egim97a43s0=",
+        "n": 1,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_len_7",
+      "source": "seed",
+      "description": "Tail length n=7",
+      "inputs": {
+        "codes_b64": "+FNfKCzjkUC3zYMj67BirQQYsXF1U8mlPXazGlpjyWowBfi0zSuJWpSV1MF2qeHaYLTGWRc+OIE=",
+        "n": 7,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 2,
+        "hash": 14727398570297873675
+      }
+    },
+    {
+      "id": "seed_len_8",
+      "source": "seed",
+      "description": "Tail length n=8",
+      "inputs": {
+        "codes_b64": "4Ap9UMj3vzIvISOhYRGWvgSqGcOqnbGW5oH+Zjx0wDLQZmEAlmZP/vVfG0NgyPgOda1nxyAkmGS4gxRBe4ennA==",
+        "n": 8,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 6,
+        "hash": 17026080507310378685
+      }
+    },
+    {
+      "id": "seed_len_9",
+      "source": "seed",
+      "description": "Tail length n=9",
+      "inputs": {
+        "codes_b64": "wBDVE7SNa2SXFRFbfxSqLR9TYFtkNfmUr9/qI9ay7xPafpaZjxIxii3D2i8UjQBVZEFlTZrKDU2Ud0tRmiaLW5KnoQ9tIzC2",
+        "n": 9,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 3,
+        "hash": 13064056694810536115
+      }
+    },
+    {
+      "id": "seed_len_15",
+      "source": "seed",
+      "description": "Tail length n=15",
+      "inputs": {
+        "codes_b64": "gqcVtRZRswjq5vffnNXr+2MH5d8C273rxiQPxSG42EFy1qGchSyMDTAtzA2v83IdqzzpzrzNHKhF1r0bBNcigPLYU3BJ2oocjKKCB8nPvpi7rcz7+2ZnYgtj1UNb2ZHjuWGQ2RAsyY8XDDVXPovsedcuPkE/S2LJ",
+        "n": 15,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 7,
+        "hash": 11886071437499527695
+      }
+    },
+    {
+      "id": "seed_len_16",
+      "source": "seed",
+      "description": "Tail length n=16",
+      "inputs": {
+        "codes_b64": "g3WgxMdcwcS+FEgYWjHNRD34yweXINWlslvmJwZMdGTxSPr6vIjvdGRx+eTt4WZLsuHNEtERWZGvf6Jlget/mgfy+nkPp/320cRKzgNngJfURXW+ZEBjqjf1MLU1UVaGQIHzEwPoyI49cXacJRltSGffdk2ZlTXnP7JRhZqEcrs=",
+        "n": 16,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 9,
+        "hash": 6503384058600512185
+      }
+    },
+    {
+      "id": "seed_len_17",
+      "source": "seed",
+      "description": "Tail length n=17",
+      "inputs": {
+        "codes_b64": "lm7sBmlfSJ7jK2Hwevv6cIpIrXbHJc6S14usNnVGM/JkfeeDupT0xL6LvX7cO7xadA6ZEBmdPo3uMdYeLyXoYzRmR0PgF6X3Fy5qJP1ofNJXA3IPWtDyGT6EnqsJFcvBBD4FWysVR0L43j05ZJXiB8x8bKbCCFin5A47z0HupxbOxofq0AeFiQ==",
+        "n": 17,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 8,
+        "hash": 10222729562012190151
+      }
+    },
+    {
+      "id": "seed_len_31",
+      "source": "seed",
+      "description": "Tail length n=31",
+      "inputs": {
+        "codes_b64": "aKTjFyeogB8XvN8q17tMvNQquifpGcGFq4p9n+/vZL89TglvuAkCTZzgjYDbvmK+ESfVsZ6LvnU/DHsFNY6N1+oCysn80cDefgqVq9722MrFXi5pP2k0K2ZPTObznCaOlaGBbaGcP5mT8TZOj8I2OpEJ7PVlyP+DhqIkVXZ/VbTehkvVPveLOYaicfsjIR/n6aOTuY2uUpM4NIqkyXqSCT1m8MOaUg30HquVawojQpIxWqwUO202T0IBhkXTrUapT1xAal2D8X3tKhEgPkHpHYS/h3CqSFYinP/T8DfWm6RahofJHbzY6Bn1Vu+EgRxifMLWqdQdPNI=",
+        "n": 31,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 14,
+        "hash": 11828782859890015854
+      }
+    },
+    {
+      "id": "seed_len_33",
+      "source": "seed",
+      "description": "Tail length n=33",
+      "inputs": {
+        "codes_b64": "fj1VtYmJtdAslTdta2fQr/XU0Yg0K/wE0i/gv76Vny26bn3JcDDAR4S8G27LKR4rkH2qGgNIzWzTadlFGKXqNFKMZRfS++hRHwY28AXhX2GMsVrZsfHFYoxaSIpE9WvWqqmMd0mIwQMN73FCnaeVsj2IFacUSeErSUixfyxD9UOZMw15DZigMB+nsYluphvLmpHA8t55Ys/4k2JW1CfT5Yp+Abf6M7ELV0c9172lnSFD203p6Nasi2Xd6TU3QkjVHg3Gx8rzYL+sTrFvMx36pHU3ez3XDf04yNyzQcNPwqMz+Ssfz/Sb2pRbAOv+geJp5V6M0To6578/Vg1dX8hpAk1OXuwN7ZX5",
+        "n": 33,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 14,
+        "hash": 6446095480991000284
+      }
+    },
+    {
+      "id": "seed_len_65",
+      "source": "seed",
+      "description": "Tail length n=65",
+      "inputs": {
+        "codes_b64": "qf3f7RpuSwz1W8SoNF1TBf/4scUUM0CrSOL6bJ+0SY/WL8n8olzGfjoZ+GJkWP95FQmiAngzKLnAu3Lf3l2pWYvD4Jpp6sIRxztvXSqB4Z9SFZebOQ6F91rpCpDc4chyH6XlPUcSTbaMOjsC+jQ0Vo6lCb3w4u5rK41ZVr1Vk9uMLmlaKwKdjbTvQ8gAXus+WmByjg/jnVqgt80omOle8qfnvnwtDJV4fvC/XOFc55ZXJzGpsXZUbv0dp1UVQW2THNBz8u7GD6rAeWd04T+a6NhDJehDONW5LwzLJmXiov1QGv4+CFegfLuoEm1uTAJ3AtOIvfoI5Ziz/udYZVFRRz+3latLJF9pLQvp/zHns02DoVJx23vYt10aDmybc++ikwmgqkupM1sIH24YScZgk3HKrkcnARbkqQOyRnM1eHW1dRlAAO9ZbXxiNEPibL1froJ3oxkEQdwV1VrhplM7RzIbLpJuLXiS3mJoUxjgN0hTaib9CWqm4vjFldQgNwjk730zzd8ia9itWlbSwg+qdrfhi55j2i1Yh9r16L+itCZtG4oLRBVvA45iF6v3dB0fKO4vj0TX6GFm+rgOzjoX0vEFEzXRcEOMvAKIyaYe9r1vrHoo/Pen/LWEOU02AazsMalMihaoX/7LunnCA/cV46GgAEYbdJdQaHa0zaeu8UCzHZUv56wsIQ==",
+        "n": 65,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 19,
+        "hash": 13523998650116928
+      }
+    },
+    {
+      "id": "seed_len_130",
+      "source": "seed",
+      "description": "Tail length n=130",
+      "inputs": {
+        "codes_b64": "Gtet6G39WVS477uOUTkQ0IpuClcjWSrUnhynUiLc7GMGq0MBKGxamx8SHt/ztg4Ny4l0b4xk8f26gdiOOnwmnHAjLcyN9g4N79OgDIh0dxx5FoMgWV/Cxn6D0D8ZhG0IT6P+egVQemyd9/MDzsCmso/M9U13xJOI/zXa9iUdzffqDiA3FllUJg6QgM8q0ezfid/V/MaGVJJ7rFZQGHzEidMU3bEay4TD29eBsaYX6E0dHuLbDWIkxHHnN8i0cHlqQwFFotkvFEzw5X3+eu59TtXByn0q495TtKOzc+wKCZBgU9VTC36SBjovEYMrdvFJhbGkVPvxHHCpXf/0j9Qo29PF/PXM8nM08cb8LQNxcohGQdSL9AKl7uUPwHHvhMu4pNht3bRObde6bBflRDlMpvDAijNNqql0BepBchwmpnlxwNWctLw3AdMceZoa+menMcKwP0GYL/mhQWYHroVGh0kcMT1rUs8p4omR1/UXWiIdgO+gCJPVkieSkG1Uar+3scUeC8SN+NgPC1XyTJJiGcWu4I8IuScRIEUeFooVVdGHGsk0urZx/+f8aFhvKShGteT+Ko5V1WwhKOucrV2prl8XqY1vviIKmNB7VpYD0HqFDHnlFx3RcTzc5VEPL+biLOdzByGElXOeBlGKXlNkhrIvFdYihUDl8Zow0YQqL1hDLDpYsQgpviG5SMqXdmfV/zPdami8Pi3e/FwbM22uUwj10D05DCPpDuzjBTAMBgWCgDQT7KuhoQMCVXdBZ9gDhoru72R91u7QH6b2bCkHr/60S4PvAtB5fy3k7qlKkaGqC+KkzvEa7jpL2V/YjUbjfAsMSKXB/0X1b5QapVMCujwhtx3M+zvOvkJtJ/qdMZefZHSL3Y5N4Hy4iWPGzZmHXt4/Kz7eX/Wl+MdDvukc27D6jnATGKiON1uepJ7nfSA1VKCMVTHvKHGOTYpI172JKKPrhKu0MlOoh0bqlL4KVRO9aS89lMStN/4tMIqGItTFSQQ3PdiXOwj7dDKS5F3X8Mi+lxikNOsGeuiMthk9zTM4tEe2hLHYuynGN8hm1mZu+oCXQRlD7p3Cm28/6q9r6qIEOLbPznfoWZqdtIOOBS0ts51pSevW4dVbE54f7F7Yt7SGYGJncVCHm6n+91ZftyqnmQgaK/DEMenTu95OS7rQcCtjTtQpQcrvTyYRB1jjg4bxcbpN2CHtHABpa0DppOKIbTDLhErh7A8bLq9/LmA8nu0DRfDh7NVmqe8wGiS0wuYwvvFUpO+K9kQdSqqX7UJdRwgJhhhCm/ohUIU9WUrmPSwkLevaxYHb3UkDPLx3/FJjY6Bf4d9j0oWqIwHkq56e2e/JuHpWluxDMHCjJnimPCfBJYrNovuLpFTWg4Y=",
+        "n": 130,
+        "x_min": 268435456,
+        "x_max": 2952790016,
+        "y_min": 536870912,
+        "y_max": 3221225472
+      },
+      "expected": {
+        "count": 43,
+        "hash": 2595456240701136657
+      }
+    },
+    {
+      "id": "red_avx512_04_0",
+      "source": "red_team",
+      "description": "Inverted x box (x_min=1 > x_max=0) with codes that fall inside the y range. The contract requires count=0, hash=0, return 0. An unguarded ra",
+      "inputs": {
+        "codes_b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA=",
+        "n": 4,
+        "x_min": 1,
+        "x_max": 0,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_avx512_04_1",
+      "source": "red_team",
+      "description": "Inverted y box straddling the sign bit (y_min=0x80000000 > y_max=0x7FFFFFFF). n=9 also exercises the vector-cleanup path plus the scalar tai",
+      "inputs": {
+        "codes_b64": "//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAMAAAAAAAAAAgAAAAAAAAABAqqqqqqqqqioAAAAAAAAAAAMAAAAAAAAA",
+        "n": 9,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 2147483648,
+        "y_max": 2147483647
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_avx512_04_3",
+      "source": "red_team",
+      "description": "n=1, full uint32 box, code=all ones (x=y=0xFFFFFFFF). The x_span+1 wrap must not cause a miss. Expected count=1, hash=1*K+0.",
+      "inputs": {
+        "codes_b64": "//////////8=",
+        "n": 1,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 1,
+        "hash": 11400714819323198485
+      }
+    },
+    {
+      "id": "red_avx512_04_4",
+      "source": "red_team",
+      "description": "Full uint32 box with n=17 (16-wide main loop plus a 1-element tail), mixing high-bit and extreme codes. Every element must match.",
+      "inputs": {
+        "codes_b64": "//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAMAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAABVVVVVVVVVFaqqqqqqqqoq/////////z///////////wAAAAAAAAAAVVVVVVVVVVWqqqqqqqqqqg==",
+        "n": 17,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 17,
+        "hash": 10315424427751516495
+      }
+    },
+    {
+      "id": "red_avx512_04_5",
+      "source": "red_team",
+      "description": "High-bit x box [0x80000000, 0xFFFFFFFF] and y box [0, 0x7FFFFFFF], n=9. A signed compare would misjudge these. Expected matches at indices 0",
+      "inputs": {
+        "codes_b64": "VVVVVVVVVVUAAAAAAAAAQFVVVVVVVVUV//////////8AAAAAAAAAAAAAAAAAAADAAAAAAAAAAIADAAAAAAAAAFVVVVVVVVVV",
+        "n": 9,
+        "x_min": 2147483648,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 2147483647
+      },
+      "expected": {
+        "count": 3,
+        "hash": 7681369315911520573
+      }
+    },
+    {
+      "id": "red_avx512_04_6",
+      "source": "red_team",
+      "description": "n=8 sign-boundary y box [0x7FFFFFFF, 0x80000000] with full x. Exercises the vector-cleanup path only. Expected matches at indices 0, 1, 5 an",
+      "inputs": {
+        "codes_b64": "qqqqqqqqqioAAAAAAAAAgAAAAAAAAAAAqqqqqqqqqqr///////////////////8/AAAAAAAAAMBVVVVVVVVVVQ==",
+        "n": 8,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 2147483647,
+        "y_max": 2147483648
+      },
+      "expected": {
+        "count": 4,
+        "hash": 16390740445785211248
+      }
+    },
+    {
+      "id": "red_avx512_04_7",
+      "source": "red_team",
+      "description": "Even/odd bit swap detector. Box is x=[1,1], y=[0,0]. Code 1 means x=1,y=0 and should match; code 2 means x=0,y=1 and should not. Only index ",
+      "inputs": {
+        "codes_b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAA=",
+        "n": 4,
+        "x_min": 1,
+        "x_max": 1,
+        "y_min": 0,
+        "y_max": 0
+      },
+      "expected": {
+        "count": 1,
+        "hash": 11400714819323198486
+      }
+    },
+    {
+      "id": "red_refine_06_0",
+      "source": "red_team",
+      "description": "Inverted x box (x_min > x_max) must return count=0, hash=0, even though every code would otherwise match. Guards against the unsigned range ",
+      "inputs": {
+        "codes_b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAA",
+        "n": 9,
+        "x_min": 5,
+        "x_max": 4,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_refine_06_1",
+      "source": "red_team",
+      "description": "Inverted y box at the extremes (y_min=0xFFFFFFFF > y_max=0) with a full x range. Must return an empty result.",
+      "inputs": {
+        "codes_b64": "//////////8AAAAAAAAAAKqqqqqqqqqqVVVVVVVVVVU=",
+        "n": 4,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 4294967295,
+        "y_max": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_refine_06_2",
+      "source": "red_team",
+      "description": "n=0 combined with an inverted box. Must return 0 with count=0 and hash=0.",
+      "inputs": {
+        "codes_b64": "",
+        "n": 0,
+        "x_min": 10,
+        "x_max": 1,
+        "y_min": 10,
+        "y_max": 1
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_refine_06_3",
+      "source": "red_team",
+      "description": "Full uint32 range on both axes. The span equals 0xFFFFFFFF, so a naive span+1 would wrap to 0. n=33 covers one 32-wide block plus a 1-elemen",
+      "inputs": {
+        "codes_b64": "//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMBVVVVVVVVVFf//////////VVVVVVVVVVWqqqqqqqqqqgAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAADAVVVVVVVVVRX//////////1VVVVVVVVVVqqqqqqqqqqoAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwFVVVVVVVVUV//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMBVVVVVVVVVFf//////////",
+        "n": 33,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 33,
+        "hash": 13227564136809491337
+      }
+    },
+    {
+      "id": "red_refine_06_4",
+      "source": "red_team",
+      "description": "High-bit x half [0x80000000, 0xFFFFFFFF]. A signed comparison would misclassify x >= 0x80000000. Expected matches: 0xFFFF.., 0x5555.., 0x400",
+      "inputs": {
+        "codes_b64": "//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMBVVVVVVVVVFQ==",
+        "n": 8,
+        "x_min": 2147483648,
+        "x_max": 4294967295,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 4,
+        "hash": 4990025626462012764
+      }
+    },
+    {
+      "id": "red_refine_06_5",
+      "source": "red_team",
+      "description": "High-bit y half [0x80000000, 0xFFFFFFFF]. Tests odd-bit masking and the unsigned compare on y. Expected matches: 0xFFFF.., 0xAAAA.., 0x8000.",
+      "inputs": {
+        "codes_b64": "//////////9VVVVVVVVVVaqqqqqqqqqqAAAAAAAAAAAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMCqqqqqqqqqKgAAAAAAAACA",
+        "n": 9,
+        "x_min": 0,
+        "x_max": 4294967295,
+        "y_min": 2147483648,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 5,
+        "hash": 1270680123050334788
+      }
+    },
+    {
+      "id": "red_refine_06_6",
+      "source": "red_team",
+      "description": "Box straddling the sign bit (x in [0x7FFFFFFF, 0x80000000]). Only x=0x7FFFFFFF and x=0x80000000 match, which is exactly where a signed compa",
+      "inputs": {
+        "codes_b64": "VVVVVVVVVRUAAAAAAAAAQFVVVVVVVVVVAAAAAAAAAAD/////////PwAAAAAAAADAVVVVVVVVVRU=",
+        "n": 7,
+        "x_min": 2147483647,
+        "x_max": 2147483648,
+        "y_min": 0,
+        "y_max": 4294967295
+      },
+      "expected": {
+        "count": 5,
+        "hash": 18054082321272548856
+      }
+    },
+    {
+      "id": "red_refine_06_7",
+      "source": "red_team",
+      "description": "Even/odd bit swap detector. code=1 means x=1,y=0 (match). code=2 means x=0,y=1 (no match). code=3 means x=1,y=1 (no match). n=1 checks that ",
+      "inputs": {
+        "codes_b64": "AQAAAAAAAAA=",
+        "n": 1,
+        "x_min": 1,
+        "x_max": 1,
+        "y_min": 0,
+        "y_max": 0
+      },
+      "expected": {
+        "count": 1,
+        "hash": 11400714819323198486
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 0,
+      "design_summary": "Straightforward scalar C translation of the Python reference using a 32-iteration bit-extraction loop, unsigned range checks, and `__builtin_popcount`, relying on Clang `-O3 -march=native` for automatic optimization.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\ss_01.c",
+      "code_sha256": "9d131ac9f85c",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 2.7149,
+        "iqr_ms": 0.17669999999999986,
+        "throughput": 73.66753839920439,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": 12.9914,
+        "scaling_ratio": 4.78522229179712,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\ss_01.c:29:9: remark: vectorized loop (vectorization width: 8, interleaved count: 2) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [],
+        "asm_total_insns": 199,
+        "asm_xmm_insns": 44,
+        "asm_ymm_insns": 82,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 11,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0x68\n1800013b0:     \tvmovdqa\txmmword ptr [rsp + 0x50], xmm11\n1800013b6:     \tvmovdqa\txmmword ptr [rsp + 0x40], xmm10\n1800013bc:     \tvmovdqa\txmmword ptr [rsp + 0x30], xmm9\n1800013c2:     \tvmovdqa\txmmword ptr [rsp + 0x20], xmm8\n1800013c8:     \tvmovdqa\txmmword ptr [rsp + 0x10], xmm7\n1800013ce:     \tvmovdqa\txmmword ptr [rsp], xmm6\n1800013d3:     \tmov\tr11, qword ptr [rsp + 0xe0]\n1800013db:     \ttest\tedx, edx\n1800013dd:     \tsets\tal\n1800013e0:     \ttest\tr11, r11\n1800013e3:     \tsete\tr10b\n1800013e7:     \tcmp\tqword ptr [rsp + 0xe8], 0x0\n1800013f0:     \tsete\tbl\n1800013f3:     \tor\tbl, r10b\n1800013f6:     \tor\tbl, al\n1800013f8:     \tmov\teax, 0xffffffff\n1800013fd:     \tjne\t0x18000172c <morton_box_kernel+0x38c>\n180001403:     \ttest\tedx, edx\n180001405:     \tsetne\tr10b\n180001409:     \ttest\trcx, rcx\n18000140c:     \tsete\tbl\n18000140f:     \ttest\tbl, r10b\n180001412:     \tjne\t0x18000172c <morton_box_kernel+0x38c>\n180001418:     \tmov\tesi, dword ptr [rsp + 0xd8]\n18000141f:     \tmov\tedi, dword ptr [rsp + 0xd0]\n180001426:     \tcmp\tr8d, r9d\n180001429:     \tseta\tr10b\n18000142d:     \tcmp\tedi, esi\n18000142f:     \tseta\tbl\n180001432:     \ttest\tedx, edx\n180001434:     \tsete\tbpl\n180001438:     \txor\teax, eax\n18000143a:     \tor\tbpl, r10b\n18000143d:     \tor\tbpl, bl\n180001440:     \tjne\t0x180001719 <morton_box_kernel+0x379>\n180001446:     \tmovabs\trbx, -0x61c8864680b583eb\n180001450:     \tmov\tr14d, edx\n180001453:     \txor\tedx, edx\n180001455:     \tvmovdqa\tymm0, ymmword ptr [rip + 0xc03] # 0x180002060 <.refptr.__xi_z+0x10>\n18000145d:     \tvmovdqa\tymm1, ymmword ptr [rip + 0xc1b] # 0x180002080 <.refptr.__xi_z+0x30>\n180001465:     \tvmovdqa\tymm2, ymmword ptr [rip + 0xc33] # 0x1800020a0 <.refptr.__xi_z+0x50>\n18000146d:     \tvmovdqa\tymm3, ymmword ptr [rip + 0xc4b] # 0x1800020c0 <.refptr.__xi_z+0x70>\n180001475:     \tvpbroadcastd\tymm4, dword ptr [rip + 0xc62] # 0x1800020e0 <.refptr.__xi_z+0x90>\n18000147e:     \tvmovdqa\tymm5, ymmword ptr [rip + 0xc7a] # 0x180002100 <.refptr.__xi_z+0xb0>\n180001486:     \tvmovdqa64\tymm16, ymmword ptr [rip + 0xc90] # 0x180002120 <.refptr.__xi_z+0xd0>\n180001490:     \tvmovdqa64\tymm17, ymmword ptr [rip + 0xca6] # 0x180002140 <.refptr.__xi_z+0xf0>\n18000149a:     \tvmovdqa64\tymm18, ymmword ptr [rip + 0xcbc] # 0x180002160 <.refptr.__xi_z+0x110>\n1800014a4:     \tvmovdqa64\tymm19, ymmword ptr [rip + 0xcd2] # 0x180002180 <.refptr.__xi_z+0x130>\n1800014ae:     \tvmovdqa64\tymm20, ymmword ptr [rip + 0xce8] # 0x1800021a0 <.refptr.__xi_z+0x150>\n1800014b8:     \tvmovdqa64\tymm21, ymmword ptr [rip + 0xcfe] # 0x1800021c0 <.refptr.__xi_z+0x170>\n1800014c2:     \tvmovdqa64\tymm22, ymmword ptr [rip + 0xd14] # 0x1800021e0 <.refptr.__xi_z+0x190>\n1800014cc:     \tvmovdqa64\tymm23, ymmword ptr [rip + 0xd2a] # 0x180002200 <.refptr.__xi_z+0x1b0>\n1800014d6:     \tvmovdqa64\tymm24, ymmword ptr [rip + 0xd40] # 0x180002220 <.refptr.__xi_z+0x1d0>\n1800014e0:     \tvmovdqa64\tymm25, ymmword ptr [rip + 0xd56] # 0x180002240 <.refptr.__xi_z+0x1f0>\n1800014ea:     \tvmovdqa64\tymm26, ymmword ptr [rip + 0xd6c] # 0x180002260 <.refptr.__xi_z+0x210>\n1800014f4:     \tvmovdqa64\tymm27, ymmword ptr [rip + 0xd82] # 0x180002280 <.refptr.__xi_z+0x230>\n1800014fe:     \tvmovdqa64\tymm28, ymmword ptr [rip + 0xd98] # 0x1800022a0 <.refptr.__xi_z+0x250>\n180001508:     \tvmovdqa64\tymm29, ymmword ptr [rip + 0xdae] # 0x1800022c0 <.refptr.__xi_z+0x270>\n180001512:     \tvmovdqa64\tymm30, ymmword ptr [rip + 0xdc4] # 0x1800022e0 <.refptr.__xi_z+0x290>\n18000151c:     \tmov\tr12, rbx\n18000151f:     \txor\tr13d, r13d\n... (129 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797245945.2656205
+    },
+    "hybrid_02": {
+      "id": "hybrid_02",
+      "parent_id": "ss_01",
+      "island": "island_morton_hybrid",
+      "role": "microarch_hybrid_architect",
+      "model_tier": "Claude-Opus-5.5-Medium",
+      "generation": 1,
+      "design_summary": "No summary provided",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c",
+      "code_sha256": "72a5866d3114",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:1:7: error: unknown type name '__m512i'\n    1 | const __m512i E = _mm512_set1_epi64(0x5555555555555555ULL);\n      |       ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:1:19: error: call to undeclared function '_mm512_set1_epi64'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n    1 | const __m512i E = _mm512_set1_epi64(0x5555555555555555ULL);\n      |                   ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:2:7: error: unknown type name '__m512i'\n    2 | const __m512i O = _mm512_set1_epi64((long long)0xAAAAAAAAAAAAAAAAULL);\n      |       ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:5:1: error: unknown type name '__m512i'\n    5 | __m512i xe = _mm512_and_si512(c, E), yo = _mm512_and_si512(c, O);\n      | ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:5:14: error: call to undeclared function '_mm512_and_si512'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n    5 | __m512i xe = _mm512_and_si512(c, E), yo = _mm512_and_si512(c, O);\n      |              ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:5:31: error: use of undeclared identifier 'c'\n    5 | __m512i xe = _mm512_and_si512(c, E), yo = _mm512_and_si512(c, O);\n      |                               ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:5:40: error: expected ';' after top level declarator\n    5 | __m512i xe = _mm512_and_si512(c, E), yo = _mm512_and_si512(c, O);\n      |                                        ^\n      |                                        ;\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:6:1: error: unknown type name '__mmask8'\n    6 | __mmask8 k = _mm512_cmp_epu64_mask(xe, vxmn, _MM_CMPINT_NLT)\n      | ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:6:14: error: call to undeclared function '_mm512_cmp_epu64_mask'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n    6 | __mmask8 k = _mm512_cmp_epu64_mask(xe, vxmn, _MM_CMPINT_NLT)\n      |              ^\nC:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_02.c:6:40: error: use of undeclared identifier 'vxmn'\n    6 | __mmask8 k = _mm512_cmp_epu64_mask(xe, vxmn, _MM_CMPINT_NLT)\n      |                                        ^~~~\nC:\\Project\\llvm\\runs\\qua",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246035.5172353
+    },
+    "bmi2_03": {
+      "id": "bmi2_03",
+      "parent_id": "ss_01",
+      "island": "island_bmi2",
+      "role": "isa_bmi2_specialist",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "4x-unrolled branchless BMI2 `_pext_u64` Morton decoder with overflow-safe 64-bit unsigned range masking, paired 64-bit `popcnt` packing (halving Port-1 `popcnt` uops), and deferred `MIX_CONST` hash factorization.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\bmi2_03.c",
+      "code_sha256": "b134b7523eb8",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.38003,
+        "iqr_ms": 0.11951,
+        "throughput": 526.2742415072495,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": 2.45425,
+        "scaling_ratio": 6.458042786095835,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\bmi2_03.c:36:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\bmi2_03.c:78:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 277,
+        "asm_xmm_insns": 25,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 28,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0x20\n1800013b0:     \tmov\trsi, qword ptr [rsp + 0xa0]\n1800013b8:     \tmov\trdi, qword ptr [rsp + 0x98]\n1800013c0:     \ttest\tedx, edx\n1800013c2:     \tsets\tal\n1800013c5:     \ttest\trdi, rdi\n1800013c8:     \tsete\tr11b\n1800013cc:     \ttest\trsi, rsi\n1800013cf:     \tsete\tr10b\n1800013d3:     \tor\tr10b, r11b\n1800013d6:     \tor\tr10b, al\n1800013d9:     \tmov\teax, 0xffffffff\n1800013de:     \tjne\t0x1800017c2 <morton_box_kernel+0x422>\n1800013e4:     \ttest\tedx, edx\n1800013e6:     \tsetne\tr11b\n1800013ea:     \ttest\trcx, rcx\n1800013ed:     \tsete\tr10b\n1800013f1:     \ttest\tr10b, r11b\n1800013f4:     \tjne\t0x1800017c2 <morton_box_kernel+0x422>\n1800013fa:     \tmov\teax, dword ptr [rsp + 0x90]\n180001401:     \ttest\tedx, edx\n180001403:     \tsetne\tbl\n180001406:     \tcmp\tr8d, r9d\n180001409:     \tsetbe\tr10b\n18000140d:     \tmov\tebp, dword ptr [rsp + 0x88]\n180001414:     \tcmp\tebp, eax\n180001416:     \tsetbe\tr11b\n18000141a:     \tand\tr11b, r10b\n18000141d:     \ttest\tr11b, bl\n180001420:     \tjne\t0x180001430 <morton_box_kernel+0x90>\n180001422:     \tmov\tqword ptr [rdi], 0x0\n180001429:     \txor\teax, eax\n18000142b:     \tjmp\t0x1800017bd <morton_box_kernel+0x41d>\n180001430:     \tvmovd\txmm0, eax\n180001434:     \tvpinsrd\txmm0, xmm0, r9d, 0x1\n18000143a:     \tvmovd\txmm1, ebp\n18000143e:     \tmov\tdword ptr [rsp + 0x4], r8d\n180001443:     \tvpinsrd\txmm3, xmm1, r8d, 0x1\n180001449:     \tvpsubd\txmm0, xmm0, xmm3\n18000144d:     \tmov\tr11d, edx\n180001450:     \tmov\trsi, r11\n180001453:     \tand\trsi, 0x7ffffffc\n18000145a:     \tje\t0x1800015fe <morton_box_kernel+0x25e>\n180001460:     \tmov\tqword ptr [rsp + 0x10], r11\n180001465:     \tvpshufd\txmm1, xmm0, 0x11        # xmm1 = xmm0[1,0,1,0]\n18000146a:     \tvpshufd\txmm2, xmm3, 0x11        # xmm2 = xmm3[1,0,1,0]\n18000146f:     \tvpbroadcastq\txmm3, xmm3\n180001474:     \tvpbroadcastq\txmm4, xmm0\n180001479:     \tmov\tr14d, 0x2\n18000147f:     \tmov\tqword ptr [rsp + 0x8], rcx\n180001484:     \txor\tr15d, r15d\n180001487:     \txor\tedi, edi\n180001489:     \txor\tebx, ebx\n18000148b:     \tnop\tdword ptr [rax + rax]\n180001490:     \tlea\trbp, [r14 - 0x1]\n180001494:     \tmov\trcx, qword ptr [rsp + 0x8]\n180001499:     \tmov\trax, qword ptr [rcx + 8*r14 - 0x10]\n18000149e:     \tmov\tr8, qword ptr [rcx + 8*r14 - 0x8]\n1800014a3:     \tmovabs\tr9, 0x5555555555555555\n1800014ad:     \tpext\trdx, rax, r9\n1800014b2:     \tmovabs\tr13, -0x5555555555555556\n1800014bc:     \tpext\trax, rax, r13\n... (207 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246040.5880623
+    },
+    "avx512_04": {
+      "id": "avx512_04",
+      "parent_id": "ss_01",
+      "island": "island_avx512",
+      "role": "avx512_bitmagic_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "Zero-decode AVX-512F + VPOPCNTDQ Morton box kernel that maps 2D bounds into interleaved 64-bit space via `_pdep_u64` for order-preserving unsigned range checks, computes `popcount(x ^ y)` directly via `vpternlogq` + `vpopcntq`, and accumulates index hashes with a 256-byte lane-sum LUT in a 2x-unrolled branchless loop.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\avx512_04.c",
+      "code_sha256": "b44c3e2032de",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.044833858267716534,
+        "iqr_ms": 0.013571653543307083,
+        "throughput": 4460.9143118073725,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": 0.3029375,
+        "scaling_ratio": 6.756891146665731,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\avx512_04.c:147:5: remark: vectorized loop (vectorization width: 4, interleaved count: 2) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\avx512_04.c:78:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 295,
+        "asm_xmm_insns": 34,
+        "asm_ymm_insns": 50,
+        "asm_zmm_insns": 43,
+        "asm_branch_insns": 20,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0x28\n1800013b0:     \tvmovdqa\txmmword ptr [rsp + 0x10], xmm7\n1800013b6:     \tvmovdqa\txmmword ptr [rsp], xmm6\n1800013bb:     \tmov\tr10, qword ptr [rsp + 0xa8]\n1800013c3:     \tmov\tr11, qword ptr [rsp + 0xa0]\n1800013cb:     \ttest\tedx, edx\n1800013cd:     \tsets\tal\n1800013d0:     \ttest\tr11, r11\n1800013d3:     \tsete\tbl\n1800013d6:     \ttest\tr10, r10\n1800013d9:     \tsete\tsil\n1800013dd:     \tor\tsil, bl\n1800013e0:     \tor\tsil, al\n1800013e3:     \tmov\teax, 0xffffffff\n1800013e8:     \tjne\t0x180001896 <morton_box_kernel+0x4f6>\n1800013ee:     \ttest\tedx, edx\n1800013f0:     \tsetne\tbl\n1800013f3:     \ttest\trcx, rcx\n1800013f6:     \tsete\tsil\n1800013fa:     \ttest\tsil, bl\n1800013fd:     \tjne\t0x180001896 <morton_box_kernel+0x4f6>\n180001403:     \tmov\tesi, dword ptr [rsp + 0x98]\n18000140a:     \ttest\tedx, edx\n18000140c:     \tsetne\tal\n18000140f:     \tcmp\tr8d, r9d\n180001412:     \tsetbe\tbl\n180001415:     \tmov\tedi, dword ptr [rsp + 0x90]\n18000141c:     \tcmp\tedi, esi\n18000141e:     \tsetbe\tbpl\n180001422:     \tand\tbpl, bl\n180001425:     \ttest\tbpl, al\n180001428:     \tjne\t0x180001438 <morton_box_kernel+0x98>\n18000142a:     \tmov\tqword ptr [r11], 0x0\n180001431:     \txor\teax, eax\n180001433:     \tjmp\t0x180001891 <morton_box_kernel+0x4f1>\n180001438:     \tmovabs\trax, 0x5555555555555555\n180001442:     \tpdep\tr8, r8, rax\n180001447:     \tpdep\tr9, r9, rax\n18000144c:     \tmovabs\trax, -0x5555555555555556\n180001456:     \tpdep\trdi, rdi, rax\n18000145b:     \tpdep\trbx, rsi, rax\n180001460:     \tsub\tr9, r8\n180001463:     \tsub\trbx, rdi\n180001466:     \tvpbroadcastq\tzmm3, r8\n18000146c:     \tvpbroadcastq\tzmm2, r9\n180001472:     \tvpbroadcastq\tzmm4, rdi\n180001478:     \tvpbroadcastq\tzmm5, rbx\n18000147e:     \tmov\tesi, edx\n180001480:     \tand\tesi, 0x7ffffff0\n180001486:     \tje\t0x1800015a5 <morton_box_kernel+0x205>\n18000148c:     \tmov\tr12d, esi\n18000148f:     \tvpxor\txmm0, xmm0, xmm0\n180001493:     \txor\tesi, esi\n180001495:     \tvpbroadcastq\tzmm16, qword ptr [rip + 0x1bc1] # 0x180003060 <.refptr.__xi_z+0x10>\n18000149f:     \tvpbroadcastq\tzmm17, qword ptr [rip + 0x1bbf] # 0x180003068 <.refptr.__xi_z+0x18>\n1800014a9:     \tlea\tr13, [rip + 0x1c00]     # 0x1800030b0 <LUT_LANE_SUM>\n1800014b0:     \tvpxor\txmm1, xmm1, xmm1\n1800014b4:     \txor\tr14d, r14d\n1800014b7:     \txor\tr15d, r15d\n1800014ba:     \tnop\tword ptr [rax + rax]\n1800014c0:     \tvmovdqu64\tzmm18, zmmword ptr [rcx + 8*rsi]\n1800014c7:     \tvmovdqu64\tzmm19, zmmword ptr [rcx + 8*rsi + 0x40]\n... (225 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 7 adversarial Red-Team attacks.",
+      "created_at": 1797246046.6509912
+    },
+    "hybrid_fix_05": {
+      "id": "hybrid_fix_05",
+      "parent_id": "hybrid_02",
+      "island": "island_morton_hybrid",
+      "role": "fast_fixer",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 1,
+      "design_summary": "No summary provided [fixed: AVX-512 8-wide bit-interleaved Morton range filtering using BMI2 `_pde]",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_fix_05.c",
+      "code_sha256": "2b13af02a1a1",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.07494375,
+        "iqr_ms": 0.012577500000000005,
+        "throughput": 2668.668167792511,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": 0.4300235294117647,
+        "scaling_ratio": 5.737950521714815,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\hybrid_fix_05.c:50:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 133,
+        "asm_xmm_insns": 7,
+        "asm_ymm_insns": 2,
+        "asm_zmm_insns": 36,
+        "asm_branch_insns": 14,
+        "asm_snippet": "1800013a0:     \tpush\trsi\n1800013a1:     \tpush\trdi\n1800013a2:     \tpush\trbp\n1800013a3:     \tpush\trbx\n1800013a4:     \tmov\tr10, qword ptr [rsp + 0x60]\n1800013a9:     \tmov\tr11, qword ptr [rsp + 0x58]\n1800013ae:     \ttest\tedx, edx\n1800013b0:     \tsets\tal\n1800013b3:     \ttest\tr11, r11\n1800013b6:     \tsete\tbl\n1800013b9:     \ttest\tr10, r10\n1800013bc:     \tsete\tsil\n1800013c0:     \tor\tsil, bl\n1800013c3:     \tor\tsil, al\n1800013c6:     \tmov\teax, 0xffffffff\n1800013cb:     \tjne\t0x1800015f8 <morton_box_kernel+0x258>\n1800013d1:     \ttest\tedx, edx\n1800013d3:     \tsetne\tbl\n1800013d6:     \ttest\trcx, rcx\n1800013d9:     \tsete\tsil\n1800013dd:     \ttest\tsil, bl\n1800013e0:     \tjne\t0x1800015f8 <morton_box_kernel+0x258>\n1800013e6:     \tmov\teax, dword ptr [rsp + 0x50]\n1800013ea:     \ttest\tedx, edx\n1800013ec:     \tsetne\tbl\n1800013ef:     \tcmp\tr8d, r9d\n1800013f2:     \tsetbe\tdil\n1800013f6:     \tmov\tesi, dword ptr [rsp + 0x48]\n1800013fa:     \tcmp\tesi, eax\n1800013fc:     \tsetbe\tbpl\n180001400:     \tand\tbpl, dil\n180001403:     \ttest\tbpl, bl\n180001406:     \tjne\t0x180001416 <morton_box_kernel+0x76>\n180001408:     \tmov\tqword ptr [r11], 0x0\n18000140f:     \txor\teax, eax\n180001411:     \tjmp\t0x1800015f3 <morton_box_kernel+0x253>\n180001416:     \tmovabs\trdi, 0x5555555555555555\n180001420:     \tpdep\tr8, r8, rdi\n180001425:     \tpdep\tr9, r9, rdi\n18000142a:     \tmovabs\trdi, -0x5555555555555556\n180001434:     \tpdep\trsi, rsi, rdi\n180001439:     \tpdep\trax, rax, rdi\n18000143e:     \tvpbroadcastq\tzmm3, r8\n180001444:     \tvpbroadcastq\tzmm1, r9\n18000144a:     \tvpbroadcastq\tzmm5, rsi\n180001450:     \tvpbroadcastq\tzmm4, rax\n180001456:     \tmov\tr8d, edx\n180001459:     \tsub\tr8d, 0x8\n18000145d:     \tjae\t0x180001480 <morton_box_kernel+0xe0>\n18000145f:     \txor\tr8d, r8d\n180001462:     \tvmovdqa64\tzmm2, zmmword ptr [rip + 0xc14] # 0x180002080 <.refptr.__xi_z+0x30>\n18000146c:     \tvpxor\txmm0, xmm0, xmm0\n180001470:     \txor\teax, eax\n180001472:     \tsub\tedx, r8d\n180001475:     \tjg\t0x180001546 <morton_box_kernel+0x1a6>\n18000147b:     \tjmp\t0x1800015cb <morton_box_kernel+0x22b>\n180001480:     \tmov\tr9d, r8d\n180001483:     \tvpxor\txmm0, xmm0, xmm0\n180001487:     \tvmovdqa64\tzmm2, zmmword ptr [rip + 0xbef] # 0x180002080 <.refptr.__xi_z+0x30>\n180001491:     \tvpbroadcastq\tzmm16, qword ptr [rip + 0xc25] # 0x1800020c0 <.refptr.__xi_z+0x70>\n18000149b:     \txor\teax, eax\n18000149d:     \tvpbroadcastq\tzmm17, qword ptr [rip + 0xc21] # 0x1800020c8 <.refptr.__xi_z+0x78>\n1800014a7:     \tvpbroadcastq\tzmm18, qword ptr [rip + 0xc1f] # 0x1800020d0 <.refptr.__xi_z+0x80>\n1800014b1:     \txor\tesi, esi\n1800014b3:     \tjmp\t0x1800014cf <morton_box_kernel+0x12f>\n1800014b5:     \tnop\tword ptr cs:[rax + rax]\n1800014c0:     \tvpaddq\tzmm2, zmm2, zmm18\n1800014c6:     \tadd\trsi, 0x8\n1800014ca:     \tcmp\trsi, r9\n1800014cd:     \tja\t0x180001535 <morton_box_kernel+0x195>\n... (63 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246059.5164251
+    },
+    "refine_06": {
+      "id": "refine_06",
+      "parent_id": "avx512_04",
+      "island": "island_avx512",
+      "role": "microarch_optimizer",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 2,
+      "design_summary": "4x-unrolled (32-wide) AVX-512F + VPOPCNTDQ Morton box kernel that halves Port-5 `vpopcntq` and Port-0 `vpsrlq` pressure by bit-packing paired `x^y` masks into disjoint even/odd lanes via merge-masked `vpternlogq`, eliminates inner-loop `imul` and scalar `popcnt` via Abel-summation prefix counting and a 2 KB bit-packed `(count<<10)|lane_sum` LUT, and suppresses dead YMM tail auto-vectorization.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\refine_06.c",
+      "code_sha256": "a9b95133f721",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.04163963414634146,
+        "iqr_ms": 0.00473109756097561,
+        "throughput": 4803.116168050492,
+        "throughput_unit": "MKeys/s",
+        "scale_median_ms": 0.5933555555555555,
+        "scaling_ratio": 14.249778311457352,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q4_morton_box\\candidates\\refine_06.c:91:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 280,
+        "asm_xmm_insns": 9,
+        "asm_ymm_insns": 2,
+        "asm_zmm_insns": 83,
+        "asm_branch_insns": 18,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tpush\trax\n1800013ad:     \tmov\tr13, qword ptr [rsp + 0x88]\n1800013b5:     \tmov\trbp, qword ptr [rsp + 0x80]\n1800013bd:     \ttest\tedx, edx\n1800013bf:     \tsets\tal\n1800013c2:     \ttest\trbp, rbp\n1800013c5:     \tsete\tr10b\n1800013c9:     \ttest\tr13, r13\n1800013cc:     \tsete\tbl\n1800013cf:     \tor\tbl, r10b\n1800013d2:     \tor\tbl, al\n1800013d4:     \tmov\teax, 0xffffffff\n1800013d9:     \tjne\t0x1800018a7 <morton_box_kernel+0x507>\n1800013df:     \ttest\tedx, edx\n1800013e1:     \tsetne\tr10b\n1800013e5:     \ttest\trcx, rcx\n1800013e8:     \tsete\tbl\n1800013eb:     \ttest\tbl, r10b\n1800013ee:     \tjne\t0x1800018a7 <morton_box_kernel+0x507>\n1800013f4:     \tmov\tr10d, dword ptr [rsp + 0x78]\n1800013f9:     \ttest\tedx, edx\n1800013fb:     \tsetne\tal\n1800013fe:     \tcmp\tr8d, r9d\n180001401:     \tsetbe\tbl\n180001404:     \tmov\tesi, dword ptr [rsp + 0x70]\n180001408:     \tcmp\tesi, r10d\n18000140b:     \tsetbe\tdil\n18000140f:     \tand\tdil, bl\n180001412:     \ttest\tdil, al\n180001415:     \tjne\t0x180001426 <morton_box_kernel+0x86>\n180001417:     \tmov\tqword ptr [rbp], 0x0\n18000141f:     \txor\teax, eax\n180001421:     \tjmp\t0x1800018a1 <morton_box_kernel+0x501>\n180001426:     \tmovabs\trax, 0x5555555555555555\n180001430:     \tpdep\tr8, r8, rax\n180001435:     \tpdep\tr9, r9, rax\n18000143a:     \tmovabs\tr11, -0x5555555555555556\n180001444:     \tpdep\trsi, rsi, r11\n180001449:     \tpdep\trbx, r10, r11\n18000144e:     \tsub\tr9, r8\n180001451:     \tsub\trbx, rsi\n180001454:     \tvpbroadcastq\tzmm3, r8\n18000145a:     \tvpbroadcastq\tzmm2, r9\n180001460:     \tmov\tqword ptr [rsp], rsi\n180001464:     \tvpbroadcastq\tzmm4, rsi\n18000146a:     \tvpbroadcastq\tzmm5, rbx\n180001470:     \tmov\tr10d, edx\n180001473:     \tand\tr10d, 0x7fffffe0\n18000147a:     \tje\t0x1800016ec <morton_box_kernel+0x34c>\n180001480:     \tmov\tr15d, r10d\n180001483:     \tvpxor\txmm0, xmm0, xmm0\n180001487:     \tvpbroadcastq\tzmm16, qword ptr [rip + 0x1bcf] # 0x180003060 <.refptr.__xi_z+0x10>\n180001491:     \tvpbroadcastq\tzmm17, qword ptr [rip + 0x1bcd] # 0x180003068 <.refptr.__xi_z+0x18>\n18000149b:     \txor\tr12d, r12d\n18000149e:     \tlea\trsi, [rip + 0x1bcb]     # 0x180003070 <LUT_PACKED>\n1800014a5:     \tvpxor\txmm1, xmm1, xmm1\n1800014a9:     \txor\tr14d, r14d\n1800014ac:     \txor\tebp, ebp\n1800014ae:     \txor\tr13d, r13d\n1800014b1:     \tnop\tword ptr cs:[rax + rax]\n1800014c0:     \tmov\tr10, r14\n1800014c3:     \tvmovdqu64\tzmm18, zmmword ptr [rcx + 8*r12]\n... (210 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 8 adversarial Red-Team attacks.",
+      "created_at": 1797246306.1007292
+    }
+  },
+  "diagnostics": {
+    "single_shot": {
+      "target_candidate_id": "ss_01",
+      "island": "single_shot",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (82 YMM, 0 ZMM insns; 2.715ms, 73.7 MKeys/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 199 insns, 11 branches, 82 YMM, 0 ZMM.",
+        "Scaling 4xN/1xN = 4.79x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_morton_hybrid": {
+      "target_candidate_id": "hybrid_fix_05",
+      "island": "island_morton_hybrid",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (2 YMM, 36 ZMM insns; 0.075ms, 2668.7 MKeys/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 133 insns, 14 branches, 2 YMM, 36 ZMM.",
+        "Scaling 4xN/1xN = 5.74x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_bmi2": {
+      "target_candidate_id": "bmi2_03",
+      "island": "island_bmi2",
+      "bottleneck_type": "SIMD",
+      "headline": "Scalar execution only (0 YMM / 0 ZMM SIMD instructions on AVX-512 Tiger Lake CPU; current 0.380ms, 526.3 MKeys/s)",
+      "evidence": [
+        "Static ASM: 277 insns, 28 branches, 0 YMM, 0 ZMM.",
+        "Clang missed vectorization: ['C:\\\\Project\\\\llvm\\\\runs\\\\quad01_q4_morton_box\\\\candidates\\\\bmi2_03.c:36:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]', 'C:\\\\Project\\\\llvm\\\\runs\\\\quad01_q4_morton_box\\\\candidates\\\\bmi2_03.c:78:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]']",
+        "Target CPU supports AVX2, BMI2, POPCNT, and AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ."
+      ],
+      "recommended_role": "simd_architect"
+    },
+    "island_avx512": {
+      "target_candidate_id": "refine_06",
+      "island": "island_avx512",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (2 YMM, 83 ZMM insns; 0.042ms, 4803.1 MKeys/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 280 insns, 18 branches, 2 YMM, 83 ZMM.",
+        "Scaling 4xN/1xN = 14.25x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    }
+  },
+  "dead_ends": [],
+  "events": [
+    {
+      "ts": 1797245924.655,
+      "kind": "counterexample_added",
+      "id": "seed_empty",
+      "source": "seed",
+      "desc": "Empty n=0"
+    },
+    {
+      "ts": 1797245924.657,
+      "kind": "counterexample_added",
+      "id": "seed_empty_box_x",
+      "source": "seed",
+      "desc": "Invalid/empty box x_min > x_max (unsigned sub trap!)"
+    },
+    {
+      "ts": 1797245924.659,
+      "kind": "counterexample_added",
+      "id": "seed_empty_box_y",
+      "source": "seed",
+      "desc": "Empty box y_min > y_max"
+    },
+    {
+      "ts": 1797245924.661,
+      "kind": "counterexample_added",
+      "id": "seed_full_u32_highbit",
+      "source": "seed",
+      "desc": "Full uint32 range + high-bit 0xFFFFFFFFFFFFFFFF (signed cmp trap!)"
+    },
+    {
+      "ts": 1797245924.662,
+      "kind": "counterexample_added",
+      "id": "seed_highbit_box",
+      "source": "seed",
+      "desc": "Box strictly in upper half >= 0x80000000"
+    },
+    {
+      "ts": 1797245924.664,
+      "kind": "counterexample_added",
+      "id": "seed_xy_swap",
+      "source": "seed",
+      "desc": "Asymmetric x/y box catches even/odd bit swap"
+    },
+    {
+      "ts": 1797245924.665,
+      "kind": "counterexample_added",
+      "id": "seed_exact_point",
+      "source": "seed",
+      "desc": "Single-point box x_min==x_max, y_min==y_max"
+    },
+    {
+      "ts": 1797245924.667,
+      "kind": "counterexample_added",
+      "id": "seed_len_1",
+      "source": "seed",
+      "desc": "Tail length n=1"
+    },
+    {
+      "ts": 1797245924.669,
+      "kind": "counterexample_added",
+      "id": "seed_len_7",
+      "source": "seed",
+      "desc": "Tail length n=7"
+    },
+    {
+      "ts": 1797245924.673,
+      "kind": "counterexample_added",
+      "id": "seed_len_8",
+      "source": "seed",
+      "desc": "Tail length n=8"
+    },
+    {
+      "ts": 1797245924.675,
+      "kind": "counterexample_added",
+      "id": "seed_len_9",
+      "source": "seed",
+      "desc": "Tail length n=9"
+    },
+    {
+      "ts": 1797245924.677,
+      "kind": "counterexample_added",
+      "id": "seed_len_15",
+      "source": "seed",
+      "desc": "Tail length n=15"
+    },
+    {
+      "ts": 1797245924.679,
+      "kind": "counterexample_added",
+      "id": "seed_len_16",
+      "source": "seed",
+      "desc": "Tail length n=16"
+    },
+    {
+      "ts": 1797245924.681,
+      "kind": "counterexample_added",
+      "id": "seed_len_17",
+      "source": "seed",
+      "desc": "Tail length n=17"
+    },
+    {
+      "ts": 1797245924.683,
+      "kind": "counterexample_added",
+      "id": "seed_len_31",
+      "source": "seed",
+      "desc": "Tail length n=31"
+    },
+    {
+      "ts": 1797245924.685,
+      "kind": "counterexample_added",
+      "id": "seed_len_33",
+      "source": "seed",
+      "desc": "Tail length n=33"
+    },
+    {
+      "ts": 1797245924.687,
+      "kind": "counterexample_added",
+      "id": "seed_len_65",
+      "source": "seed",
+      "desc": "Tail length n=65"
+    },
+    {
+      "ts": 1797245924.69,
+      "kind": "counterexample_added",
+      "id": "seed_len_130",
+      "source": "seed",
+      "desc": "Tail length n=130"
+    },
+    {
+      "ts": 1797245945.266,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 2.7149,
+      "scale_ms": 12.9914,
+      "scaling_ratio": 4.78522229179712,
+      "ymm": 82,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246035.517,
+      "kind": "candidate_evaluated",
+      "id": "hybrid_02",
+      "parent_id": "ss_01",
+      "island": "island_morton_hybrid",
+      "role": "microarch_hybrid_architect",
+      "valid": false,
+      "median_ms": null,
+      "scale_ms": null,
+      "scaling_ratio": null,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246040.588,
+      "kind": "candidate_evaluated",
+      "id": "bmi2_03",
+      "parent_id": "ss_01",
+      "island": "island_bmi2",
+      "role": "isa_bmi2_specialist",
+      "valid": true,
+      "median_ms": 0.38003,
+      "scale_ms": 2.45425,
+      "scaling_ratio": 6.458042786095835,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246046.651,
+      "kind": "candidate_evaluated",
+      "id": "avx512_04",
+      "parent_id": "ss_01",
+      "island": "island_avx512",
+      "role": "avx512_bitmagic_architect",
+      "valid": true,
+      "median_ms": 0.044833858267716534,
+      "scale_ms": 0.3029375,
+      "scaling_ratio": 6.756891146665731,
+      "ymm": 50,
+      "zmm": 43
+    },
+    {
+      "ts": 1797246059.516,
+      "kind": "candidate_evaluated",
+      "id": "hybrid_fix_05",
+      "parent_id": "hybrid_02",
+      "island": "island_morton_hybrid",
+      "role": "fast_fixer",
+      "valid": true,
+      "median_ms": 0.07494375,
+      "scale_ms": 0.4300235294117647,
+      "scaling_ratio": 5.737950521714815,
+      "ymm": 2,
+      "zmm": 36
+    },
+    {
+      "ts": 1797246111.928,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_0",
+      "source": "red_team",
+      "desc": "Inverted x box (x_min=1 > x_max=0) with codes that fall inside the y range. The contract requires count=0, hash=0, return 0. An unguarded ra"
+    },
+    {
+      "ts": 1797246111.931,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_1",
+      "source": "red_team",
+      "desc": "Inverted y box straddling the sign bit (y_min=0x80000000 > y_max=0x7FFFFFFF). n=9 also exercises the vector-cleanup path plus the scalar tai"
+    },
+    {
+      "ts": 1797246111.935,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_3",
+      "source": "red_team",
+      "desc": "n=1, full uint32 box, code=all ones (x=y=0xFFFFFFFF). The x_span+1 wrap must not cause a miss. Expected count=1, hash=1*K+0."
+    },
+    {
+      "ts": 1797246111.938,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_4",
+      "source": "red_team",
+      "desc": "Full uint32 box with n=17 (16-wide main loop plus a 1-element tail), mixing high-bit and extreme codes. Every element must match."
+    },
+    {
+      "ts": 1797246111.941,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_5",
+      "source": "red_team",
+      "desc": "High-bit x box [0x80000000, 0xFFFFFFFF] and y box [0, 0x7FFFFFFF], n=9. A signed compare would misjudge these. Expected matches at indices 0"
+    },
+    {
+      "ts": 1797246111.943,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_6",
+      "source": "red_team",
+      "desc": "n=8 sign-boundary y box [0x7FFFFFFF, 0x80000000] with full x. Exercises the vector-cleanup path only. Expected matches at indices 0, 1, 5 an"
+    },
+    {
+      "ts": 1797246111.946,
+      "kind": "counterexample_added",
+      "id": "red_avx512_04_7",
+      "source": "red_team",
+      "desc": "Even/odd bit swap detector. Box is x=[1,1], y=[0,0]. Code 1 means x=1,y=0 and should match; code 2 means x=0,y=1 and should not. Only index "
+    },
+    {
+      "ts": 1797246306.101,
+      "kind": "candidate_evaluated",
+      "id": "refine_06",
+      "parent_id": "avx512_04",
+      "island": "island_avx512",
+      "role": "microarch_optimizer",
+      "valid": true,
+      "median_ms": 0.04163963414634146,
+      "scale_ms": 0.5933555555555555,
+      "scaling_ratio": 14.249778311457352,
+      "ymm": 2,
+      "zmm": 83
+    },
+    {
+      "ts": 1797246356.448,
+      "kind": "llm_error",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "tier": "frontier",
+      "error": "Bridge exit 1: Invoke-WebRequest : The request was aborted: The operation has timed out.\nAt C:\\Users\\19765\\.gemini\\config\\skills\\flash-subagent-offload\\scripts\\invoke_neon_low.ps1:141 char:20\n+ ...  $webResp = Invoke-WebRequest -Uri \"http://$addr/exa.language_server_ ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : InvalidOperation: (Sys"
+    },
+    {
+      "ts": 1797246425.72,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_0",
+      "source": "red_team",
+      "desc": "Inverted x box (x_min > x_max) must return count=0, hash=0, even though every code would otherwise match. Guards against the unsigned range "
+    },
+    {
+      "ts": 1797246425.722,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_1",
+      "source": "red_team",
+      "desc": "Inverted y box at the extremes (y_min=0xFFFFFFFF > y_max=0) with a full x range. Must return an empty result."
+    },
+    {
+      "ts": 1797246425.726,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_2",
+      "source": "red_team",
+      "desc": "n=0 combined with an inverted box. Must return 0 with count=0 and hash=0."
+    },
+    {
+      "ts": 1797246425.73,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_3",
+      "source": "red_team",
+      "desc": "Full uint32 range on both axes. The span equals 0xFFFFFFFF, so a naive span+1 would wrap to 0. n=33 covers one 32-wide block plus a 1-elemen"
+    },
+    {
+      "ts": 1797246425.734,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_4",
+      "source": "red_team",
+      "desc": "High-bit x half [0x80000000, 0xFFFFFFFF]. A signed comparison would misclassify x >= 0x80000000. Expected matches: 0xFFFF.., 0x5555.., 0x400"
+    },
+    {
+      "ts": 1797246425.737,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_5",
+      "source": "red_team",
+      "desc": "High-bit y half [0x80000000, 0xFFFFFFFF]. Tests odd-bit masking and the unsigned compare on y. Expected matches: 0xFFFF.., 0xAAAA.., 0x8000."
+    },
+    {
+      "ts": 1797246425.741,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_6",
+      "source": "red_team",
+      "desc": "Box straddling the sign bit (x in [0x7FFFFFFF, 0x80000000]). Only x=0x7FFFFFFF and x=0x80000000 match, which is exactly where a signed compa"
+    },
+    {
+      "ts": 1797246425.744,
+      "kind": "counterexample_added",
+      "id": "red_refine_06_7",
+      "source": "red_team",
+      "desc": "Even/odd bit swap detector. code=1 means x=1,y=0 (match). code=2 means x=0,y=1 (no match). code=3 means x=1,y=1 (no match). n=1 checks that "
+    }
+  ]
+}

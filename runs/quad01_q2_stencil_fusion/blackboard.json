@@ -1,0 +1,1103 @@
+{
+  "task_name": "q2_stencil_fusion",
+  "quadrant": "Q2_SIMD_MEMORY",
+  "primary_label": "512x256 RGB8 (393 KB)",
+  "scale_label": "1024x512 RGB8 (1.5 MB)",
+  "scale_ratio_name": "4xPix/1xPix",
+  "throughput_unit": "MPix/s",
+  "python_baseline_ms": 118.22649999521673,
+  "python_scale_ms": 513.1375000346452,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "seed_empty",
+      "source": "seed",
+      "description": "0x0 image",
+      "inputs": {
+        "rgb_hex": "",
+        "width": 0,
+        "height": 0,
+        "thresh": 10
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_narrow",
+      "source": "seed",
+      "description": "2x5 image (no interior)",
+      "inputs": {
+        "rgb_hex": "000000000000000000000000000000000000000000000000000000000000",
+        "width": 2,
+        "height": 5,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_short",
+      "source": "seed",
+      "description": "5x2 image (no interior)",
+      "inputs": {
+        "rgb_hex": "000000000000000000000000000000000000000000000000000000000000",
+        "width": 5,
+        "height": 2,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_min3x3_white",
+      "source": "seed",
+      "description": "3x3 all 255 (int16 65280 overflow trap!)",
+      "inputs": {
+        "rgb_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "width": 3,
+        "height": 3,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 1,
+        "hash": 1663341875487337577
+      }
+    },
+    {
+      "id": "seed_max_sobel",
+      "source": "seed",
+      "description": "5x5 sharp 0/255 step (max Sobel mag & high-G=255)",
+      "inputs": {
+        "rgb_hex": "000000000000ffffffffffffffffff000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "width": 5,
+        "height": 5,
+        "thresh": 500
+      },
+      "expected": {
+        "count": 4,
+        "hash": 13306735003898700972
+      }
+    },
+    {
+      "id": "seed_thresh_zero",
+      "source": "seed",
+      "description": "19x7 thresh=0 (every interior pixel hits)",
+      "inputs": {
+        "rgb_hex": "f3ad006c41a89a8647b901dea99f89b56a0bc764b11326460ce3228e2f6910d4e073e8b9dc02acb0bd8202833243f34701987bbb4e56fbe0aa1ce6ef8a90e4130511018d18ef6dc1db51ef6bd7192d6b7c0ec35088d390f9ac96b82c72e9e93d06ebcf4a55151f74ff66c222f18253c002d218766eb54bc391dfe02cbeedfb7241b935a1bdcf14b554e760aee1a95bad876f97dbfdcda5e72ad64a54faaa4325eed5714820da544a362f9d6c99a15efc6830eae9ade11deef2f49950170c05f853d3f9824213815d746bc5186b9171256fd18096f74c12830e950c9c7d4f45d5bef03b174ec094898b0aa4dcf8ceb00304fb7327eacb71cd42ea56661a1197ccd622501938a5d0b41c125a0e2485bca2d197af345e617227c3d6586dc6630e6915ff4e06bba84b76700a99d7672d8bd82da2015d0c1a9de7377483d3351510d2a1308b60b0f1a778a2e0f0bef502242d9a35e49301291b649da48d875f4e83fbb16006c708354d29cb26c7cdfc2aeb29df9f03aa28f49972b7194bcdf8f94b23ee90a1a09afccf76187a474c587990",
+        "width": 19,
+        "height": 7,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 85,
+        "hash": 12978500661703234951
+      }
+    },
+    {
+      "id": "seed_thresh_max",
+      "source": "seed",
+      "description": "19x7 thresh=2041 (zero hits)",
+      "inputs": {
+        "rgb_hex": "db2e55df6f226ee1c4a165f5282f8294d7bd6162511daa50cec0ff1f8f12a57560cb9b9bcd5a7c8454161bd806bdd85a2e99022545bbd766e970d26880751943414bac917e525021c3a44ba359b0e6dac6bde6086759d7ff6f8ee35827bdc2672373d6fce19467e45c4d474a33c02cf350e189853ac98e6440d4ab78ab4afcaa2b83f8c5deca9196118f24d055dbdc8b68280ff4db1e6d70b4c79c3bbc6b68741007174b8e167c054c4015e0fe9f29ab82b1491f2ef2fe5694dfeb8e526aa90ff6242c03726b89d3e851ee0bcce6d860a968c3bd1696d49a5581c94e7dd5203859c43858d3e7d729b872feb2b20682e97aa52e1040548c1f5d87e270b5225b1caa802ada0f05a77283050181a95ea19b4cb8299f4c5101271e980b9a6251bf60505c79c6bed630d8ba1f46aad7c5f47a151fe4d2e3fe8dbe15001b157fcd2de39de09f9e12835ea1f980497fde30672137d1a0c56100144c366d93cf2776837b365725d4404086a241023a1a28dc02b619cb287d84a0efcf4f898260546fdf4fd42be8de8ba4134c7ed0cd39a159e9",
+        "width": 19,
+        "height": 7,
+        "thresh": 2041
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "seed_dim_3x3",
+      "source": "seed",
+      "description": "Non-aligned dim 3x3, thresh=50",
+      "inputs": {
+        "rgb_hex": "f14189c55b116d124b0bdfbf60974ab461de9ae8ed6311bc1f7ff9",
+        "width": 3,
+        "height": 3,
+        "thresh": 50
+      },
+      "expected": {
+        "count": 1,
+        "hash": 1663341875487337617
+      }
+    },
+    {
+      "id": "seed_dim_4x4",
+      "source": "seed",
+      "description": "Non-aligned dim 4x4, thresh=80",
+      "inputs": {
+        "rgb_hex": "acd87ebf3cf1e5d6c922f992a67aef153cc19e21a77f68a4b431e006196aa7734be06158462b0dd4881865a23bbb763c",
+        "width": 4,
+        "height": 4,
+        "thresh": 80
+      },
+      "expected": {
+        "count": 4,
+        "hash": 242678309088165486
+      }
+    },
+    {
+      "id": "seed_dim_15x5",
+      "source": "seed",
+      "description": "Non-aligned dim 15x5, thresh=100",
+      "inputs": {
+        "rgb_hex": "dfc83f929f699611e8e95b7f8cef73724236c34af75edbe2831908c19da14dbf96c3a591a5618fd7f90ea6a645423359a6ec360245bb748d4da9c029c577f340b0eaf1d951c7c07893274df31a3930278325f8f6e79addb86b34702a82f3769bf911929dd47c2e848ce5a32d92143c7f8b7816bec8df43e7b3066e4d82de51ef6dd36c3bb7a52f1c8c78f304432121887b3a5634049c29933c1f7d1271f9e7dc1ecb783168a10d85dda5c434c143d80a7330c62f73e6f441997f75bb33b93be090076d68b2b9fd3234ef53277cac9f08b6d3d58704546fb582885a68a5eca4b568",
+        "width": 15,
+        "height": 5,
+        "thresh": 100
+      },
+      "expected": {
+        "count": 36,
+        "hash": 8043790488039244547
+      }
+    },
+    {
+      "id": "seed_dim_16x5",
+      "source": "seed",
+      "description": "Non-aligned dim 16x5, thresh=100",
+      "inputs": {
+        "rgb_hex": "5c236b8d3d979afc29760e09e65a5a2ba24e6ea29549ade52850e8b109dd0753a933132c638d972e72ec2690a78c577a2ad86f59fb9a0bf1ccbab66ebab147819b64d54f2597a10e6ae6554ac34fce357f161dfd36b7b72200803b44e90d7e60cdd435c2bb9d446fe2fa3250b8e08aa0c7f85bce8735857bf50a804e9f39083316f7d12f66d9cca307a7062134bcd1caf4c70e47c75445b3dccf5eb27af284a0fed6a756478eceae223e969c1f3c258a5f14b3fd2bf22ef88a93660340e77789b80cae62e90b7385c5227595f83cc9fef021db1cdd8ed203b918d08ff5ab1769c3bc7f3a26b841f0937d53be554bae72",
+        "width": 16,
+        "height": 5,
+        "thresh": 100
+      },
+      "expected": {
+        "count": 40,
+        "hash": 18301926338181247846
+      }
+    },
+    {
+      "id": "seed_dim_17x5",
+      "source": "seed",
+      "description": "Non-aligned dim 17x5, thresh=100",
+      "inputs": {
+        "rgb_hex": "0df66609478a78e3e505658489e8875f4675b8d1a9de5ad168e9ebe52308991eded2f177a2231d0bf8f1c0756d68bb27e62d27a45556f18e7a2f8110a375edf3d0338e75701db05dfa771a60e4b897ebf6571ffc5af6b4e3027c8b278fb51924a7a5ed6e32bd53c171e834adc1e5905f2359abe19e75ffa5ce4f6fecdf351f32ff4443d67a9d3b1f9bceadcd8a5a3b9a704f60468251e68502e2b4fa8aba0075f7d0bebb4c0425a695cb9a03636b443e6e3ac80bf3ea94d9512fdd815197c43388c6c7f7213b6c96d2e0fcd336a03b75715d91e28c11a1c2ded22dc1351a0bb190f1ff2886df2dbcca55bd27ae7835fe7f48309a4057bd9d2cdafb2cb36d9a",
+        "width": 17,
+        "height": 5,
+        "thresh": 100
+      },
+      "expected": {
+        "count": 40,
+        "hash": 2003880758135363613
+      }
+    },
+    {
+      "id": "seed_dim_31x6",
+      "source": "seed",
+      "description": "Non-aligned dim 31x6, thresh=120",
+      "inputs": {
+        "rgb_hex": "51e00f3a458ae38a495521df2748b3120536eb0c031331a19d481271d6e3ba8c961a2d3e705477099f72508d150aaefcb1aea05f5fe0926d524c095da0196d1c2efee72d81c8f2eb9e9ff20c9a17afe7aec0f5f8c2af469b5989351f728fd21a4fc2b70c3ec85de688eacd31169c93d67171cb3bf291fc01ba0d836baac1e9f3649f9472dd8e5ee22472f20179e0ca7f1dce6f56181db38eecf3389fcad5f34d86c8c7f034b2bf2b118751f4d15ba0f86e287dffe2a36a139246608f0436f39575a98064eb109252770d1041cb3f1cd557c88f051fc8d75e6006e10ee155526a4c6667a6e30f92a84d078ba647baba425e5c2ecc26ca7a6227a5fec6dd6bfc65966f7fc0fc17a54964ea6eb55a01d41c2a672b59043b6628d4e3435d2dec36628bab1ddc8c68fcec78d6d5798b8a6bf85e0e76ac73823c66a897c766479ef6e971600ad579361e82d99ac7db70a12ffca34d2d41771ec155a23a95de8c8d43edf8d0e8138483924f0279654246080808f21ce9010d306649a488711edd6e7059a5a2b750499248d5f3f49b4f361789799ab437e1153c15a3a3f33e00e652e4ded0ac71eec1218179f540cccf64b3aec300b319be4f379846257bea36d7f484e690c832ca121cf981f6cb7c59f706a10ebe85f73ee22ef7779a8ac2c0f806b45b11114a507dd4d7e6c8c7186e8af6e0efef0cca0f3227d4ba7c286d91c3fdbddf28ab770681b7d269210cecccb82c79896735fd0f7e9164e7743cdd2549c82245586c58c6c5b8d1cfb43f8572bb8c",
+        "width": 31,
+        "height": 6,
+        "thresh": 120
+      },
+      "expected": {
+        "count": 101,
+        "hash": 12816966344515772007
+      }
+    },
+    {
+      "id": "seed_dim_32x6",
+      "source": "seed",
+      "description": "Non-aligned dim 32x6, thresh=120",
+      "inputs": {
+        "rgb_hex": "4da4d4d88e0e67ee1198b1b9313c814a7bedbe68274330f782649b3605bb5dfc21c8f62900676e9fa777730eedbe9e9b4504508bb73a6aac789a6f51d9f1c2d50fafaf5d2771696237841aa9e6d079b8cbd33f24e818cbae4b1c7397b2ba33db9b5c3dcac5ccd94da828ecc14ddf2b7474593b737bc4bc8c27f5f7b61f5e2fbe2a4b58addae9aa92b154255c349c3480453dd509774ef127cc051bb828a79a912dd721909c896d4833d5a9353e82e868c93498bdd715a64cf4a985b4ad1f12026a73d35c30e3b0e99eb760838cecc9429eb3512074fa12fba7b6559eba66e08363bda20a3906bf0462b79792ae81abfb296ef031646dfab384e1080b45737ffaca8ca85f48bee285a0292e8ae9cb8d562a568373fa36efb3bfcb172229504754a089f2b9050b7a077eac10d1558409355a6c02a6c866c01d4234216f70633b03d765bab912c473c651bc72d12e46a42983b477500d3b0c9c587993e81b292ea8ccbe60860cfd4ce5306cb48aa47cde2f2391295d5f240da5070405e3b5fdafad48c86d66d06e722f97e1f5e79c5e0c9bce78eb305dba23d06e3e1bf7ca5621e612f4c22be42d5eee8e6df5902ac8017ef3cf0bfad7e5476fac95c5cd04f1e166e207f53158ce9c16736324c05107a63103395ec2c86d9bdf7a7a2ac65e61c3f8db2f5e0853e6dedb50a54062a3b51f52d4d8917eb1b6d378345fa0b40685446f7cb033049fd06eec697eeed5634e8b5b3a055ac582f0c56f3e958f1c856a8c56cc0ebd3d51860ff33896d546ee450a23926b40eff95291361e493a69ff697d8c",
+        "width": 32,
+        "height": 6,
+        "thresh": 120
+      },
+      "expected": {
+        "count": 99,
+        "hash": 7041617213179749640
+      }
+    },
+    {
+      "id": "seed_dim_33x6",
+      "source": "seed",
+      "description": "Non-aligned dim 33x6, thresh=120",
+      "inputs": {
+        "rgb_hex": "2bb9670ec53a3334df13d5d45c08ac7399eebc1eb7bf7fd5381e711f4d82e5d6fe7a5bde75e46624e1a1f95669ab743d809087a8a48b327c4c383cf922486fe9e9c092768d5fb506b69c4c0e8f3a4136e6fd0d3354fa4924aa4834609958d18d7f18522c495a6672f3b0a2b00d1975e0326b68bcd0a4d0cbac3fa7c1d8ea8189b2866fb1d7d4bb267ce27e7bf255c234ce83f11bf81be8a07d74d97648605ff394f52afe5f16a25978182d7a27a10c836840f7fec2eeba5229162cf1a90baa31ad5977506e47747e344c195228a3d0eb8915bacb3d82202304a443fd9092d42f23f4a6f923c4f61f63e77406a593eb4651460389a099e454c63d58b3e31eb7cf9c89ed58734f8a71bbc9008653b75669369f4a261f4d04c6db8da2f26f989b28766c33bbabc08f82f6fb1acdae9ba2bbb9db0fb8a79eafa787dc51b4ceff295596d1d022dd0285df42884edb7c850ea9754e6bb9eb836fa3e3e59d5d2aea9998581b10f5e9bdff9ccfe31eaef148d6ad629eb0f490227677c8d61cc0269e8259698f98583f0ebfb57ff506a4cd342b7ef2f30999d5906a937228284a86092091df797eab2e8f3e6fda2c581d33405931d8041ef7a6ee935b410be4bd7392e05a076ed7e2f0f547f12d467433d8e7f2473b382d3dec7e66c83bc77d57cbb238a08fe75c59c85ddddd656966f8231c8e6d7211aa0fda0e69d9146d8ca7689d5b7f10d33cb71d05091da5319c17fdd112a8e3a31ab014dd37f6a4b20e73e6bca7a260514886adbc2712b64d9d0919a95b307138df8b9c18e9d8d0c410cae0dd6e1487bd169a01f4ea1b85c26978904780c7c771",
+        "width": 33,
+        "height": 6,
+        "thresh": 120
+      },
+      "expected": {
+        "count": 100,
+        "hash": 12680506899817048738
+      }
+    },
+    {
+      "id": "seed_dim_63x5",
+      "source": "seed",
+      "description": "Non-aligned dim 63x5, thresh=150",
+      "inputs": {
+        "rgb_hex": "8282421a6696658fdbe6e758d7a1b0cf94879275123f1775c7533ff9921298b5bd3540e6defa1491dc93639e8588110ddcc5c6714c40a7d12c87505e7fcd8d3bf301d6cef77a82e9d24e2d2518cc436c65037f516b0459b51dd097527605325634b42f7d83d1db8dc8ae7acdd9783a44d8e803bb37d8ec5e625ecdc736f3a18dac56a213e07f6bec10fbf0c73b09b3ca38833e411bf08dd675601e45937aa8ae50d1bb9f9e78769faced342b2ad8928c59d48b23b5807b00ec408fae1ac4b2e44d51bbd0f83f053d0cc5fb78bc9383e98034ffd664de732e0b3caf6b3d10d15e62862ad74281cb258153b17d9b1910775f933e900f9da63549166161dbd19c7324e7efc328b3e9e540268bf5a45443886bc33a3eb0d455fa26d58a9eaaee3c20ac9de1aa6eb3674a743035315be0b86677555dd83aef8b4207228dab2628422d5e4fcf34af52520c52952f44c5508f1def4b1cbd7a3eed1ced0099145c998443468c9e894eaa0520233ca51487f5c62ae0213c0e3aa730fa39e953187836b4c94bc54ea5cbb64cb91cf0ebb12948242e0f28d4bcd6175698001570e63fe4326bc49f99b90dd90bb0da3e191ba795c84788cc34baaf54360332ad9942705004bab432dcc289a326cde44cc4f72e252cf7900ea51a8cb98f01a08aa56a9347a6152b35ae7843036c9de32bf2bde2e823632b96ad9574a4192b96d01858a565e21cd795b785492cf6f77de09689b435195049c9b92967e7a5049ba637488fe5f4e8217330281c6663c206bbcfd8e2d09647b7639dbe214bd2561d2606c0073b5c6584900ca9af1e9d599fca32b22a763acffbd72b88ba8b8234fcc7df1cff5a0a3b19b2bc14285f5d77701a933598bcf8e14de811bad3bdeeb3c5f7dc13ab6704e278b49e6474bb2bdd8e88990e7c01fd62e1e61ca9e3e7258039d5ef4ec47e17819301c583e2aad641d4a4023bf4a870f8f2ddee9a4cfa91da9f0754632e78bb1cac18461a1dcde64928804bc222933e915c31f67ea68bcacc837efa48ad2dedbb95fc69066c6e0e20f648a2d1dd237eaa7bd05bf3b923936dfbf8a7cf500581851af0654bb0a62aaa81c716d572dda44936c733059e64e0b8d963b1e1e2e1ea7d617f4d6f7ea67a48d08ceeab27c6f7e32b2c81a867c9a5f37d1f37a33483e46590703841a5cc512798704de96bb420721937ea2a12f4e33ebd7451fdab01df8490a4e91d7a455e41a1391fa6e40c2d4df3cd12185b34ad43e80d63b647350593b35d24b09d2d2bb698ddd95f59fd02a379e0867b0c71231dfe7d2431909030d1b598526eb17fbd96df4fa3da0633b78854",
+        "width": 63,
+        "height": 5,
+        "thresh": 150
+      },
+      "expected": {
+        "count": 145,
+        "hash": 15933939158136978300
+      }
+    },
+    {
+      "id": "seed_dim_64x5",
+      "source": "seed",
+      "description": "Non-aligned dim 64x5, thresh=150",
+      "inputs": {
+        "rgb_hex": "c8371afd181d0cd79aa2881761b46138a180f9340e4becba50eca91a169da80f6caac5d0c5a61712e5426fe8c348971ff15f42b0444339535ca7bc954ed1304f19fedd401392f4b41e093a7e49968551286ea11d292b7180fc335bba709952a9ca234ea63232ae7f14c4284af9567ae3982bbacf39ca52e4227ff73e88bb2efbf921b277b38d23a01d6280eeef1f501bb2eb968649ea861df13cecb631224ce00d051276e8a86c7993cb8067001ff767bfdbf4a72bee4cd10d88636f8a0883a3a8c08475a88997dc28480c5344253f2e30c98deca926cbaca706a0af7c24ddb259381eaebe4e6cc71809a5d038e8e5a17d5522499b2ff37f193ac3ff797a01ef91c328d804eff1c0bc672111710867051a7a7677fab690b95eb69136f8256b3999717ff90484a7ae74fa9a61ec1cd7250ecab6434c40491ae56932198c7408cc07c306d22e2d49b5dfd99942d933815182b1b723dc22b6e81ce4b0754c487683b4a03e704ad6d13087f46ed2e69f822638a6eb31bc93ae73b6124f6e44d7eeb7785854d3db61ba6f29e41da7083adc5b091977dd81a74b001ae927f10a5bea72f7be0c08ecb1462e38f8c54faebc7cbdd48160bd16462256128e4d31754e4b56963e5e192904944e005d1bf4d34fdd55bffaf4acf725a29e07d882f22138eba49aef2057561b1150bd49bcc86eee3b17d195f7fcb608c8f45a9a2f0fd046f8249845d88ef547ea4c247026b04e7b1a53ada3b7a94c93a8036b2ded618fba607fe687ae6ab94b1d2d515dccca8eef088f863dc9b7fa27cd9db50174fc7696a29636f36391e2c462b29b2f06d3f0c0b10026f8d353379ea22499a7292616ebffa7560c42cb4283157bd104ab448ef5376cafc3cd48443f172322656c103b26d4833c817f77c6a8d0adcc7383b40c2f9c80070b4f0444f62fe1f1c38514e75f4792ff4e8bcb33edcb5658b66c19a5536113256671bc9a5b263707ab4e07daae090cbcc8a2b4e3e76a13cdeb1c35885331061f62656e1870e9059bfd11fc558dd663a19daefc4a685f9588bb51246a511fac99d4e730e46c41adf7a50fe6a00b651131b09563d1af870750f8ea789bc146334cdccf377719f5f409b6b974e8a362a6c4155956551a80469a32ed16fe12164a0c3988d2d83c7fd57cc1275ba35ec96a1dae9d3be86dad165d5f1c5417d23cfee5c89b4629ed68b784934e089bcc798b7b0094337b0f5bda0cfb118a4649d0f21265f1395aef2682207ea78e3109ab1ab37ffe93b6a11cca863e7b134dd7451043e4402be699f953fdaf0ba090f01d4752350367f2a749b68440bdbfc9428fa9ddad1d54b7e81edfe5e6b2edebb63759",
+        "width": 64,
+        "height": 5,
+        "thresh": 150
+      },
+      "expected": {
+        "count": 148,
+        "hash": 17160854702227920906
+      }
+    },
+    {
+      "id": "seed_dim_65x5",
+      "source": "seed",
+      "description": "Non-aligned dim 65x5, thresh=150",
+      "inputs": {
+        "rgb_hex": "ef2a7e6170c03e9508af0e9f749f8f017498f0452ea27716f0e47499c0b93e79b0790ecd0fdc0c9db1b5b5fb17859a5ff2d83f4f30d04490ca065b291f0946ebcc5e0c967dc4a022d02a2d22137ce4f6a69de39487753a6d8683c20ddc4efc2b3657c01f893036170fbf4162d47a5d77d5f176431029dd1497cc868c21a3dd7c4266494f5f02a3d6d7e6a3caa6a0df78ee49c3387adf01ff69998ead553ab344d624f45f3cf533fd6a2d3f2f3c2d53a152c6387362ca809c9038ca93a9871ec73b8c3f9adb3f22b7ed33f67705ced28d48b92c62232f13031dd6fa2a8a674722200370a0506991e13672518d6c615a57a100275e3cf4209c35d6ddcaca1eca9cdd12305f6f9d10cba3481df798bdd25762f112f720265820fd40702a253a3b685789e13a5584940d1d45eec9ed5b65edef108ee9fe2b42715890c9fe50b5bde8d35d3f7e807d5cc3e42a14b3cea434205db9deba107b4a4a344a052156e429bb5c5c5bb4595a8d0571cd17d276c9996fbaca220a4bbef994a52d57a3d41fdc8216e749f3c80100d840f1a9c24694acfc3746f477408e5ca48cb2ff4bd73da01f2d7615b8cba4ef0968c462ebf45f635307d303edd80e10516c0a88c3d4e8b4b1ee0e163a4c8024670373db573359777789fd1f1e8cb27cf4f0a1aa82b565273e55fc739d1611183cc8c9e60caa535c3b20d36215f6d7a836bb7344d63ed79331893f442594a46404bcef5d60f3d4b42a66bbddf0325f2cbf6118cf54e09715ff9cee16ab59349b12e137a09ea9e56c5bb0602a6321bb711e035504b3e33b5a261714b57c7396531ce740c3d154608d0af771213d0b809253daf961ae7c2ca788f75691537407b6fedbf863db6e5a7dcaf93c9cc9c8c1360a5862148abd32e5ea43b52b0ed26d0439d3fa781428421fa273aa5947984ccce72c740e52ae1953020a049c06832777f9b5bfc6c413084f78e1306f86d97d7e27db6f0229a247f66e089a17fd7e80aac827d899986a38c30519549e2beae010502e5d1d6c652a32a49735a0e96cb22c98f81180aae3138e470b690c7a9cbd314c9fcce7941f6f3c561bd3e80c1588f71a103e0bc2269a860a6827e7bb23e54d8bc9646f8442b710cc658788d256389d3531222078f4e5afbf5325971c559958b45a94e72db9b816dd4f0404be99d958f9211fd1c5c082e84d17495d62dd8ed28bcd46e379c926bc1eb0d0aae45df9980aa7a288aa52e28844984f399b9ac76cbe9a12822c3ba6a166950322c1ae65f35b9d26d91efbcb3859e1137ed334da4f7f901ef692e4a7a230c2cfa12f894017360eb2871245f5de0f314dc286bb142eb8ef19d567505744bb8f3e6c6007f2f6574ebc5482a37a9e",
+        "width": 65,
+        "height": 5,
+        "thresh": 150
+      },
+      "expected": {
+        "count": 146,
+        "hash": 14734071611346279372
+      }
+    },
+    {
+      "id": "seed_dim_97x8",
+      "source": "seed",
+      "description": "Non-aligned dim 97x8, thresh=90",
+      "inputs": {
+        "rgb_hex": "49dfcb0ab2addcbb3ef4c9537554f922a2b5d1c8db4a363d48731c912b4bf51b3f592c5b223f7bc94567eb042fd4cc970cd0c58b39db1a8fec21ed7496a237efd6b107913ec7d07ce9b86e296e29720863b797f9255ad612cc0ef2e660af52d92a115c2f95572059eda7a88652f7513d5f585a4a4ad7cee07c61fb24741f2084435137b47bb523dbcbb9bcef8dce8b97bbc3ff4b2529efde2a8ecf4b57013e675947fdde28bfc28bcc6df5c8adbac8e3ddf31dca92814af986335329c7f5a3d685b7570682e5aa413826edd0598a7e96d9aadabb80eca16fd88da0837d5dc001353848da0c00532786682fab10426567e672c53111627f1387eb5d75b2995be14b2d2a73163ba25617e4ac573347aba984928d2cc0df766a91229093944b6457de545f98d8b341aced2d3a46561572a40295c6b287cfe919e560df523c2527d94bdc1fb0e4d1594cb2c72cfbd6afb78c2c37cfadcffcea9fb6f57032f4df949d51a8c22ffef0b96b35f381ea2d3c6bf7bc6d0d43a26bfaf98ff1009780ff57bcac6b98e0f4274c3c9954e7635c306cd931eafb1eb76a446f019d44cc79804eab5f39090a38232e8e0b197c3d1835a52a5c83009524b8b07a2785b4aa92a7af2b319bbd55c7d2918ab12649e6b44aed4d08ac6d40640be57f75e86cb4d0340e7cbc353ecb91ee974c0a6eb0d4a0595f9b6039d7b96767e8a40631bb6c7214b29611295b4a0d06285a7b3081687ef65254f209d2fd6307d00e1ee80efe9e366678d2c9d94a7f7f570df3c275205657aadba4de7bb0f6144b32735dcf42a0f6def71c2f8d55bb45911be78fd13be090197a28dbc403a56ed11f0b541639d7cb3f11d064bb710615c7593bd46e0993acff859ac0e77c13d6446c2ab511c121dd335189cd42f5cdf7e13d6d2bdf95cd9707a9eedae54c27eaf6fe884af6b5833155e2a074684d7af20ff225c093187cedfe86dbace7e2157197fef72477d15d50f4118afac1263521d75780fabee34833e68b1b60df25f4b849e5e78bfcfc94e96c633d0e1474a740d010b5c1db052a680937875ce122368541b73afb28a9bb1a74471a34f707b3b0886a6c6d1c1255458ea3f38214b54336aba28fd861b0b409f6f644e1989b5a0e4b84fe22bdb1262c53ad6a8c25c5dfbf075f6f44349f4ad9229b8c9c40074824730d1a59739de5cd7d764744f3e17fdff8730aaf6ae1d19d4abaca2f81f56b3e885694c2aef049e13cc54b68b8eba6d9ee5e52ea62c017bfceefda9848756ce9d18a61880b0a1b1d20218ffb1cdfd9f1507d84764a98128a8da1184deded9513ddee999d725ddbbcd9620a0fbe06592a5b61ed1197acc732322c32b1fb817e26d9670913bac14580ef554aae7f2e2767b1f4bb763e1fbb07b23f87a4500ad712eaebd55e799cfbd5767ffb41b15cc49e55d0a6d406e3771e4fe4b09ec0e1efbb6216aec1627749ecbb7b260711ee05a60d62ee8b3760edb6be37edabc661e8baca1b63317f938498f9cb1ab10c436c34d5d8ea48a76b82a12e0ba77268d4dc7ace0e89d3c956a2954cac333890a31d9ce358ab2a982d8fa70988d11c5dc11ab4a4e618c1546564c4edbd4ac19a15bc54f389fec1b203c7842f017acd3ef0ac796257bfafc9788eefcbfea7d66949df41b8cbebe851e2facb7659e4a043a263e6852a247c77e02ce1587e869fcf6f69927c2c3f0755cd0fe4d092b70e93f1b9abf3fe3b7b1ab35162da4b7574e144a0bcb5ad7a08e934136f1325b6e5edd7e3107ce2032f88ffd8564a3aabcbd11bc127b3d6978152fd481d4430e90aa38858432f7c1032dd254c1495677bbe1e7e8c42241bd46c33110dd06a660f78312d0e8e6ea267eefda3c952a3967afc6605d4ac168884b53a8bdeddd61ac2d2f1773b2dc8f14229f106d068d263e3ddb4904832a0f25284ba119aec23ea6f1be32f576f499551b778365815509e50a200fcbdfa5b8076f75c4a9596026371168fc2825d7aac89a681c82ee2f24c5f4276ab98ddda46bc2624d3a2b278f36c400a6b260cdf4fe920db619ead3356edffb7232a1a50a9025d9c4eb7a14d29652190344162360b10a3514ea64298e0219ca22d6b0c14b482e4dd847b492346759e898e118d572afca63b8981c7c911bc114c13aa0a6b8eb1d5faefae58f47c2d58d49f9283486b0a174b20c1a51eed63e30837dfbbfd85fe5f0d986fb51d9fc4225fce32297e9fde0185890628ca00d862f1f7c7db4b50321fa90571025f132b36e0d903a1016c88a8982b2b9111a39944a707f38a8133f2d347f80e6af138917ace1f541af338fc8972b375d4917bed3e76bc79b76db77ec072cbef23d38af9c88c8fccb01165ef7c12379f55949ffb95e43a5c985b76cc8e92ecaf118271a4f175637e35cf935e4d79bdcb62a756f144b2c4f1e7a31084ffa35f92ceb3b812349bc7a79e08800c89d0c4a4ba2de7d7a9cd6e537befd036763d077cb6c9f2b6da21e0445631d40b437088039a5fb3225bfaa64f95b73c1ea0b967a81a4997f94191c77d1e0658727eff1235908ea8b6a07886c17b61333cbbfc462a9a86bc90ef1a6ed414d36c99ff0fd63a288794e15d1243ce4da3e1eae8fe24957db8c8ba51c9a67399e93fa37e7075c7ac0ccab95244e2b497e473b903f5f2c2ab5c8f8cdf483cc87f356088051e1e724e3f71101a475aaf8dfe6cbb88791e548558e676518afa710644acdc9fbc70bd72a8a9ed648f10a5b8aa3e4d9071717a69b54e948510884f5ec5d3400ddf29f0360a5889b2377d6cf8b604bba87b615d2fa91c7fe418570aee11028cbaa9792f908deaf6333351d41b2b24b4344f3d3e3a0282d66c736fa39966961e0fabb54f4b5f1727aeba8027a99d2759d7fc0b2e98896fd8b8189fb0cc442902f23eba4dc9e254ad09249e1a301de563345f94840dd2ea495bbc83e9e229e30e119beb83ec3a5b8d511d59b83a1ed25101d8360b5d5e549a38d0d82d3eaf0bfbca48ec6287481593a8ab6d67e6fafeefc6858a48b706686018376d2057e8856d227f3d745bf6578f523f1efd624bb574a379ce2ee9e203120dca792001a7d1bd87d102fafada6b10318a5f113d979187531ad7df63ed5d465a76f50d9d05ca35d8ffcb6d282eb9a98afa28c7cec0177fddd56e5e78220829aaa8b6220d7f6e4c995d048360d2fc0552fe8ba0ac3535c8fcef0f053330bc69396083a6219a34046d9d4f93b84761435b1f98682fcf5743a0a609fa02a1abd329e3f78647994fbe390554289aa3cd6c059b72d207a355",
+        "width": 97,
+        "height": 8,
+        "thresh": 90
+      },
+      "expected": {
+        "count": 514,
+        "hash": 14495093677251503791
+      }
+    },
+    {
+      "id": "red_simd_05_0",
+      "source": "red_team",
+      "description": "Degenerate empty image (width=0,height=0). The NULL-rgb check is skipped, so the guard must return 0 with count=0 and hash=0. Code path veri",
+      "inputs": {
+        "rgb_hex": "",
+        "width": 0,
+        "height": 0,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_simd_05_1",
+      "source": "red_team",
+      "description": "width>0 but height=0 (zero-byte buffer). Must not dereference rgb. Expected return 0, count=0, hash=0.",
+      "inputs": {
+        "rgb_hex": "",
+        "width": 64,
+        "height": 0,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_simd_05_2",
+      "source": "red_team",
+      "description": "width=2 < 3 with height=5: early-exit path. Expected count=0, hash=0, and no buffer reads.",
+      "inputs": {
+        "rgb_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "width": 2,
+        "height": 5,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_simd_05_4",
+      "source": "red_team",
+      "description": "True max Sobel magnitude. Note: |gx|+|gy| <= 1530, not 2040, because max(|gx+gy|,|gx-gy|) <= 6*255. The L-shaped corner gives mag=1530. thre",
+      "inputs": {
+        "rgb_hex": "000000000000000000000000000000ffffff000000ffffffffffff",
+        "width": 3,
+        "height": 3,
+        "thresh": 1530
+      },
+      "expected": {
+        "count": 1,
+        "hash": 1663341875487336851
+      }
+    },
+    {
+      "id": "red_simd_05_5",
+      "source": "red_team",
+      "description": "Same max-magnitude corner with thresh=1531, one above the true max. Expected count=0, hash=0. Checks for an off-by-one in signed cmpge_epi16",
+      "inputs": {
+        "rgb_hex": "000000000000000000000000000000ffffff000000ffffffffffff",
+        "width": 3,
+        "height": 3,
+        "thresh": 1531
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_simd_05_6",
+      "source": "red_team",
+      "description": "thresh=2041 > 2040 triggers the early-return shortcut. Expected count=0, hash=0. The shortcut is semantically safe since max mag is 1530.",
+      "inputs": {
+        "rgb_hex": "000000000000000000000000000000ffffff000000ffffffffffff",
+        "width": 3,
+        "height": 3,
+        "thresh": 2041
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_simd_05_7",
+      "source": "red_team",
+      "description": "Pure-green columns isolate the 150*G term (as signed int8, 150 would be -106). The code uses mullo_epi16 on zero-extended G, so Y(0,255,0)=3",
+      "inputs": {
+        "rgb_hex": "00000000ff0000ff0000000000ff0000ff0000000000ff0000ff00",
+        "width": 3,
+        "height": 3,
+        "thresh": 596
+      },
+      "expected": {
+        "count": 1,
+        "hash": 1663341875487338045
+      }
+    },
+    {
+      "id": "red_xover_07_1",
+      "source": "red_team",
+      "description": "Zero width with nonzero height: rgb may be empty; must hit the degenerate early exit without reading the buffer",
+      "inputs": {
+        "rgb_hex": "",
+        "width": 0,
+        "height": 5,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    },
+    {
+      "id": "red_xover_07_3",
+      "source": "red_team",
+      "description": "height=2 < 3: degenerate early exit with an all-white buffer",
+      "inputs": {
+        "rgb_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "width": 5,
+        "height": 2,
+        "thresh": 0
+      },
+      "expected": {
+        "count": 0,
+        "hash": 0
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 0,
+      "design_summary": "Direct, faithful scalar C translation of the 3-stage RGB-to-luma, 3x3 Sobel gradient magnitude, and thresholded hash accumulation pipeline using a temporary `uint8_t` grayscale buffer so Clang `-O3 -march=native` provides a clean single-shot baseline.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\ss_01.c",
+      "code_sha256": "91af46e40be4",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.15962222222222222,
+        "iqr_ms": 0.030794444444444485,
+        "throughput": 821.1387999443128,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": 0.6133166666666666,
+        "scaling_ratio": 3.8423012668801335,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\ss_01.c:35:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\ss_01.c:52:9: remark: vectorized loop (vectorization width: 4, interleaved count: 2) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [],
+        "asm_total_insns": 418,
+        "asm_xmm_insns": 119,
+        "asm_ymm_insns": 68,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 30,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0x118\n1800013b3:     \tvmovdqa\txmmword ptr [rsp + 0x100], xmm13\n1800013bc:     \tvmovdqa\txmmword ptr [rsp + 0xf0], xmm12\n1800013c5:     \tvmovdqa\txmmword ptr [rsp + 0xe0], xmm11\n1800013ce:     \tvmovdqa\txmmword ptr [rsp + 0xd0], xmm10\n1800013d7:     \tvmovdqa\txmmword ptr [rsp + 0xc0], xmm9\n1800013e0:     \tvmovdqa\txmmword ptr [rsp + 0xb0], xmm8\n1800013e9:     \tvmovdqa\txmmword ptr [rsp + 0xa0], xmm7\n1800013f2:     \tvmovdqa\txmmword ptr [rsp + 0x90], xmm6\n1800013fb:     \tmov\tr11, qword ptr [rsp + 0x188]\n180001403:     \tmov\trsi, qword ptr [rsp + 0x180]\n18000140b:     \tcmp\tedx, 0x2001\n180001411:     \tsetae\tal\n180001414:     \tcmp\tr8d, 0x2001\n18000141b:     \tsetae\tr10b\n18000141f:     \tor\tr10b, al\n180001422:     \ttest\tr9d, r9d\n180001425:     \tsets\tal\n180001428:     \tor\tal, r10b\n18000142b:     \ttest\trsi, rsi\n18000142e:     \tsete\tr10b\n180001432:     \tor\tr10b, al\n180001435:     \ttest\tr11, r11\n180001438:     \tsete\tal\n18000143b:     \tor\tal, r10b\n18000143e:     \tmov\tedi, 0xffffffff\n180001443:     \tjne\t0x180001b95 <stencil_fusion_kernel+0x7f5>\n180001449:     \ttest\trcx, rcx\n18000144c:     \tjne\t0x18000145b <stencil_fusion_kernel+0xbb>\n18000144e:     \ttest\tedx, edx\n180001450:     \tje\t0x18000145b <stencil_fusion_kernel+0xbb>\n180001452:     \ttest\tr8d, r8d\n180001455:     \tjne\t0x180001b95 <stencil_fusion_kernel+0x7f5>\n18000145b:     \tcmp\tedx, 0x3\n18000145e:     \tsetb\tal\n180001461:     \tcmp\tr8d, 0x3\n180001465:     \tsetb\tr10b\n180001469:     \txor\tebx, ebx\n18000146b:     \tor\tr10b, al\n18000146e:     \tje\t0x180001478 <stencil_fusion_kernel+0xd8>\n180001470:     \txor\tr15d, r15d\n180001473:     \tjmp\t0x180001b8d <stencil_fusion_kernel+0x7ed>\n180001478:     \tmov\trbx, rcx\n18000147b:     \tmov\tr14d, r9d\n18000147e:     \tmov\teax, edx\n180001480:     \tmov\tesi, r8d\n180001483:     \tmov\tqword ptr [rsp + 0x48], rsi\n180001488:     \tmov\tqword ptr [rsp + 0x38], rax\n18000148d:     \timul\trsi, rax\n180001491:     \tmov\trcx, rsi\n180001494:     \tcall\t0x1800022d0 <malloc>\n180001499:     \ttest\trax, rax\n18000149c:     \tje\t0x180001b95 <stencil_fusion_kernel+0x7f5>\n1800014a2:     \tmovabs\tr8, 0x3fffffffffffffe0\n1800014ac:     \tcmp\trsi, 0x20\n1800014b0:     \tmov\tdword ptr [rsp + 0x2c], r14d\n1800014b5:     \tjae\t0x1800014c1 <stencil_fusion_kernel+0x121>\n1800014b7:     \txor\tedi, edi\n1800014b9:     \tmov\trdx, rbx\n1800014bc:     \tjmp\t0x18000161c <stencil_fusion_kernel+0x27c>\n1800014c1:     \tmov\trdi, rsi\n1800014c4:     \tand\trdi, r8\n... (348 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797245942.4801493
+    },
+    "tiled_02": {
+      "id": "tiled_02",
+      "parent_id": "ss_01",
+      "island": "island_tiled",
+      "role": "cache_tiling_architect",
+      "model_tier": "Claude-Opus-5.5-Medium",
+      "generation": 1,
+      "design_summary": "No summary provided",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_02.c",
+      "code_sha256": "eaa6cf5a63b2",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": false,
+        "ubsan_error": "Exit code 1: Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"C:\\Project\\llvm\\compiler_swarm\\worker.py\", line 122, in <module>\n    main()\n  File \"C:\\Project\\llvm\\compiler_swarm\\worker.py\", line 113, in main\n    res = run_verify(bench_id, dll_path, data_path)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Project\\llvm\\compiler_swarm\\worker.py\", line 18, in run_verify\n    fn = spec.bind_dll(lib)\n         ^^^^^^^^^^^^^^^^^^\n  File \"C:\\Project\\llvm\\compiler_swarm\\benchmarks\\stencil_fusion.py\", line 321, in bind_dll\n    fn = dll.stencil_fusion_kernel\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\19765\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\ctypes\\__init__.py\", line 392, in __getattr__\n    func = self.__getitem__(name)\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\19765\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\ctypes\\__init__.py\", line 397, in __getitem__\n    func = self._FuncPtr((name_or_ordinal, self))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: function 'stencil_fusion_kernel' not found",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246028.1140153
+    },
+    "fusion_03": {
+      "id": "fusion_03",
+      "parent_id": "ss_01",
+      "island": "island_fusion",
+      "role": "memory_fusion_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "Single-pass streaming 3-row L1-resident rolling ring buffer fusing AVX-512VBMI 64-pixel AoS RGB8-to-luma deinterleaving (`vpermt2b`/`vpermb` + exact `uint16_t` arithmetic) with 32-pixel AVX-512BW 3x3 Sobel and branchless masked 64-bit additive-progression hash accumulation.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c",
+      "code_sha256": "6e28ba00ed6e",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.0589037037037037,
+        "iqr_ms": 0.00891296296296297,
+        "throughput": 2225.1911468812878,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": 0.1841914285714286,
+        "scaling_ratio": 3.126992311008911,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:127:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:127:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:238:9: remark: vectorized loop (vectorization width: 4, interleaved count: 2) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:127:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:94:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:94:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:193:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\fusion_03.c:94:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1009,
+        "asm_xmm_insns": 206,
+        "asm_ymm_insns": 88,
+        "asm_zmm_insns": 256,
+        "asm_branch_insns": 67,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x6238\n1800013b1:     \tcall\t0x180002f9c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x61a0], xmm15\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x6190], xmm14\n1800013d1:     \tvmovdqa\txmmword ptr [rbp + 0x6180], xmm13\n1800013d9:     \tvmovdqa\txmmword ptr [rbp + 0x6170], xmm12\n1800013e1:     \tvmovdqa\txmmword ptr [rbp + 0x6160], xmm11\n1800013e9:     \tvmovdqa\txmmword ptr [rbp + 0x6150], xmm10\n1800013f1:     \tvmovdqa\txmmword ptr [rbp + 0x6140], xmm9\n1800013f9:     \tvmovdqa\txmmword ptr [rbp + 0x6130], xmm8\n180001401:     \tvmovdqa\txmmword ptr [rbp + 0x6120], xmm7\n180001409:     \tvmovdqa\txmmword ptr [rbp + 0x6110], xmm6\n180001411:     \tand\trsp, -0x40\n180001415:     \tmov\tr13d, r9d\n180001418:     \tmov\tr10, qword ptr [rbp + 0x6228]\n18000141f:     \tmov\tr9, qword ptr [rbp + 0x6220]\n180001426:     \tcmp\tedx, 0x2001\n18000142c:     \tsetae\tal\n18000142f:     \tmov\tqword ptr [rsp + 0x10], r8\n180001434:     \tcmp\tr8d, 0x2001\n18000143b:     \tsetae\tr8b\n18000143f:     \tor\tr8b, al\n180001442:     \ttest\tr13d, r13d\n180001445:     \tsets\tal\n180001448:     \tor\tal, r8b\n18000144b:     \ttest\tr9, r9\n18000144e:     \tsete\tr8b\n180001452:     \tor\tr8b, al\n180001455:     \ttest\tr10, r10\n180001458:     \tsete\tal\n18000145b:     \tor\tal, r8b\n18000145e:     \tmov\teax, 0xffffffff\n180001463:     \tjne\t0x180002952 <stencil_fusion_kernel+0x15b2>\n180001469:     \ttest\trcx, rcx\n18000146c:     \tjne\t0x18000147d <stencil_fusion_kernel+0xdd>\n18000146e:     \ttest\tedx, edx\n180001470:     \tje\t0x18000147d <stencil_fusion_kernel+0xdd>\n180001472:     \tcmp\tdword ptr [rsp + 0x10], 0x0\n180001477:     \tjne\t0x180002952 <stencil_fusion_kernel+0x15b2>\n18000147d:     \tcmp\tedx, 0x3\n180001480:     \tsetae\tal\n180001483:     \tcmp\tdword ptr [rsp + 0x10], 0x3\n180001488:     \tsetae\tr8b\n18000148c:     \tand\tr8b, al\n18000148f:     \tcmp\tr13d, 0x7f9\n180001496:     \tsetb\tal\n180001499:     \ttest\tr8b, al\n18000149c:     \tjne\t0x1800014b1 <stencil_fusion_kernel+0x111>\n18000149e:     \tmov\tqword ptr [r9], 0x0\n1800014a5:     \tmov\tqword ptr [r10], 0x0\n1800014ac:     \tjmp\t0x180002950 <stencil_fusion_kernel+0x15b0>\n1800014b1:     \tmov\tr15d, edx\n1800014b4:     \tlea\tr11, [r15 + 2*r15]\n1800014b8:     \tcmp\tedx, 0x40\n1800014bb:     \tmov\tqword ptr [rsp + 0x68], r11\n1800014c0:     \tjae\t0x1800014c9 <stencil_fusion_kernel+0x129>\n1800014c2:     \txor\tebx, ebx\n1800014c4:     \tjmp\t0x180001618 <stencil_fusion_kernel+0x278>\n1800014c9:     \tlea\tr10d, [rdx - 0x40]\n1800014cd:     \tlea\tr8, [rcx + 0x80]\n... (939 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246082.547312
+    },
+    "tiled_fix_04": {
+      "id": "tiled_fix_04",
+      "parent_id": "tiled_02",
+      "island": "island_tiled",
+      "role": "fast_fixer",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 1,
+      "design_summary": "No summary provided [fixed: Fused 3-row L1-resident ring-buffer RGB-to-luma and 3x3 Sobel stencil ]",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_04.c",
+      "code_sha256": "828424fa26f2",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_04.c:20:31: error: call to undeclared function '_mm512_setr_epi8'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n   20 |         const __m512i idx_r = _mm512_setr_epi8(\n      |                               ^\nC:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_04.c:20:23: error: initializing 'const __m512i' (vector of 8 'long long' values) with an expression of incompatible type 'int'\n   20 |         const __m512i idx_r = _mm512_setr_epi8(\n      |                       ^       ~~~~~~~~~~~~~~~~~\n   21 |              0,  3,  6,  9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45,\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   22 |             48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84, 87, 90, 93,\n      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   23 |              0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   24 |              0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   25 |         );\n      |         ~\nC:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_04.c:26:23: error: initializing 'const __m512i' (vector of 8 'long long' values) with an expression of incompatible type 'int'\n   26 |         const __m512i idx_g = _mm512_setr_epi8(\n      |                       ^       ~~~~~~~~~~~~~~~~~\n   27 |              1,  4,  7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46,\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   28 |             49, 52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94,\n      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   29 |              0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   30 |              0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0\n      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   31 |         );\n      |         ~\nC:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_04.c:32:23: error: initializing 'const __m512i' (vector of 8 'long long' values",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246087.6302235
+    },
+    "simd_05": {
+      "id": "simd_05",
+      "parent_id": "ss_01",
+      "island": "island_simd",
+      "role": "avx512_simd_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "Fused L1D-resident 3-row ring-buffer pipeline using AVX-512VBMI (`vpermt2b`) 64-pixel AoS RGB8->Luma de-interleaving with `vpmaddubsw`/`vpmullw` exact uint16 arithmetic, 32-wide AVX-512BW 16-bit Sobel with zero-padded masked tail, and branchless AVX-512F 64-bit masked hash accumulation.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c",
+      "code_sha256": "1e5541706c81",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.03766744186046511,
+        "iqr_ms": 0.006168023255813948,
+        "throughput": 3479.715996789529,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": 0.1372279069767442,
+        "scaling_ratio": 3.643143792060259,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:79:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:79:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:79:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:40:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:40:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:166:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\simd_05.c:40:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 849,
+        "asm_xmm_insns": 122,
+        "asm_ymm_insns": 58,
+        "asm_zmm_insns": 254,
+        "asm_branch_insns": 68,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x61f8\n1800013b1:     \tcall\t0x180002bfc <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x6160], xmm15\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x6150], xmm14\n1800013d1:     \tvmovdqa\txmmword ptr [rbp + 0x6140], xmm13\n1800013d9:     \tvmovdqa\txmmword ptr [rbp + 0x6130], xmm12\n1800013e1:     \tvmovdqa\txmmword ptr [rbp + 0x6120], xmm11\n1800013e9:     \tvmovdqa\txmmword ptr [rbp + 0x6110], xmm10\n1800013f1:     \tvmovdqa\txmmword ptr [rbp + 0x6100], xmm9\n1800013f9:     \tvmovdqa\txmmword ptr [rbp + 0x60f0], xmm8\n180001401:     \tvmovdqa\txmmword ptr [rbp + 0x60e0], xmm7\n180001409:     \tvmovdqa\txmmword ptr [rbp + 0x60d0], xmm6\n180001411:     \tand\trsp, -0x40\n180001415:     \tmov\tr13d, r8d\n180001418:     \tmov\tr15d, edx\n18000141b:     \tmov\tr12, rcx\n18000141e:     \tmov\trdx, qword ptr [rbp + 0x61e8]\n180001425:     \tmov\tr8, qword ptr [rbp + 0x61e0]\n18000142c:     \tcmp\tr15d, 0x2001\n180001433:     \tsetae\tal\n180001436:     \tcmp\tr13d, 0x2001\n18000143d:     \tsetae\tcl\n180001440:     \tor\tcl, al\n180001442:     \ttest\tr9d, r9d\n180001445:     \tsets\tal\n180001448:     \tor\tal, cl\n18000144a:     \ttest\tr8, r8\n18000144d:     \tsete\tcl\n180001450:     \tor\tcl, al\n180001452:     \ttest\trdx, rdx\n180001455:     \tsete\tal\n180001458:     \tor\tal, cl\n18000145a:     \tmov\teax, 0xffffffff\n18000145f:     \tjne\t0x1800025b3 <stencil_fusion_kernel+0x1213>\n180001465:     \ttest\tr12, r12\n180001468:     \tjne\t0x180001478 <stencil_fusion_kernel+0xd8>\n18000146a:     \ttest\tr15d, r15d\n18000146d:     \tje\t0x180001478 <stencil_fusion_kernel+0xd8>\n18000146f:     \ttest\tr13d, r13d\n180001472:     \tjne\t0x1800025b3 <stencil_fusion_kernel+0x1213>\n180001478:     \tcmp\tr15d, 0x3\n18000147c:     \tsetae\tal\n18000147f:     \tcmp\tr13d, 0x3\n180001483:     \tsetae\tcl\n180001486:     \tand\tcl, al\n180001488:     \tcmp\tr9d, 0x7f9\n18000148f:     \tsetb\tal\n180001492:     \ttest\tcl, al\n180001494:     \tjne\t0x1800014a9 <stencil_fusion_kernel+0x109>\n180001496:     \tmov\tqword ptr [r8], 0x0\n18000149d:     \tmov\tqword ptr [rdx], 0x0\n1800014a4:     \tjmp\t0x1800025b1 <stencil_fusion_kernel+0x1211>\n1800014a9:     \tmov\teax, r15d\n1800014ac:     \txor\tedx, edx\n1800014ae:     \tcmp\tr15d, 0x40\n1800014b2:     \tjb\t0x1800015b3 <stencil_fusion_kernel+0x213>\n1800014b8:     \tlea\trcx, [r12 + 0x80]\n1800014c0:     \tmov\tedx, 0x40\n1800014c5:     \tvmovdqa64\tzmm0, zmmword ptr [rip + 0x1bb1] # 0x180003080 <.refptr.__xi_z+0x30>\n1800014cf:     \tvmovdqa64\tzmm1, zmmword ptr [rip + 0x1be7] # 0x1800030c0 <.refptr.__xi_z+0x70>\n... (779 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 7 adversarial Red-Team attacks.",
+      "created_at": 1797246104.643271
+    },
+    "tiled_fix_06": {
+      "id": "tiled_fix_06",
+      "parent_id": "tiled_fix_04",
+      "island": "island_tiled",
+      "role": "fast_fixer",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 1,
+      "design_summary": "No summary provided [fixed: Fused 3-row L1-resident ring-buffer RGB-to-luma (AVX-512 VBMI permutex]",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c",
+      "code_sha256": "4e61ba0b2376",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.06821612903225806,
+        "iqr_ms": 0.009458064516129044,
+        "throughput": 1921.4224239844896,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": 0.2996,
+        "scaling_ratio": 4.391923204237008,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:69:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:69:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:160:9: remark: vectorized loop (vectorization width: 4, interleaved count: 2) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:69:5: remark: vectorized loop (vectorization width: 32, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:45:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:45:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:150:17: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\tiled_fix_06.c:45:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1096,
+        "asm_xmm_insns": 189,
+        "asm_ymm_insns": 126,
+        "asm_zmm_insns": 196,
+        "asm_branch_insns": 75,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x62b8\n1800013b1:     \tcall\t0x1800030bc <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x6220], xmm15\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x6210], xmm14\n1800013d1:     \tvmovdqa\txmmword ptr [rbp + 0x6200], xmm13\n1800013d9:     \tvmovdqa\txmmword ptr [rbp + 0x61f0], xmm12\n1800013e1:     \tvmovdqa\txmmword ptr [rbp + 0x61e0], xmm11\n1800013e9:     \tvmovdqa\txmmword ptr [rbp + 0x61d0], xmm10\n1800013f1:     \tvmovdqa\txmmword ptr [rbp + 0x61c0], xmm9\n1800013f9:     \tvmovdqa\txmmword ptr [rbp + 0x61b0], xmm8\n180001401:     \tvmovdqa\txmmword ptr [rbp + 0x61a0], xmm7\n180001409:     \tvmovdqa\txmmword ptr [rbp + 0x6190], xmm6\n180001411:     \tand\trsp, -0x40\n180001415:     \tmov\tr13d, edx\n180001418:     \tmov\trdx, qword ptr [rbp + 0x62a8]\n18000141f:     \tmov\tr10, qword ptr [rbp + 0x62a0]\n180001426:     \tcmp\tr13d, 0x2001\n18000142d:     \tsetae\tal\n180001430:     \tmov\tqword ptr [rsp + 0x38], r8\n180001435:     \tcmp\tr8d, 0x2001\n18000143c:     \tsetae\tr8b\n180001440:     \tor\tr8b, al\n180001443:     \tmov\tdword ptr [rsp + 0x2c], r9d\n180001448:     \ttest\tr9d, r9d\n18000144b:     \tsets\tal\n18000144e:     \tor\tal, r8b\n180001451:     \ttest\tr10, r10\n180001454:     \tsete\tr8b\n180001458:     \tor\tr8b, al\n18000145b:     \ttest\trdx, rdx\n18000145e:     \tsete\tal\n180001461:     \tor\tal, r8b\n180001464:     \tmov\teax, 0xffffffff\n180001469:     \tjne\t0x180002a72 <stencil_fusion_kernel+0x16d2>\n18000146f:     \ttest\trcx, rcx\n180001472:     \tjne\t0x180001484 <stencil_fusion_kernel+0xe4>\n180001474:     \ttest\tr13d, r13d\n180001477:     \tje\t0x180001484 <stencil_fusion_kernel+0xe4>\n180001479:     \tcmp\tdword ptr [rsp + 0x38], 0x0\n18000147e:     \tjne\t0x180002a72 <stencil_fusion_kernel+0x16d2>\n180001484:     \tcmp\tr13d, 0x3\n180001488:     \tsetae\tal\n18000148b:     \tcmp\tdword ptr [rsp + 0x38], 0x3\n180001490:     \tsetae\tr8b\n180001494:     \tand\tr8b, al\n180001497:     \tcmp\tdword ptr [rsp + 0x2c], 0x7f9\n18000149f:     \tsetb\tal\n1800014a2:     \ttest\tr8b, al\n1800014a5:     \tjne\t0x1800014ba <stencil_fusion_kernel+0x11a>\n1800014a7:     \tmov\tqword ptr [r10], 0x0\n1800014ae:     \tmov\tqword ptr [rdx], 0x0\n1800014b5:     \tjmp\t0x180002a70 <stencil_fusion_kernel+0x16d0>\n1800014ba:     \tmovabs\tr15, 0xffffffffffffffe\n1800014c4:     \tlea\teax, [r13 + 2*r13]\n1800014c9:     \tmov\tqword ptr [rsp + 0x30], rax\n1800014ce:     \tmov\tesi, r13d\n1800014d1:     \tcmp\tr13d, 0x1f\n1800014d5:     \tjbe\t0x180001637 <stencil_fusion_kernel+0x297>\n1800014db:     \tlea\trdx, [rsi - 0x20]\n1800014df:     \tmov\tr8, rdx\n... (1026 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246122.6537
+    },
+    "xover_07": {
+      "id": "xover_07",
+      "parent_id": "simd_05",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 2,
+      "design_summary": "Single-pass fully fused AVX-512VBMI/BW pipeline that feeds 16-bit `vpermt2b`/`vpmaddubsw`/`vpmullw` luma vectors directly in-register into separable horizontal Sobel (`vpermt2w`) and a 2-row 64-byte-aligned L1D-resident `(diff, sum)` ring buffer, cutting Port 5 shuffle/zero-extend ops from 11 to 4 and L1D loads from 9.5 to 4.5 per 32 pixels while retaining branchless masked 64-bit hash accumulation.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c",
+      "code_sha256": "9122636f6e21",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.033632460732984294,
+        "iqr_ms": 0.007768062827225135,
+        "throughput": 3897.1873345994577,
+        "throughput_unit": "MPix/s",
+        "scale_median_ms": 0.13671764705882353,
+        "scaling_ratio": 4.065050373335922,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:411:17: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:226:5: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:226:5: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:226:5: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:226:5: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:192:9: remark: vectorized loop (vectorization width: 16, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:365:13: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q2_stencil_fusion\\candidates\\xover_07.c:167:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1634,
+        "asm_xmm_insns": 256,
+        "asm_ymm_insns": 26,
+        "asm_zmm_insns": 646,
+        "asm_branch_insns": 103,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x109b8\n1800013b1:     \tcall\t0x1800044dc <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x10920], xmm15\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x10910], xmm14\n1800013d1:     \tvmovdqa\txmmword ptr [rbp + 0x10900], xmm13\n1800013d9:     \tvmovdqa\txmmword ptr [rbp + 0x108f0], xmm12\n1800013e1:     \tvmovdqa\txmmword ptr [rbp + 0x108e0], xmm11\n1800013e9:     \tvmovdqa\txmmword ptr [rbp + 0x108d0], xmm10\n1800013f1:     \tvmovdqa\txmmword ptr [rbp + 0x108c0], xmm9\n1800013f9:     \tvmovdqa\txmmword ptr [rbp + 0x108b0], xmm8\n180001401:     \tvmovdqa\txmmword ptr [rbp + 0x108a0], xmm7\n180001409:     \tvmovdqa\txmmword ptr [rbp + 0x10890], xmm6\n180001411:     \tand\trsp, -0x40\n180001415:     \tmov\tebx, r8d\n180001418:     \tmov\tesi, edx\n18000141a:     \tmov\tr12, rcx\n18000141d:     \tmov\trdx, qword ptr [rbp + 0x109a8]\n180001424:     \tmov\tr8, qword ptr [rbp + 0x109a0]\n18000142b:     \tcmp\tesi, 0x2001\n180001431:     \tsetae\tal\n180001434:     \tcmp\tebx, 0x2001\n18000143a:     \tsetae\tcl\n18000143d:     \tor\tcl, al\n18000143f:     \ttest\tr9d, r9d\n180001442:     \tsets\tal\n180001445:     \tor\tal, cl\n180001447:     \ttest\tr8, r8\n18000144a:     \tsete\tcl\n18000144d:     \tor\tcl, al\n18000144f:     \ttest\trdx, rdx\n180001452:     \tsete\tal\n180001455:     \tor\tal, cl\n180001457:     \tmov\teax, 0xffffffff\n18000145c:     \tjne\t0x18000386d <stencil_fusion_kernel+0x24cd>\n180001462:     \ttest\tr12, r12\n180001465:     \tjne\t0x180001473 <stencil_fusion_kernel+0xd3>\n180001467:     \ttest\tesi, esi\n180001469:     \tje\t0x180001473 <stencil_fusion_kernel+0xd3>\n18000146b:     \ttest\tebx, ebx\n18000146d:     \tjne\t0x18000386d <stencil_fusion_kernel+0x24cd>\n180001473:     \tcmp\tesi, 0x3\n180001476:     \tsetb\tal\n180001479:     \tcmp\tebx, 0x3\n18000147c:     \tsetb\tcl\n18000147f:     \tor\tcl, al\n180001481:     \tcmp\tr9d, 0x5fb\n180001488:     \tsetae\tr10b\n18000148c:     \txor\teax, eax\n18000148e:     \tor\tr10b, cl\n180001491:     \tje\t0x18000149d <stencil_fusion_kernel+0xfd>\n180001493:     \txor\tr9d, r9d\n180001496:     \txor\tecx, ecx\n180001498:     \tjmp\t0x180003867 <stencil_fusion_kernel+0x24c7>\n18000149d:     \tmovabs\tr15, -0x61c8864680b583eb\n1800014a7:     \tvpbroadcastw\tzmm13, r9d\n1800014ad:     \tmov\tr13d, esi\n1800014b0:     \tlea\trax, [r13 + 2*r13]\n1800014b5:     \tcmp\tesi, 0x3f\n1800014b8:     \tmov\tqword ptr [rsp + 0x98], r13\n1800014c0:     \tmov\tqword ptr [rsp + 0x90], rax\n... (1564 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 2 adversarial Red-Team attacks.",
+      "created_at": 1797246385.834542
+    }
+  },
+  "diagnostics": {
+    "single_shot": {
+      "target_candidate_id": "ss_01",
+      "island": "single_shot",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (68 YMM, 0 ZMM insns; 0.160ms, 821.1 MPix/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 418 insns, 30 branches, 68 YMM, 0 ZMM.",
+        "Scaling 4xPix/1xPix = 3.84x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_tiled": {
+      "target_candidate_id": "tiled_fix_06",
+      "island": "island_tiled",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (126 YMM, 196 ZMM insns; 0.068ms, 1921.4 MPix/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 1096 insns, 75 branches, 126 YMM, 196 ZMM.",
+        "Scaling 4xPix/1xPix = 4.39x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_fusion": {
+      "target_candidate_id": "fusion_03",
+      "island": "island_fusion",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (88 YMM, 256 ZMM insns; 0.059ms, 2225.2 MPix/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 1009 insns, 67 branches, 88 YMM, 256 ZMM.",
+        "Scaling 4xPix/1xPix = 3.13x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_simd": {
+      "target_candidate_id": "simd_05",
+      "island": "island_simd",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (58 YMM, 254 ZMM insns; 0.038ms, 3479.7 MPix/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 849 insns, 68 branches, 58 YMM, 254 ZMM.",
+        "Scaling 4xPix/1xPix = 3.64x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "crossover": {
+      "target_candidate_id": "xover_07",
+      "island": "crossover",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (26 YMM, 646 ZMM insns; 0.034ms, 3897.2 MPix/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 1634 insns, 103 branches, 26 YMM, 646 ZMM.",
+        "Scaling 4xPix/1xPix = 4.07x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    }
+  },
+  "dead_ends": [],
+  "events": [
+    {
+      "ts": 1797245921.1,
+      "kind": "counterexample_added",
+      "id": "seed_empty",
+      "source": "seed",
+      "desc": "0x0 image"
+    },
+    {
+      "ts": 1797245921.103,
+      "kind": "counterexample_added",
+      "id": "seed_narrow",
+      "source": "seed",
+      "desc": "2x5 image (no interior)"
+    },
+    {
+      "ts": 1797245921.105,
+      "kind": "counterexample_added",
+      "id": "seed_short",
+      "source": "seed",
+      "desc": "5x2 image (no interior)"
+    },
+    {
+      "ts": 1797245921.106,
+      "kind": "counterexample_added",
+      "id": "seed_min3x3_white",
+      "source": "seed",
+      "desc": "3x3 all 255 (int16 65280 overflow trap!)"
+    },
+    {
+      "ts": 1797245921.107,
+      "kind": "counterexample_added",
+      "id": "seed_max_sobel",
+      "source": "seed",
+      "desc": "5x5 sharp 0/255 step (max Sobel mag & high-G=255)"
+    },
+    {
+      "ts": 1797245921.108,
+      "kind": "counterexample_added",
+      "id": "seed_thresh_zero",
+      "source": "seed",
+      "desc": "19x7 thresh=0 (every interior pixel hits)"
+    },
+    {
+      "ts": 1797245921.109,
+      "kind": "counterexample_added",
+      "id": "seed_thresh_max",
+      "source": "seed",
+      "desc": "19x7 thresh=2041 (zero hits)"
+    },
+    {
+      "ts": 1797245921.11,
+      "kind": "counterexample_added",
+      "id": "seed_dim_3x3",
+      "source": "seed",
+      "desc": "Non-aligned dim 3x3, thresh=50"
+    },
+    {
+      "ts": 1797245921.112,
+      "kind": "counterexample_added",
+      "id": "seed_dim_4x4",
+      "source": "seed",
+      "desc": "Non-aligned dim 4x4, thresh=80"
+    },
+    {
+      "ts": 1797245921.113,
+      "kind": "counterexample_added",
+      "id": "seed_dim_15x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 15x5, thresh=100"
+    },
+    {
+      "ts": 1797245921.114,
+      "kind": "counterexample_added",
+      "id": "seed_dim_16x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 16x5, thresh=100"
+    },
+    {
+      "ts": 1797245921.115,
+      "kind": "counterexample_added",
+      "id": "seed_dim_17x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 17x5, thresh=100"
+    },
+    {
+      "ts": 1797245921.117,
+      "kind": "counterexample_added",
+      "id": "seed_dim_31x6",
+      "source": "seed",
+      "desc": "Non-aligned dim 31x6, thresh=120"
+    },
+    {
+      "ts": 1797245921.12,
+      "kind": "counterexample_added",
+      "id": "seed_dim_32x6",
+      "source": "seed",
+      "desc": "Non-aligned dim 32x6, thresh=120"
+    },
+    {
+      "ts": 1797245921.122,
+      "kind": "counterexample_added",
+      "id": "seed_dim_33x6",
+      "source": "seed",
+      "desc": "Non-aligned dim 33x6, thresh=120"
+    },
+    {
+      "ts": 1797245921.124,
+      "kind": "counterexample_added",
+      "id": "seed_dim_63x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 63x5, thresh=150"
+    },
+    {
+      "ts": 1797245921.125,
+      "kind": "counterexample_added",
+      "id": "seed_dim_64x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 64x5, thresh=150"
+    },
+    {
+      "ts": 1797245921.127,
+      "kind": "counterexample_added",
+      "id": "seed_dim_65x5",
+      "source": "seed",
+      "desc": "Non-aligned dim 65x5, thresh=150"
+    },
+    {
+      "ts": 1797245921.128,
+      "kind": "counterexample_added",
+      "id": "seed_dim_97x8",
+      "source": "seed",
+      "desc": "Non-aligned dim 97x8, thresh=90"
+    },
+    {
+      "ts": 1797245942.48,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 0.15962222222222222,
+      "scale_ms": 0.6133166666666666,
+      "scaling_ratio": 3.8423012668801335,
+      "ymm": 68,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246028.114,
+      "kind": "candidate_evaluated",
+      "id": "tiled_02",
+      "parent_id": "ss_01",
+      "island": "island_tiled",
+      "role": "cache_tiling_architect",
+      "valid": false,
+      "median_ms": null,
+      "scale_ms": null,
+      "scaling_ratio": null,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246082.547,
+      "kind": "candidate_evaluated",
+      "id": "fusion_03",
+      "parent_id": "ss_01",
+      "island": "island_fusion",
+      "role": "memory_fusion_architect",
+      "valid": true,
+      "median_ms": 0.0589037037037037,
+      "scale_ms": 0.1841914285714286,
+      "scaling_ratio": 3.126992311008911,
+      "ymm": 88,
+      "zmm": 256
+    },
+    {
+      "ts": 1797246087.63,
+      "kind": "candidate_evaluated",
+      "id": "tiled_fix_04",
+      "parent_id": "tiled_02",
+      "island": "island_tiled",
+      "role": "fast_fixer",
+      "valid": false,
+      "median_ms": null,
+      "scale_ms": null,
+      "scaling_ratio": null,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246104.643,
+      "kind": "candidate_evaluated",
+      "id": "simd_05",
+      "parent_id": "ss_01",
+      "island": "island_simd",
+      "role": "avx512_simd_architect",
+      "valid": true,
+      "median_ms": 0.03766744186046511,
+      "scale_ms": 0.1372279069767442,
+      "scaling_ratio": 3.643143792060259,
+      "ymm": 58,
+      "zmm": 254
+    },
+    {
+      "ts": 1797246122.654,
+      "kind": "candidate_evaluated",
+      "id": "tiled_fix_06",
+      "parent_id": "tiled_fix_04",
+      "island": "island_tiled",
+      "role": "fast_fixer",
+      "valid": true,
+      "median_ms": 0.06821612903225806,
+      "scale_ms": 0.2996,
+      "scaling_ratio": 4.391923204237008,
+      "ymm": 126,
+      "zmm": 196
+    },
+    {
+      "ts": 1797246190.493,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_0",
+      "source": "red_team",
+      "desc": "Degenerate empty image (width=0,height=0). The NULL-rgb check is skipped, so the guard must return 0 with count=0 and hash=0. Code path veri"
+    },
+    {
+      "ts": 1797246190.496,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_1",
+      "source": "red_team",
+      "desc": "width>0 but height=0 (zero-byte buffer). Must not dereference rgb. Expected return 0, count=0, hash=0."
+    },
+    {
+      "ts": 1797246190.498,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_2",
+      "source": "red_team",
+      "desc": "width=2 < 3 with height=5: early-exit path. Expected count=0, hash=0, and no buffer reads."
+    },
+    {
+      "ts": 1797246190.503,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_4",
+      "source": "red_team",
+      "desc": "True max Sobel magnitude. Note: |gx|+|gy| <= 1530, not 2040, because max(|gx+gy|,|gx-gy|) <= 6*255. The L-shaped corner gives mag=1530. thre"
+    },
+    {
+      "ts": 1797246190.505,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_5",
+      "source": "red_team",
+      "desc": "Same max-magnitude corner with thresh=1531, one above the true max. Expected count=0, hash=0. Checks for an off-by-one in signed cmpge_epi16"
+    },
+    {
+      "ts": 1797246190.508,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_6",
+      "source": "red_team",
+      "desc": "thresh=2041 > 2040 triggers the early-return shortcut. Expected count=0, hash=0. The shortcut is semantically safe since max mag is 1530."
+    },
+    {
+      "ts": 1797246190.511,
+      "kind": "counterexample_added",
+      "id": "red_simd_05_7",
+      "source": "red_team",
+      "desc": "Pure-green columns isolate the 150*G term (as signed int8, 150 would be -106). The code uses mullo_epi16 on zero-extended G, so Y(0,255,0)=3"
+    },
+    {
+      "ts": 1797246385.835,
+      "kind": "candidate_evaluated",
+      "id": "xover_07",
+      "parent_id": "simd_05",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "valid": true,
+      "median_ms": 0.033632460732984294,
+      "scale_ms": 0.13671764705882353,
+      "scaling_ratio": 4.065050373335922,
+      "ymm": 26,
+      "zmm": 646
+    },
+    {
+      "ts": 1797246435.784,
+      "kind": "llm_error",
+      "island": "island_simd",
+      "role": "microarch_optimizer",
+      "tier": "frontier",
+      "error": "Bridge exit 1: Invoke-WebRequest : The request was aborted: The operation has timed out.\nAt C:\\Users\\19765\\.gemini\\config\\skills\\flash-subagent-offload\\scripts\\invoke_neon_low.ps1:141 char:20\n+ ...  $webResp = Invoke-WebRequest -Uri \"http://$addr/exa.language_server_ ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : InvalidOperation: (Sys"
+    },
+    {
+      "ts": 1797246569.818,
+      "kind": "counterexample_added",
+      "id": "red_xover_07_1",
+      "source": "red_team",
+      "desc": "Zero width with nonzero height: rgb may be empty; must hit the degenerate early exit without reading the buffer"
+    },
+    {
+      "ts": 1797246569.821,
+      "kind": "counterexample_added",
+      "id": "red_xover_07_3",
+      "source": "red_team",
+      "desc": "height=2 < 3: degenerate early exit with an all-white buffer"
+    }
+  ]
+}

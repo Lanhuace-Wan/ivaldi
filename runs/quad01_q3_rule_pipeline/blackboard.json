@@ -1,0 +1,1126 @@
+{
+  "task_name": "q3_rule_pipeline",
+  "quadrant": "Q3_DEABSTRACTION",
+  "primary_label": "N=200k events, 4096 buckets",
+  "scale_label": "N=600k events, 4096 buckets",
+  "scale_ratio_name": "3xN/1xN",
+  "throughput_unit": "MEv/s",
+  "python_baseline_ms": 52.91839991696179,
+  "python_scale_ms": 161.39159980230033,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "seed_empty",
+      "source": "seed",
+      "description": "Empty stream n=0",
+      "inputs": {
+        "n": 0,
+        "ts_b64": "",
+        "acct_b64": "",
+        "flags_b64": "",
+        "amt_b64": "",
+        "sc_b64": "",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 100
+      },
+      "expected": {
+        "filtered": 0,
+        "bursts": 0,
+        "rollup_hash": 0
+      }
+    },
+    {
+      "id": "seed_i32_mul_ovf",
+      "source": "seed",
+      "description": "amount_cents*3 int32 overflow + negative score_bp=-32768",
+      "inputs": {
+        "n": 3,
+        "ts_b64": "CgAAAAAAAAAUAAAAAAAAABkAAAAAAAAA",
+        "acct_b64": "/w//D/8P",
+        "flags_b64": "AQEB",
+        "amt_b64": "AMqaOwBsyoj///9/",
+        "sc_b64": "AID/f///",
+        "min_amt": -2147483648,
+        "min_score": -32768,
+        "burst_window": 10
+      },
+      "expected": {
+        "filtered": 3,
+        "bursts": 2,
+        "rollup_hash": 5301653426161446134
+      }
+    },
+    {
+      "id": "seed_i64_ts_ovf",
+      "source": "seed",
+      "description": "Extreme negative/positive ts signed diff overflow & backward ts",
+      "inputs": {
+        "n": 5,
+        "ts_b64": "AAB8Ha+TGYMAAITiUGzmfGQAAAAAAAAAWgAAAAAAAABaAAAAAAAAAA==",
+        "acct_b64": "BwAHAAcABwAHAA==",
+        "flags_b64": "AQEBAQE=",
+        "amt_b64": "ZAAAAMgAAAAsAQAAkAEAAPQBAAA=",
+        "sc_b64": "CgAKAAoACgAKAA==",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 50
+      },
+      "expected": {
+        "filtered": 5,
+        "bursts": 1,
+        "rollup_hash": 5549183415630926033
+      }
+    },
+    {
+      "id": "seed_flags_mask",
+      "source": "seed",
+      "description": "Flags bitmask edge cases (0x01, 0x05, 0xFB, 0xFF, 0x00)",
+      "inputs": {
+        "n": 6,
+        "ts_b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA",
+        "acct_b64": "AQABAAEAAQABAAEA",
+        "flags_b64": "AQX7/wAJ",
+        "amt_b64": "9AEAAPQBAAD0AQAA9AEAAPQBAAD0AQAA",
+        "sc_b64": "ZABkAGQAZABkAGQA",
+        "min_amt": 100,
+        "min_score": 50,
+        "burst_window": 10
+      },
+      "expected": {
+        "filtered": 3,
+        "bursts": 2,
+        "rollup_hash": 172866548086237549
+      }
+    },
+    {
+      "id": "seed_same_acct_burst0",
+      "source": "seed",
+      "description": "burst_window=0 exact equal timestamp burst on same acct",
+      "inputs": {
+        "n": 4,
+        "ts_b64": "ZAAAAAAAAABkAAAAAAAAAGUAAAAAAAAAZQAAAAAAAAA=",
+        "acct_b64": "AAAAAAAAAAA=",
+        "flags_b64": "AQEBAQ==",
+        "amt_b64": "CgAAABQAAAAeAAAAKAAAAA==",
+        "sc_b64": "BQAFAAUABQA=",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 0
+      },
+      "expected": {
+        "filtered": 4,
+        "bursts": 2,
+        "rollup_hash": 7158018664964942061
+      }
+    },
+    {
+      "id": "seed_len_1",
+      "source": "seed",
+      "description": "Stream length n=1",
+      "inputs": {
+        "n": 1,
+        "ts_b64": "H2jlz4sBAAA=",
+        "acct_b64": "jwA=",
+        "flags_b64": "AA==",
+        "amt_b64": "7IIBAA==",
+        "sc_b64": "WwI=",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 0,
+        "bursts": 0,
+        "rollup_hash": 0
+      }
+    },
+    {
+      "id": "seed_len_15",
+      "source": "seed",
+      "description": "Stream length n=15",
+      "inputs": {
+        "n": 15,
+        "ts_b64": "MWjlz4sBAABhaOXPiwEAAGZo5c+LAQAAcGjlz4sBAACJaOXPiwEAAKNo5c+LAQAAtmjlz4sBAADkaOXPiwEAAAJp5c+LAQAAEGnlz4sBAAAhaeXPiwEAAChp5c+LAQAASWnlz4sBAABmaeXPiwEAAHRp5c+LAQAA",
+        "acct_b64": "jgAWALQA3wDSAM4OGQFlChcH2ALyDzgDBwLWAdsD",
+        "flags_b64": "AQUDBQEFAgMBAgAFAQEB",
+        "amt_b64": "iVsAAPFLAAA0QQAAF7wAACx/AQC/VgAAntIAAKgDAQBaRgEAsk0BAJZZAACDJAEAzoQBABItAAB+FwEA",
+        "sc_b64": "sgPzAL7/6gAIArj/AAGsA2sBYQDPAcoCYf8OAFsC",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 5,
+        "bursts": 0,
+        "rollup_hash": 5488345661621197690
+      }
+    },
+    {
+      "id": "seed_len_16",
+      "source": "seed",
+      "description": "Stream length n=16",
+      "inputs": {
+        "n": 16,
+        "ts_b64": "EGjlz4sBAAA5aOXPiwEAAGNo5c+LAQAAdWjlz4sBAACJaOXPiwEAALBo5c+LAQAA4mjlz4sBAAALaeXPiwEAAA5p5c+LAQAALWnlz4sBAABHaeXPiwEAAF5p5c+LAQAAfGnlz4sBAACuaeXPiwEAANxp5c+LAQAA42nlz4sBAAA=",
+        "acct_b64": "Ygk/AeQAQAUlBQQH9gAyAMUAGAtpCsoH2w/sAP4JewA=",
+        "flags_b64": "AAABAwIBAgEFAQEBAgIBAg==",
+        "amt_b64": "lI0AAHmWAACBswAAayYBAPJPAQBBQQAAXU0AAGCmAADAgQEAUpQAAGGEAADBGQEAIgIBAO9BAQC6cgEA/zABAA==",
+        "sc_b64": "wgKb/0j/Qv8jA6MAnABt/7oBWgJF/7IDZAEDAk4BPwM=",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 4,
+        "bursts": 0,
+        "rollup_hash": 579332413368838574
+      }
+    },
+    {
+      "id": "seed_len_17",
+      "source": "seed",
+      "description": "Stream length n=17",
+      "inputs": {
+        "n": 17,
+        "ts_b64": "Jmjlz4sBAAA4aOXPiwEAADho5c+LAQAAOGjlz4sBAABSaOXPiwEAAGxo5c+LAQAAmWjlz4sBAAC0aOXPiwEAAMho5c+LAQAA6Wjlz4sBAAAIaeXPiwEAADNp5c+LAQAANGnlz4sBAAA7aeXPiwEAAD9p5c+LAQAAa2nlz4sBAABvaeXPiwEAAA==",
+        "acct_b64": "jgJ3AYMCtAAKD40DQADwCK8AxwxrAHcHlQk8AJICVwBqBA==",
+        "flags_b64": "AQMBAwUABQIBAwADAQUDAgE=",
+        "amt_b64": "lmkBALvv//9KjwAABfL///z5//9KygAACmIBADOjAABUHAAAtsIAAEeYAAAI/f//JrQAAIkxAQB+2QAAa0kAAL4kAQA=",
+        "sc_b64": "UgLqAk8C4AHYAzoBaANKAHf/cf9iAQcAegKRAGoClv/uAA==",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 5,
+        "bursts": 0,
+        "rollup_hash": 9075854796513103300
+      }
+    },
+    {
+      "id": "seed_len_31",
+      "source": "seed",
+      "description": "Stream length n=31",
+      "inputs": {
+        "n": 31,
+        "ts_b64": "Emjlz4sBAAA6aOXPiwEAAFBo5c+LAQAAeGjlz4sBAACYaOXPiwEAAL9o5c+LAQAA1mjlz4sBAAD8aOXPiwEAAAVp5c+LAQAALmnlz4sBAABTaeXPiwEAAGNp5c+LAQAAcWnlz4sBAACKaeXPiwEAAKFp5c+LAQAAq2nlz4sBAAC9aeXPiwEAAL9p5c+LAQAA42nlz4sBAADmaeXPiwEAABZq5c+LAQAAQmrlz4sBAAByauXPiwEAAHJq5c+LAQAAoGrlz4sBAADDauXPiwEAANRq5c+LAQAA92rlz4sBAAAHa+XPiwEAACNr5c+LAQAAM2vlz4sBAAA=",
+        "acct_b64": "GgFmAJYAygTpDkUAFQDcAmoBzgCTBsgAeQADCHECagcFD2oJugBIAlkHQgDJAwwA7QA0DKQGWgcbAvkBggA=",
+        "flags_b64": "AQUFBQMDBQAABQACAgIFAAMBAAEAAwEBAgEBAQMCAQ==",
+        "amt_b64": "I0UBAF8CAQD/EAAATQ4AAB5KAADJ9wAAVk4AAFHeAADpUAEATSkAACCIAABWdQEA2Pr//59WAABghwAAmxgBAHzdAACUUwAAFPAAAHyIAAAO9QAACAgAAEPyAADT5gAAEvT//yVPAQDKQgEADfn//zs9AAAvxgAAZAQBAA==",
+        "sc_b64": "pAI0AdX/jwCfA1ADdAPoAyEDOP/S/wMDKAB1AO4BBwDjASIDvf/8AM0C9gLHAMAC7gIqAfj/GgHOAHMBrQE=",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 11,
+        "bursts": 0,
+        "rollup_hash": 4502690689259772997
+      }
+    },
+    {
+      "id": "seed_len_32",
+      "source": "seed",
+      "description": "Stream length n=32",
+      "inputs": {
+        "n": 32,
+        "ts_b64": "JWjlz4sBAABDaOXPiwEAAGto5c+LAQAAeGjlz4sBAACFaOXPiwEAAIto5c+LAQAAtGjlz4sBAADHaOXPiwEAANpo5c+LAQAABmnlz4sBAAAXaeXPiwEAACNp5c+LAQAAUmnlz4sBAAB2aeXPiwEAAHtp5c+LAQAAnGnlz4sBAADCaeXPiwEAANdp5c+LAQAA4Wnlz4sBAAATauXPiwEAAEJq5c+LAQAAU2rlz4sBAABbauXPiwEAAINq5c+LAQAAk2rlz4sBAAC0auXPiwEAALZq5c+LAQAA52rlz4sBAAANa+XPiwEAABRr5c+LAQAAFGvlz4sBAAAda+XPiwEAAA==",
+        "acct_b64": "lw/WBfgAkgC1DgwKpwCSDN0AjgFYBJQALQjuBxcJvAA1BvUAEwzrAEoAHwkAC3YJnQAoAHYBkwZ5AGgAhQDJBg==",
+        "flags_b64": "AQEAAgECAQIAAQUBAwEFAwEDAwMCAAIBBQEBAgIFAgA=",
+        "amt_b64": "J3cBAK2FAQAM7f//mtsAAHQQAACTYAAAF4ABAPFAAQARcwAAMnkAAEZ8AQBWMAAAUAQBANwdAQDBdwAAaWwBAEfoAACWlAAAyfL//wd3AQBiaQEArDcAANQOAQCBjAAAV4MBABziAACenQAAqLMAAOT2//96vQAAYPAAAGv/AAA=",
+        "sc_b64": "TwJZA/EACwGnAT8C9gESAKQC5wObAT0D2gOjA+v/QQO6/5ADZgEvA3kCcgMoAjYB0wNT/wkAyQEqASsDWwLpAg==",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 11,
+        "bursts": 0,
+        "rollup_hash": 9000528528635840245
+      }
+    },
+    {
+      "id": "seed_len_33",
+      "source": "seed",
+      "description": "Stream length n=33",
+      "inputs": {
+        "n": 33,
+        "ts_b64": "DGjlz4sBAAAfaOXPiwEAACto5c+LAQAAWWjlz4sBAAB/aOXPiwEAAIZo5c+LAQAAnmjlz4sBAACzaOXPiwEAAMto5c+LAQAA/Wjlz4sBAAAmaeXPiwEAAClp5c+LAQAAWWnlz4sBAABvaeXPiwEAAIJp5c+LAQAAlmnlz4sBAACoaeXPiwEAANdp5c+LAQAA6Gnlz4sBAAD5aeXPiwEAACRq5c+LAQAAPWrlz4sBAABmauXPiwEAAJVq5c+LAQAAwGrlz4sBAADTauXPiwEAAOJq5c+LAQAA9Grlz4sBAAAda+XPiwEAADxr5c+LAQAAVWvlz4sBAAB3a+XPiwEAAJhr5c+LAQAA",
+        "acct_b64": "aQLHA7UEMAArA1QI+wH+B5QAvgdSAJ0ARgmvABoAOAABCg0AfwBNAHQAkgDkAN8KggD0ADYAPQD1AQgDNABvAKsK",
+        "flags_b64": "AQADAQIBAwAABQEDAQEDAQAAAwABBQABAAEDBQMFAwUF",
+        "amt_b64": "PucAAHBiAABYWQEABK8AAAcuAQDPeQEAVz4BAIE1AQBqbAAAu8MAAH/MAADTCQEAjcoAAG+aAADAtQAAgKAAAI2mAABiagAA5e3//6OAAADqsAAACmQBACthAAA/KgAAp/n//6HlAACY+///9FIAANX/AAB1SwEAwCEAAPbdAAAyigAA",
+        "sc_b64": "AwLkA0v/Qv/eAPACBQANAekBIAMpAycAjwCj/+gDVAJdAKICHwBoA4sASQFQA9YA9QCz/ysD6gFe/5b/owFwAc3/",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 8,
+        "bursts": 0,
+        "rollup_hash": 6072432684327328038
+      }
+    },
+    {
+      "id": "seed_len_65",
+      "source": "seed",
+      "description": "Stream length n=65",
+      "inputs": {
+        "n": 65,
+        "ts_b64": "DGjlz4sBAAAaaOXPiwEAACZo5c+LAQAATGjlz4sBAABWaOXPiwEAAHRo5c+LAQAAomjlz4sBAACmaOXPiwEAAM1o5c+LAQAA4Wjlz4sBAAALaeXPiwEAAB5p5c+LAQAAKmnlz4sBAAA+aeXPiwEAAEdp5c+LAQAAeGnlz4sBAACSaeXPiwEAAKhp5c+LAQAAsWnlz4sBAADMaeXPiwEAAPNp5c+LAQAADGrlz4sBAAAUauXPiwEAAEVq5c+LAQAAUWrlz4sBAAB5auXPiwEAAIBq5c+LAQAAqmrlz4sBAADZauXPiwEAAAlr5c+LAQAAD2vlz4sBAAA4a+XPiwEAAEZr5c+LAQAAU2vlz4sBAABea+XPiwEAAGFr5c+LAQAAf2vlz4sBAACla+XPiwEAAL1r5c+LAQAA2Gvlz4sBAADza+XPiwEAABts5c+LAQAAQGzlz4sBAABJbOXPiwEAAE1s5c+LAQAAf2zlz4sBAACEbOXPiwEAAIVs5c+LAQAAoGzlz4sBAAC8bOXPiwEAAOds5c+LAQAAGW3lz4sBAABDbeXPiwEAAFBt5c+LAQAAZW3lz4sBAABrbeXPiwEAAIJt5c+LAQAAh23lz4sBAAC0beXPiwEAANFt5c+LAQAA+23lz4sBAAAGbuXPiwEAAAdu5c+LAQAAEG7lz4sBAAA6buXPiwEAAA==",
+        "acct_b64": "9gG6BZMHvAuiAIoOyQ+YABQAtwDLAPINPAoPDJUEBQDRAPwJygDnAMoAfgkKAIkB2Q2+AHkOJQ7dBrgLcgC/AGsAugCWCO4ACwCwBnsE0AAuAOAAZwVvDM0AXwBQA5kF9QcSAFwAlAj1AmEDMQ3/ANAAvAOtCwMAfQjEAO4JVQANAA==",
+        "flags_b64": "AgUBAgIBAQACAQIABQIBAQEFAgMBBQACBQUAAwAFAwUAAwEBAAEFAQEAAgECAQEDAAACAQIBBQEAAAIBAwMAAwE=",
+        "amt_b64": "V/r//7AYAACQMgAASwYAAGdAAQCDMQAAvoABAMZIAQCSKQAADisBAOn+AACb2AAAcQsBALZeAQDHfAAAAjEBANE9AACj1QAABwABAOO9AAASTQAAdBMBADnt//8+/v//w34BAIgzAQA7vQAAkkABAFlPAAAnHwAAu8YAAGNdAQCAYwEANxABAH7bAACAbgEA1U0BAKxQAACenQAAMAwAACMYAQBTFwAA16oAALogAADa+QAAtqwAAHdIAQCWNgEAJnkAAMdSAQCnPwEA7vkAAGsXAQAV/gAABk0BAPhoAACIZwEApUkAAFEbAAARcAAAFGUAAPIIAQDLpgAA6BoBAIk9AQA=",
+        "sc_b64": "qADbAVgDdgGg/wEDPf98AH4CkQPhAn8DbANhA6//9ALF/+cBoACrAbYAgQGm/+b/xv93/1MCJwM0AvEByAE2A2X/eAOrABEBPgCDAdUCBgMsAP8CJgJ6AeYDr//rAmf/iACCAHIAVgNhAfsBuQJkAy8AXP85Ae4CSAIZAG3/xf/5AQ==",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 19,
+        "bursts": 0,
+        "rollup_hash": 13586182326095873082
+      }
+    },
+    {
+      "id": "seed_len_129",
+      "source": "seed",
+      "description": "Stream length n=129",
+      "inputs": {
+        "n": 129,
+        "ts_b64": "KWjlz4sBAABYaOXPiwEAAIho5c+LAQAAomjlz4sBAADAaOXPiwEAAMpo5c+LAQAAzmjlz4sBAADZaOXPiwEAAOto5c+LAQAA7Wjlz4sBAAAdaeXPiwEAADRp5c+LAQAAZWnlz4sBAAB+aeXPiwEAAJFp5c+LAQAAr2nlz4sBAADPaeXPiwEAANdp5c+LAQAA9Gnlz4sBAAAQauXPiwEAADtq5c+LAQAAZmrlz4sBAAB0auXPiwEAAHVq5c+LAQAAjWrlz4sBAACeauXPiwEAAMFq5c+LAQAA3Wrlz4sBAADyauXPiwEAAAxr5c+LAQAAOmvlz4sBAABla+XPiwEAAGVr5c+LAQAAf2vlz4sBAACOa+XPiwEAAKNr5c+LAQAAtGvlz4sBAAC0a+XPiwEAAOVr5c+LAQAAEGzlz4sBAAASbOXPiwEAADhs5c+LAQAAZWzlz4sBAAB/bOXPiwEAAIFs5c+LAQAAiWzlz4sBAACYbOXPiwEAAMFs5c+LAQAA6mzlz4sBAADrbOXPiwEAAPBs5c+LAQAAH23lz4sBAAAubeXPiwEAADtt5c+LAQAAZW3lz4sBAACXbeXPiwEAAJlt5c+LAQAAu23lz4sBAADGbeXPiwEAAOVt5c+LAQAA7m3lz4sBAAAIbuXPiwEAACBu5c+LAQAAJG7lz4sBAAAtbuXPiwEAAFhu5c+LAQAAaG7lz4sBAACZbuXPiwEAAMNu5c+LAQAA5W7lz4sBAADwbuXPiwEAAB9v5c+LAQAASG/lz4sBAABpb+XPiwEAAHRv5c+LAQAAhG/lz4sBAAC0b+XPiwEAAMtv5c+LAQAA4G/lz4sBAAARcOXPiwEAADFw5c+LAQAATnDlz4sBAABecOXPiwEAAIdw5c+LAQAAo3Dlz4sBAACqcOXPiwEAANlw5c+LAQAA6HDlz4sBAADrcOXPiwEAAAdx5c+LAQAAKXHlz4sBAABTceXPiwEAAIJx5c+LAQAArXHlz4sBAACyceXPiwEAANFx5c+LAQAA1HHlz4sBAAAEcuXPiwEAACFy5c+LAQAAUnLlz4sBAAB2cuXPiwEAAJVy5c+LAQAAxnLlz4sBAADzcuXPiwEAABpz5c+LAQAAO3Plz4sBAABic+XPiwEAAGdz5c+LAQAAj3Plz4sBAAC3c+XPiwEAALlz5c+LAQAA13Plz4sBAADfc+XPiwEAAPpz5c+LAQAAIHTlz4sBAABAdOXPiwEAAFN05c+LAQAAhHTlz4sBAACvdOXPiwEAAL905c+LAQAA1nTlz4sBAADkdOXPiwEAABB15c+LAQAALnXlz4sBAAA4deXPiwEAAGp15c+LAQAAjnXlz4sBAAC6deXPiwEAAOd15c+LAQAA",
+        "acct_b64": "kwdzANQAVAraA0AABAAqCx0JygD1B0UA3QBWBFwAag7+BDcH8wAbAN8A8wTjB4AJVQLbAIUA9ADPAMMHigBzAFQG2AOgACYGugW6DwwDRQ8sADACqwUpDx0I6wxXA2UBeAaLAJsAsgCdCW4AbgDZAUgACQDPB7UDVA/CBgQAEwCEBYgAKgk5B6QEGQAhAMIATQDiA1cApw33APkA6QCzAJ4MIAktCJcCUAA6CZkP3AAnBJoAAQBsAJICcA2cCWoALQDkAKAEXQBiAKIAkwDyBYIAYw3uAPgDDAQcC5QI3AOCCrgAjQrMAxQAIwMnBPoPxQM0ANYKKgBRDhgAHQA6BgkN",
+        "flags_b64": "AgICAwEDBQMCAQEAAQABAgUFBQIBBQMAAQEBAwADAwAAAgEBAQUBAQEFAQMCAgEDBQEBAAECBQUBAgAFAQABAQMCAQABAwMABQAFAQACAQEDAAICBQUBAwMCBQAAAAMFAwUAAAUBAgIBAgABAAEBAQEAAQEBAQIFAgICAAIDAQUB",
+        "amt_b64": "v0MBACDHAAAaPgAAslsAAD/BAACyOwAApvQAACJTAADqBQEAzSYBAGJKAADSjwAApyMBAB1tAACcbQEAB6EAAMIoAAD3fAAASccAADsDAQC7WAEA1lIAAHF7AACfSwEAtjMBACKJAACmZQEA4EwAAAZZAAAvIAEAFD8BABpZAADyQwAA1DwBANpPAQCnLAAA/o4AAO81AAD+2gAAIVgAAC3cAADRXwEAwNMAAPbiAAA1BwEARkEBAF5KAQCTaQEALqAAAM8HAAC5ggEA5F8AAB/XAACyoQAAvOkAAMlhAACddQAApfP//zJ8AAB0hgAALhwBAM7+AAA2xAAAntcAAKsyAQBobgEANVcAAOz5//9C3wAAS6sAAPwpAABtbAEAZ2cAABhSAQDyvwAA1f8AAEdQAQB4rwAAh3oBAAOWAACZ+v//Vm0AAJtdAADtIwEADmcAAGK1AABcxAAA3lsBAA0EAADHbAEANgUBAKYWAAAeGwEAR4IAAOqvAADyKwEAzSgAALizAABLGgEAOT8BAHccAQCUMAEAioEAAJK9AABllQAAti0AAEnBAADRuwAAi4EAABRMAQAYRQEAITUAABVKAQC1dAAAwScAAI1FAAAcxAAAvlIBAEzZAADJJQEAsNsAABb9///bmgAAy0sBAAoKAAC1SgEAoC8BAG8yAQCnawAA",
+        "sc_b64": "5gJIAh0CwgDvAkAApQCJ/7sDX/9UAQsCm//yAToDrALGAZ0CPgCWAjEDqQGPAPICUgJ5AugDSgAZA5MClACHApEBrgNkAcUDcgFeAU8CSwIRAgcCIwLcAgoAJAB4AxUCGwBoAGMAmwNn/zwBhwHOA6sCTwHs/3gAhf80Ad4BOgF4AhMCEwMWA/X/rP8CAKIBGwAkAov/3gA4AYIDeAMuA/AC4ALAAL4CfwCu/+ABOP8PAw0ChAM4AWoBIgCtAboDpAOlA1ECNwI4AWUCugA5AZ0A5wKUA9MA3f8iAkEAXQA4AhQD5AK3/83/5wEKAa0AygIVA/EBuQEvAdADDQGOAMEB",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 42,
+        "bursts": 0,
+        "rollup_hash": 5419078554866971791
+      }
+    },
+    {
+      "id": "seed_len_300",
+      "source": "seed",
+      "description": "Stream length n=300",
+      "inputs": {
+        "n": 300,
+        "ts_b64": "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",
+        "acct_b64": "Vw4rAHsAZwktABIBVAXXANkLoQ9cDR0AawBvAMQAAgA4ArcAzwCxAB0Nxg/bAFcI2gvHAAYO1wU7B60C/wTYArAP0QDGBTgDSAC3A0wCgw/2Ch8AegUZDYMDbQPoBEEPRwklAJcPGgpADzMFpwO7AA0AUwnOAJkA8gkrCkYHIA0zA8sLkQA/COEILAKxBlkHYABEAIwD6AD+CksAAQBaCzwAHAWGAP8NAwT+AB0A+w0WCYEK+ACEAHAIDQ3TAIwAZAc4DxcGZQRaBOUJ5QU3ADEHGQ1pAkQG3Q1aAN0M6ABlBsUASw2UCo8Aig/YCPIBMAaGBQYD4AcCAAIAUQDMAGEMCAwsAEYAQAB2AMMAfAQOALsHvACJCZsCwgI9AMAL1QCaADcPZwkvCR0A/gByAZEApgCvADoAaQ6PDNQAjADkBh8OXw4hAG4AxQe8AeAAwwCbAL8NoQxlAM8DygQ1ALsIBA5ZCO4AHwk1CzkJ5g29CqEFrQ8WCwgDhwR2AngA7gA5Cn8AsQAgCkoAnw6nADoAcguKCJwPRwEgATAArQzhAQ8BBwAdAwMEOwAOAKcLwABaACUIJQXtAoYAiQRDAJsN6QBGDXEAtgCpADUJ8wfHDEcAtQSMALgIGAtXAMAPpwC9D08E9gA2AGcAhgxBC04DdgCJCcEMoQCwDPUA3QDyAWIA8APjC24PEggkACQI2gAWAI8AjQLpB1wOnwQDAMgA+QAxDsIAJglYCEULbw1WDj0BHAAOADcAyguDAAYAhwAEAJcG1wB+AMUEjwoZDgIB/gBFBhUA",
+        "flags_b64": "AgADAwAFAAUAAQUFAAIBAQEFBQECAAIFAQEDAgUDAAEAAQUDAgMBAQUFAgIDAAMBAgIAAAAFAQAAAwIFAAIBAwIFAgEDAAECAgEDAwMBAgUBAgEFAwIDAQIBAgEDAQEDAQMFAwACAQICAAEAAgIBAgMBAwIFAwEFAwIBBQABAwEDAgUBAQEDAAUBAgEFBQADBQACAAADAQEBAQUAAgEBAwIFAQMFAgAFAgICAAUAAwUBAAUBAwABAgIBBQABAQECAQMBAQUFAQIBAQECAQMAAgUFAAICBQUBAwUABQEBAQUCAQIBAAEBAgEAAgEDAQMBAwIDAQMFBQUBAQEFBQIAAwEFBQMDAgUBBQABAgUDAQECAwABAAEBAQMABQEDAAECAwECAgIDAAUDAQUA",
+        "amt_b64": "hVoAAMEGAQBiMgEAJ2ABAKsbAABwCwAA/MgAAPxSAQCsCgAAtDsAADD3//8QNgEAAjIBAJISAACmQgAAMMkAAFhgAQAK3gAAZ0gBADhEAQDg7///+osAAOU8AAAsUgAA2AUBAAI8AADcUAEAFIAAAC/w//92LwAAgEQBAOD9//947P//zVkAAEa9AAAVjwAARCABAGWAAQBJ8v//oaAAAKuVAADsZgEANBoBAFsRAAAvSAAAnysAAEVYAACTQgAAWDcAADhJAADQ0wAACBkAAMs0AQCtnQAAkUYAAItKAAACQQAAK64AAA4ZAQAw/QAALhcBAOEIAAC1hQAANnwAAIbw//9I6gAAeh4AADgiAAC96gAAajUAAKMuAQD4gAEAWEkBAJQdAACpMQEAQTEBACskAQB3awEA1jcAAGMeAABTHQEAFToBAINOAAC7lQAAwlEBAHxWAQDsDgEAlxMAAASDAABPnwAA9/0AAHwHAAAkkAAAbJwAAATzAAB3hQEAKjoBABAJAQBzSQAAvUYAAMZSAAAA5AAAv2EBADGGAAC9XAEACjgBAEKbAAChoQAACm0BALiqAAAWlgAA4zgBAPQyAQByGwAABAMBANGDAADQUgEAcZgAAK2FAABJugAAhnEAAJIwAQBAAwEAo3cAAJSMAADZ8///yvwAAOB2AQCb9AAA93MAALnZAAAHyQAAufwAAFpWAQDGcwAAgSQBACacAAB2DAEAeFMBAKTbAADY4wAA5sgAAB/uAAAX7QAAW3UBAG7IAABT2gAADvv//5RzAQADOAEA7j0BAEFWAACSSQAAA04BADhhAQDQUQAA0IUBANYpAAAgPAAARUQBAEVuAQB92AAAE/EAAM1nAADnywAAKFwAABd7AQC1ZwAAKOIAAG+MAAAVQwEAZS8AAE7lAABVxAAArNkAAN1OAQBahwAAnsoAADeoAAArFgAAJQEAAHEHAACyIQAATpEAAHv///9woAAA6E4BAMU8AAAXBwEACqgAABdMAQAvCgEA17AAAD5DAQDICwAAOd8AAIfDAAAzUQEAC68AAAYKAQBAowAAdPsAAFNbAQBmRQAAYvoAAF28AACoQgEA10AAAPpOAQBo8gAAT3YBAMZ4AAByZQEAwPYAAPUPAQC1GAAA+/wAAL0yAADf2AAAzW4BAFMuAAD6AQEAcA8BAJT+AAB9IQEAvjYAAHhRAADyQgAA3X0BABP3AADLwQAAP54AAATw//8s+QAAlg4BAJsYAQBkbAAA3s4AAJC5AABjVgAAe2wAAJDCAADH7f//iHcBAGwkAQCIHAAA3TEAAEO5AAA6qQAAAgIAAH+0AAB4KwAAcBEAAOVMAQCc8P//ynoAAKE/AQDcHwEAs1kAAGPsAADQQAAAD2gAAK/zAAAJdAEAUIYAAEWIAADgfgEA7GwBANnTAABGswAAsWUAALJ3AQD4mQAAgVMBAKcSAAA5YQAAFy8AAIpIAQCbowAA8qcAALZLAABwNQAAnV4BAJtkAQBSmwAAIekAAKd7AQBtTgAAbSYBAAEmAQDT7QAA4aoAAJMnAQCJ/P//uyUBAH9tAACh/f//mMcAAPl0AQBOuQAA",
+        "sc_b64": "dwPt/4YB3gG0//sCEAD2AKEBZALRAloBZwBpAhMDkgI6ApoARACdAhkC9AI6AZcB6gLoAv7/0v8VApsCef9XAggARwCpANYDJgNj/z8AtwHM/8cAPQIzAosAoQNpAQ4BnP8FAnIBfAHAAj4CuANDA9cBKQChAub/7QA1A4wBnQH7APsAdAPgA10BlAC5/woD7f8MA1kBXgDKAtkApQCb//YC6QGIA84B7gHzAF0D5ABA/8gBZAP1/2AAKAL5AHr/1QE//74AFwEoACYBJQAGA3QAbABQAYoAUgDz/20ClQIHAd8D2wCwACwALQJ1/5j/a/+PA94Bnv+BAdv/AwM4AUMCwwBQ/+UC/wJCA2YCcgIsA28DBQI9AID/LAJvAb4BAgH/AQAC/ALwAQ4B3QHgAMb/PgN7AGICpALS/6//IwNtAzMD1QIUAxMByANKAFf/5wOc/6ABWgKB/yQBqAMQAisACQE9AU//CwLeACMDEQCTA1wAegAPANsCjAC6An7/y//8AkAC9P++AdQB1gJSAigBpf+TAXkBkwKYAN0BEQNH/wMBCQHPA1YC6wACA7QCVgHrAWf/IQOJALoA7QFKAb7/lgLgADADpv9uAIkDaAAjAnQBpgFq/9D/2AMxA04AwwCHAc8CHQCzAakAc/9q/2kClv+nAGYADgFsAMT/ggORAkUDcwABAKsBdAH6AUkBSgJ7AlIC/gD3AZoBlgFwARsD5ANwA2wCUwFH/3MAngFrAFb/mACZAfABdf9PADoB2wN6A2QBDAOc/8cBJAIwAWv/ev/8/zUA",
+        "min_amt": 10000,
+        "min_score": 100,
+        "burst_window": 200
+      },
+      "expected": {
+        "filtered": 94,
+        "bursts": 0,
+        "rollup_hash": 15653407661802170569
+      }
+    },
+    {
+      "id": "red_fuse_02_0",
+      "source": "red_team",
+      "description": "n=0 empty input",
+      "inputs": {
+        "n": 0,
+        "ts_b64": "",
+        "acct_b64": "",
+        "flags_b64": "",
+        "amt_b64": "",
+        "sc_b64": "",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 0
+      },
+      "expected": {
+        "filtered": 0,
+        "bursts": 0,
+        "rollup_hash": 0
+      }
+    },
+    {
+      "id": "red_fuse_02_1",
+      "source": "red_team",
+      "description": "n=1 INT32_MIN amount, score -32768, min_score below int16 range (clamp path)",
+      "inputs": {
+        "n": 1,
+        "ts_b64": "AAAAAAAAAIA=",
+        "acct_b64": "/w8=",
+        "flags_b64": "AQ==",
+        "amt_b64": "AAAAgA==",
+        "sc_b64": "AIA=",
+        "min_amt": -2147483648,
+        "min_score": -2147483648,
+        "burst_window": 0
+      },
+      "expected": {
+        "filtered": 1,
+        "bursts": 0,
+        "rollup_hash": 3980108289124709817
+      }
+    },
+    {
+      "id": "red_fuse_02_2",
+      "source": "red_team",
+      "description": "amount 1e9 burst: amt*3 overflows int32 unless widened",
+      "inputs": {
+        "n": 2,
+        "ts_b64": "BQAAAAAAAAAFAAAAAAAAAA==",
+        "acct_b64": "CQAJAA==",
+        "flags_b64": "AQE=",
+        "amt_b64": "AMqaOwDKmjs=",
+        "sc_b64": "/3//fw==",
+        "min_amt": 0,
+        "min_score": -32768,
+        "burst_window": 0
+      },
+      "expected": {
+        "filtered": 2,
+        "bursts": 1,
+        "rollup_hash": 5808042510913254464
+      }
+    },
+    {
+      "id": "red_fuse_02_3",
+      "source": "red_team",
+      "description": "INT32_MIN burst: amt*3 negative overflow",
+      "inputs": {
+        "n": 2,
+        "ts_b64": "AAAAAAAAAAAAAAAAAAAAAA==",
+        "acct_b64": "AAAAAA==",
+        "flags_b64": "AQE=",
+        "amt_b64": "AAAAgAAAAIA=",
+        "sc_b64": "AIAAgA==",
+        "min_amt": -2147483648,
+        "min_score": -32768,
+        "burst_window": 0
+      },
+      "expected": {
+        "filtered": 2,
+        "bursts": 1,
+        "rollup_hash": 2267571890190268263
+      }
+    },
+    {
+      "id": "red_fuse_02_4",
+      "source": "red_team",
+      "description": "signed ts diff overflow INT64_MIN+10 -> INT64_MAX-10, must NOT burst",
+      "inputs": {
+        "n": 2,
+        "ts_b64": "CgAAAAAAAID1////////fw==",
+        "acct_b64": "AwADAA==",
+        "flags_b64": "AQE=",
+        "amt_b64": "AQAAAAEAAAA=",
+        "sc_b64": "AAAAAA==",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 9223372036854775807
+      },
+      "expected": {
+        "filtered": 2,
+        "bursts": 0,
+        "rollup_hash": 463140959784287012
+      }
+    },
+    {
+      "id": "red_fuse_02_5",
+      "source": "red_team",
+      "description": "INT64_MIN -> INT64_MAX diff 2^64-1 > max window, must NOT burst",
+      "inputs": {
+        "n": 2,
+        "ts_b64": "AAAAAAAAAID/////////fw==",
+        "acct_b64": "AwADAA==",
+        "flags_b64": "AQE=",
+        "amt_b64": "AQAAAAEAAAA=",
+        "sc_b64": "AAAAAA==",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 9223372036854775807
+      },
+      "expected": {
+        "filtered": 2,
+        "bursts": 0,
+        "rollup_hash": 463140959784287012
+      }
+    },
+    {
+      "id": "red_fuse_02_6",
+      "source": "red_team",
+      "description": "diff exactly 2^63-1 == window, MUST burst",
+      "inputs": {
+        "n": 2,
+        "ts_b64": "///////////+////////fw==",
+        "acct_b64": "AwADAA==",
+        "flags_b64": "AQE=",
+        "amt_b64": "BwAAAAcAAAA=",
+        "sc_b64": "AQABAA==",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 9223372036854775807
+      },
+      "expected": {
+        "filtered": 2,
+        "bursts": 1,
+        "rollup_hash": 463140959784287002
+      }
+    },
+    {
+      "id": "red_fuse_02_7",
+      "source": "red_team",
+      "description": "non-monotonic ts not burst, but last_ts still updated (third event bursts vs 50)",
+      "inputs": {
+        "n": 3,
+        "ts_b64": "ZAAAAAAAAAAyAAAAAAAAADwAAAAAAAAA",
+        "acct_b64": "DAAMAAwA",
+        "flags_b64": "AQEB",
+        "amt_b64": "CgAAABQAAAAeAAAA",
+        "sc_b64": "AQACAAMA",
+        "min_amt": 0,
+        "min_score": 0,
+        "burst_window": 1000
+      },
+      "expected": {
+        "filtered": 3,
+        "bursts": 1,
+        "rollup_hash": 3952463016400190690
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 0,
+      "design_summary": "Straightforward scalar C translation using fixed 4096-entry stack arrays for per-account velocity state and rollup buckets, with explicit domain/deopt guards and UB-safe 64-bit arithmetic for Clang `-O3 -march=native` baseline compilation.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\ss_01.c",
+      "code_sha256": "4da935a98c84",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 1.4606666666666668,
+        "iqr_ms": 0.06586666666666652,
+        "throughput": 136.92377909630306,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 3.9061,
+        "scaling_ratio": 2.6741898676403464,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\ss_01.c:75:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\ss_01.c:39:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 197,
+        "asm_xmm_insns": 9,
+        "asm_ymm_insns": 37,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 20,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x19038\n1800013b1:     \tcall\t0x180001d1c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tmov\tr14, qword ptr [rsp + 0x190d8]\n1800013c1:     \tmov\tr15, qword ptr [rsp + 0x190d0]\n1800013c9:     \tmov\tebp, dword ptr [rsp + 0x190a8]\n1800013d0:     \ttest\tebp, ebp\n1800013d2:     \tsets\tal\n1800013d5:     \tcmp\tqword ptr [rsp + 0x190c0], 0x0\n1800013de:     \tsets\tr10b\n1800013e2:     \tor\tr10b, al\n1800013e5:     \tcmp\tqword ptr [rsp + 0x190c8], 0x0\n1800013ee:     \tsete\tal\n1800013f1:     \ttest\tr15, r15\n1800013f4:     \tsete\tr11b\n1800013f8:     \tor\tr11b, al\n1800013fb:     \tor\tr11b, r10b\n1800013fe:     \ttest\tr14, r14\n180001401:     \tsete\tal\n180001404:     \tor\tal, r11b\n180001407:     \tmov\teax, 0xffffffff\n18000140c:     \tjne\t0x180001728 <rule_pipeline_kernel+0x388>\n180001412:     \ttest\tebp, ebp\n180001414:     \tje\t0x180001450 <rule_pipeline_kernel+0xb0>\n180001416:     \ttest\trcx, rcx\n180001419:     \tsete\tr10b\n18000141d:     \ttest\trdx, rdx\n180001420:     \tsete\tr11b\n180001424:     \tor\tr11b, r10b\n180001427:     \ttest\tr8, r8\n18000142a:     \tsete\tr10b\n18000142e:     \ttest\tr9, r9\n180001431:     \tsete\tbl\n180001434:     \tor\tbl, r10b\n180001437:     \tor\tbl, r11b\n18000143a:     \tcmp\tqword ptr [rsp + 0x190a0], 0x0\n180001443:     \tsete\tr10b\n180001447:     \tor\tr10b, bl\n18000144a:     \tjne\t0x180001728 <rule_pipeline_kernel+0x388>\n180001450:     \tmov\trsi, rcx\n180001453:     \tmov\tr13, rdx\n180001456:     \tmov\trdi, r8\n180001459:     \tmov\trbx, r9\n18000145c:     \txor\tr12d, r12d\n18000145f:     \tlea\trcx, [rsp + 0x30]\n180001464:     \tmov\tr8d, 0x1000\n18000146a:     \txor\tedx, edx\n18000146c:     \tcall\t0x180001e00 <memset>\n180001471:     \tlea\trcx, [rsp + 0x9030]\n180001479:     \tmov\tr8d, 0x8000\n18000147f:     \txor\tedx, edx\n180001481:     \tcall\t0x180001e00 <memset>\n180001486:     \tlea\trcx, [rsp + 0x1030]\n18000148e:     \tmov\tr8d, 0x8000\n180001494:     \txor\tedx, edx\n180001496:     \tcall\t0x180001e00 <memset>\n18000149b:     \ttest\tebp, ebp\n18000149d:     \tje\t0x1800015b4 <rule_pipeline_kernel+0x214>\n1800014a3:     \tmov\tedx, dword ptr [rsp + 0x190b0]\n1800014aa:     \tmov\tr8d, ebp\n1800014ad:     \txor\tebp, ebp\n1800014af:     \txor\tr9d, r9d\n... (127 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797245946.8438034
+    },
+    "fuse_02": {
+      "id": "fuse_02",
+      "parent_id": "ss_01",
+      "island": "island_fuse",
+      "role": "pipeline_melting_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "Melts the 3-stage pipeline into a single zero-allocation pass combining 64-wide AVX-512F/BW Stage 1 filtering and account-range validation with a 32-byte cache-line-aligned per-account Bucket struct (cnt>0 replacing seen[]) for branchless Stage 2 updates and 8-wide AVX-512DQ Stage 3 rollup digest.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c",
+      "code_sha256": "0a3d19c1c502",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.18275,
+        "iqr_ms": 0.023400000000000004,
+        "throughput": 1094.3912448700412,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 0.6916625,
+        "scaling_ratio": 3.7847469220246235,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:140:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:166:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:208:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:16:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:24:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\fuse_02.c:24:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 356,
+        "asm_xmm_insns": 16,
+        "asm_ymm_insns": 6,
+        "asm_zmm_insns": 44,
+        "asm_branch_insns": 45,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x200b8\n1800013b1:     \tcall\t0x18000203c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x20020], xmm7\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x20010], xmm6\n1800013d1:     \tand\trsp, -0x40\n1800013d5:     \tmov\trdi, qword ptr [rbp + 0x200d8]\n1800013dc:     \tmov\tr14, qword ptr [rbp + 0x200d0]\n1800013e3:     \tmov\tr15, qword ptr [rbp + 0x200c8]\n1800013ea:     \tmov\tesi, dword ptr [rbp + 0x200a8]\n1800013f0:     \ttest\tesi, esi\n1800013f2:     \tsets\tal\n1800013f5:     \tcmp\tqword ptr [rbp + 0x200c0], 0x0\n1800013fd:     \tsets\tr10b\n180001401:     \tor\tr10b, al\n180001404:     \ttest\tr15, r15\n180001407:     \tsete\tal\n18000140a:     \ttest\tr14, r14\n18000140d:     \tsete\tr11b\n180001411:     \tor\tr11b, al\n180001414:     \tor\tr11b, r10b\n180001417:     \ttest\trdi, rdi\n18000141a:     \tsete\tr10b\n18000141e:     \tmov\teax, 0xffffffff\n180001423:     \tor\tr10b, r11b\n180001426:     \tjne\t0x180001846 <rule_pipeline_kernel+0x4a6>\n18000142c:     \ttest\tesi, esi\n18000142e:     \tje\t0x180001580 <rule_pipeline_kernel+0x1e0>\n180001434:     \ttest\trcx, rcx\n180001437:     \tsete\tr10b\n18000143b:     \ttest\trdx, rdx\n18000143e:     \tsete\tr11b\n180001442:     \tor\tr11b, r10b\n180001445:     \ttest\tr8, r8\n180001448:     \tsete\tr10b\n18000144c:     \ttest\tr9, r9\n18000144f:     \tsete\tbl\n180001452:     \tor\tbl, r10b\n180001455:     \tor\tbl, r11b\n180001458:     \tcmp\tqword ptr [rbp + 0x200a0], 0x0\n180001460:     \tsete\tr10b\n180001464:     \tor\tr10b, bl\n180001467:     \tjne\t0x180001846 <rule_pipeline_kernel+0x4a6>\n18000146d:     \tmov\tr10d, dword ptr [rbp + 0x200b8]\n180001474:     \tmov\tr12d, esi\n180001477:     \tcmp\tr10d, 0x8000\n18000147e:     \tjl\t0x18000159a <rule_pipeline_kernel+0x1fa>\n180001484:     \tcmp\tesi, 0x40\n180001487:     \tjb\t0x1800014cb <rule_pipeline_kernel+0x12b>\n180001489:     \tmov\tecx, 0x40\n18000148e:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x1d58] # 0x1800031f0 <.refptr.__xi_z+0x1a0>\n180001498:     \tnop\tdword ptr [rax + rax]\n1800014a0:     \tvmovdqu64\tzmm1, zmmword ptr [rdx + 2*rcx - 0x80]\n1800014a8:     \tvpmaxuw\tzmm1, zmm1, zmmword ptr [rdx + 2*rcx - 0x40]\n1800014b0:     \tvpcmpnleuw\tk0, zmm1, zmm0\n1800014b7:     \tkortestd\tk0, k0\n1800014bc:     \tjne\t0x180001846 <rule_pipeline_kernel+0x4a6>\n1800014c2:     \tadd\trcx, 0x40\n1800014c6:     \tcmp\trcx, r12\n1800014c9:     \tjbe\t0x1800014a0 <rule_pipeline_kernel+0x100>\n1800014cb:     \tmov\tr8d, r12d\n... (286 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 8 adversarial Red-Team attacks.",
+      "created_at": 1797246071.0560029
+    },
+    "simd_03": {
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_simd_compact",
+      "role": "avx512_filter_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 1,
+      "design_summary": "Tiger Lake AVX-512F/BW/VL 16-wide branchless Stage-1 predicate evaluation and contract validation with `_mm512_mask_compressstoreu_epi32` L1 chunk compaction into a branchless Stage-2 32-byte cache-line-aligned AoS velocity/rollup update and 4-way unrolled branchless Stage-3 digest.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c",
+      "code_sha256": "61dbf741b186",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.2106470588235294,
+        "iqr_ms": 0.02159999999999998,
+        "throughput": 949.4554593688914,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 0.77855,
+        "scaling_ratio": 3.695992739458252,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:161:9: remark: vectorized loop (vectorization width: 4, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:135:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:121:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:99:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:47:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:54:9: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\simd_03.c:54:9: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 344,
+        "asm_xmm_insns": 37,
+        "asm_ymm_insns": 53,
+        "asm_zmm_insns": 10,
+        "asm_branch_insns": 38,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x208b8\n1800013b1:     \tcall\t0x180001fec <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovdqa\txmmword ptr [rbp + 0x20820], xmm7\n1800013c9:     \tvmovdqa\txmmword ptr [rbp + 0x20810], xmm6\n1800013d1:     \tand\trsp, -0x40\n1800013d5:     \tmov\trsi, qword ptr [rbp + 0x208d8]\n1800013dc:     \tmov\trdi, qword ptr [rbp + 0x208d0]\n1800013e3:     \tmov\tr14, qword ptr [rbp + 0x208c8]\n1800013ea:     \tmov\tr12d, dword ptr [rbp + 0x208a8]\n1800013f1:     \ttest\tr12d, r12d\n1800013f4:     \tsets\tal\n1800013f7:     \tcmp\tqword ptr [rbp + 0x208c0], 0x0\n1800013ff:     \tsets\tr10b\n180001403:     \tor\tr10b, al\n180001406:     \ttest\tr14, r14\n180001409:     \tsete\tal\n18000140c:     \ttest\trdi, rdi\n18000140f:     \tsete\tr11b\n180001413:     \tor\tr11b, al\n180001416:     \tor\tr11b, r10b\n180001419:     \ttest\trsi, rsi\n18000141c:     \tsete\tr10b\n180001420:     \tmov\teax, 0xffffffff\n180001425:     \tor\tr10b, r11b\n180001428:     \tjne\t0x1800019c7 <rule_pipeline_kernel+0x627>\n18000142e:     \ttest\tr12d, r12d\n180001431:     \tje\t0x1800019b0 <rule_pipeline_kernel+0x610>\n180001437:     \ttest\trcx, rcx\n18000143a:     \tsetne\tr10b\n18000143e:     \ttest\trdx, rdx\n180001441:     \tsetne\tr11b\n180001445:     \tand\tr11b, r10b\n180001448:     \ttest\tr8, r8\n18000144b:     \tsetne\tr10b\n18000144f:     \ttest\tr9, r9\n180001452:     \tsetne\tbl\n180001455:     \tand\tbl, r10b\n180001458:     \tand\tbl, r11b\n18000145b:     \tcmp\tqword ptr [rbp + 0x208a0], 0x0\n180001463:     \tsetne\tr10b\n180001467:     \ttest\tbl, r10b\n18000146a:     \tje\t0x1800019c7 <rule_pipeline_kernel+0x627>\n180001470:     \tmov\tr10d, dword ptr [rbp + 0x208b8]\n180001477:     \tcmp\tr10d, 0x8000\n18000147e:     \tjl\t0x1800014ca <rule_pipeline_kernel+0x12a>\n180001480:     \tmov\tecx, r12d\n180001483:     \tand\tecx, 0x7fffffe0\n180001489:     \tje\t0x18000198d <rule_pipeline_kernel+0x5ed>\n18000148f:     \tmov\tr8d, ecx\n180001492:     \txor\tecx, ecx\n180001494:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x1d22] # 0x1800031c0 <.refptr.__xi_z+0x170>\n18000149e:     \tnop\n1800014a0:     \tvpcmpltuw\tk0, zmm0, zmmword ptr [rdx + 2*rcx]\n1800014a8:     \tkortestd\tk0, k0\n1800014ad:     \tjne\t0x1800019c7 <rule_pipeline_kernel+0x627>\n1800014b3:     \tadd\trcx, 0x20\n1800014b7:     \tcmp\trcx, r8\n1800014ba:     \tjb\t0x1800014a0 <rule_pipeline_kernel+0x100>\n1800014bc:     \tcmp\tecx, r12d\n1800014bf:     \tjb\t0x180001994 <rule_pipeline_kernel+0x5f4>\n... (274 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246140.0725684
+    },
+    "prefetch_04": {
+      "id": "prefetch_04",
+      "parent_id": "ss_01",
+      "island": "island_prefetch",
+      "role": "cache_prefetch_architect",
+      "model_tier": "Claude-Opus-5.5-Medium",
+      "generation": 1,
+      "design_summary": "No summary provided",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\prefetch_04.c",
+      "code_sha256": "757759c8679a",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.2763193548387097,
+        "iqr_ms": 0.10265483870967743,
+        "throughput": 723.8001844523052,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 0.84235,
+        "scaling_ratio": 3.048465426866996,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\prefetch_04.c:75:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\prefetch_04.c:19:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\prefetch_04.c:56:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\prefetch_04.c:43:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 311,
+        "asm_xmm_insns": 30,
+        "asm_ymm_insns": 40,
+        "asm_zmm_insns": 14,
+        "asm_branch_insns": 23,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x144a8\n1800013b1:     \tcall\t0x180001f6c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tmov\tr10d, dword ptr [rsp + 0x14518]\n1800013c1:     \ttest\tr10d, r10d\n1800013c4:     \tsets\tal\n1800013c7:     \tcmp\tqword ptr [rsp + 0x14530], 0x0\n1800013d0:     \tsets\tr11b\n1800013d4:     \tor\tr11b, al\n1800013d7:     \tcmp\tqword ptr [rsp + 0x14538], 0x0\n1800013e0:     \tsete\tal\n1800013e3:     \tcmp\tqword ptr [rsp + 0x14540], 0x0\n1800013ec:     \tsete\tbl\n1800013ef:     \tor\tbl, al\n1800013f1:     \tor\tbl, r11b\n1800013f4:     \tcmp\tqword ptr [rsp + 0x14548], 0x0\n1800013fd:     \tsete\tr11b\n180001401:     \tmov\teax, 0xffffffff\n180001406:     \tor\tr11b, bl\n180001409:     \tjne\t0x180001975 <rule_pipeline_kernel+0x5d5>\n18000140f:     \ttest\tr10d, r10d\n180001412:     \tje\t0x180001774 <rule_pipeline_kernel+0x3d4>\n180001418:     \ttest\trcx, rcx\n18000141b:     \tsete\tr11b\n18000141f:     \ttest\trdx, rdx\n180001422:     \tsete\tbl\n180001425:     \tor\tbl, r11b\n180001428:     \ttest\tr8, r8\n18000142b:     \tsete\tr11b\n18000142f:     \ttest\tr9, r9\n180001432:     \tsete\tsil\n180001436:     \tor\tsil, r11b\n180001439:     \tor\tsil, bl\n18000143c:     \tcmp\tqword ptr [rsp + 0x14510], 0x0\n180001445:     \tsete\tr11b\n180001449:     \tor\tr11b, sil\n18000144c:     \tjne\t0x180001975 <rule_pipeline_kernel+0x5d5>\n180001452:     \tmov\tesi, dword ptr [rsp + 0x14528]\n180001459:     \tmov\tedi, dword ptr [rsp + 0x14520]\n180001460:     \tmov\tr12d, r10d\n180001463:     \txor\tr10d, r10d\n180001466:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x1d20] # 0x180003190 <.refptr.__xi_z+0x140>\n180001470:     \tmov\tr11, r12\n180001473:     \tnop\tword ptr cs:[rax + rax]\n180001480:     \tcmp\tr11, 0x20\n180001484:     \tshlx\tebx, eax, r11d\n180001489:     \tnot\tebx\n18000148b:     \tcmovae\tebx, eax\n18000148e:     \tkmovd\tk1, ebx\n180001492:     \tvmovdqu16\tzmm1 {k1} {z}, zmmword ptr [rdx + 2*r10]\n180001499:     \tvpcmpnleuw\tk0, zmm1, zmm0\n1800014a0:     \tktestd\tk0, k1\n1800014a5:     \tjne\t0x180001975 <rule_pipeline_kernel+0x5d5>\n1800014ab:     \tadd\tr10, 0x20\n1800014af:     \tadd\tr11, -0x20\n1800014b3:     \tcmp\tr10, r12\n1800014b6:     \tjb\t0x180001480 <rule_pipeline_kernel+0xe0>\n1800014b8:     \txor\tr13d, r13d\n1800014bb:     \tlea\trax, [rsp + 0x44a0]\n1800014c3:     \tmov\trbx, r8\n1800014c6:     \tmov\tr8d, 0x10000\n1800014cc:     \tmov\tr14, rcx\n... (241 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246144.3246975
+    },
+    "xover_05": {
+      "id": "xover_05",
+      "parent_id": "fuse_02",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 2,
+      "design_summary": "Fuses Parent A's 64-wide AVX-512F/BW Stage 1 predicate evaluation and deferred bitwise-OR account-bounds validation with Parent B's L1-resident chunk compaction upgraded to 64-wide AVX-512 VBMI2 `vpcompressb` (`uint8_t` relative offsets over 256-event chunks), paired with branchless software-prefetched Stage 2 updates over 32-byte cache-line-aligned buckets and a pure-vector `vpermt2q` 8-wide AVX-512DQ Stage 3 rollup digest.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_05.c",
+      "code_sha256": "0e57fc47d3b7",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_05.c:87:35: error: call to undeclared function '_mm512_setr_epi8'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n   87 |     const __m512i v_seq64       = _mm512_setr_epi8(\n      |                                   ^\nC:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_05.c:87:19: error: initializing 'const __m512i' (vector of 8 'long long' values) with an expression of incompatible type 'int'\n   87 |     const __m512i v_seq64       = _mm512_setr_epi8(\n      |                   ^               ~~~~~~~~~~~~~~~~~\n   88 |          0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15,\n      |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   89 |         16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   90 |         32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   91 |         48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63\n      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n   92 |     );\n      |     ~\n2 errors generated.",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246388.578903
+    },
+    "xover_fix_06": {
+      "id": "xover_fix_06",
+      "parent_id": "xover_05",
+      "island": "crossover",
+      "role": "fast_fixer",
+      "model_tier": "Gemini-4-Neon-Low",
+      "generation": 2,
+      "design_summary": "Fuses Parent A's 64-wide AVX-512F/BW Stage 1 predicate evaluation and deferred bitwise-OR account-bounds validation with Parent B's L1-resident chunk compaction upgraded to 64-wide AVX-512 VBMI2 `vpcompressb` (`uint8_t` relative offsets over 256-event chunks), paired with branchless software-prefetched Stage 2 updates over 32-byte cache-line-aligned buckets and a pure-vector `vpermt2q` 8-wide AVX-512DQ Stage 3 rollup digest. [fixed: Fuses 64-wide AVX-512F/BW Stage 1 predicate evaluation and deferred bi]",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c",
+      "code_sha256": "ebc122117c51",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.1926657142857143,
+        "iqr_ms": 0.06534857142857142,
+        "throughput": 1038.067415063841,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 0.7742777777777777,
+        "scaling_ratio": 4.018762656595764,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:177:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:112:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:253:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:279:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:326:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:16:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:24:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\xover_fix_06.c:24:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 551,
+        "asm_xmm_insns": 20,
+        "asm_ymm_insns": 2,
+        "asm_zmm_insns": 88,
+        "asm_branch_insns": 62,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x20238\n1800013b1:     \tcall\t0x18000246c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tand\trsp, -0x40\n1800013c5:     \tmov\trdi, qword ptr [rbp + 0x20258]\n1800013cc:     \tmov\tr14, qword ptr [rbp + 0x20250]\n1800013d3:     \tmov\tr15, qword ptr [rbp + 0x20248]\n1800013da:     \tmov\tesi, dword ptr [rbp + 0x20228]\n1800013e0:     \ttest\tesi, esi\n1800013e2:     \tsets\tal\n1800013e5:     \tcmp\tqword ptr [rbp + 0x20240], 0x0\n1800013ed:     \tsets\tr10b\n1800013f1:     \tor\tr10b, al\n1800013f4:     \ttest\tr15, r15\n1800013f7:     \tsete\tal\n1800013fa:     \ttest\tr14, r14\n1800013fd:     \tsete\tr11b\n180001401:     \tor\tr11b, al\n180001404:     \tor\tr11b, r10b\n180001407:     \ttest\trdi, rdi\n18000140a:     \tsete\tr10b\n18000140e:     \tmov\teax, 0xffffffff\n180001413:     \tor\tr10b, r11b\n180001416:     \tjne\t0x180001e67 <rule_pipeline_kernel+0xac7>\n18000141c:     \ttest\tesi, esi\n18000141e:     \tje\t0x180001e50 <rule_pipeline_kernel+0xab0>\n180001424:     \ttest\trcx, rcx\n180001427:     \tsete\tr10b\n18000142b:     \ttest\trdx, rdx\n18000142e:     \tsete\tr11b\n180001432:     \tor\tr11b, r10b\n180001435:     \ttest\tr8, r8\n180001438:     \tsete\tr10b\n18000143c:     \ttest\tr9, r9\n18000143f:     \tsete\tbl\n180001442:     \tor\tbl, r10b\n180001445:     \tor\tbl, r11b\n180001448:     \tcmp\tqword ptr [rbp + 0x20220], 0x0\n180001450:     \tsete\tr10b\n180001454:     \tor\tr10b, bl\n180001457:     \tjne\t0x180001e67 <rule_pipeline_kernel+0xac7>\n18000145d:     \tmov\tr13d, dword ptr [rbp + 0x20238]\n180001464:     \tmov\tr10d, esi\n180001467:     \tcmp\tr13d, 0x8000\n18000146e:     \tjl\t0x18000148a <rule_pipeline_kernel+0xea>\n180001470:     \tcmp\tesi, 0x40\n180001473:     \tjae\t0x180001770 <rule_pipeline_kernel+0x3d0>\n180001479:     \txor\tr8d, r8d\n18000147c:     \tcmp\tr8d, r10d\n18000147f:     \tjb\t0x180001dc5 <rule_pipeline_kernel+0xa25>\n180001485:     \tjmp\t0x180001e50 <rule_pipeline_kernel+0xab0>\n18000148a:     \tmov\tr12, r10\n18000148d:     \tmov\tqword ptr [rsp + 0x48], rcx\n180001492:     \tmov\trbx, r8\n180001495:     \tmov\trdi, r9\n180001498:     \tmov\tr15, rdx\n18000149b:     \tmov\tr14d, dword ptr [rbp + 0x20230]\n1800014a2:     \tlea\trcx, [rsp + 0x200]\n1800014aa:     \tmov\tr8d, 0x20000\n1800014b0:     \txor\tedx, edx\n1800014b2:     \tcall\t0x180002550 <memset>\n... (481 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246433.715078
+    },
+    "refine_07": {
+      "id": "refine_07",
+      "parent_id": "fuse_02",
+      "island": "island_fuse",
+      "role": "microarch_optimizer",
+      "model_tier": "Gemini-4-Neon-Medium",
+      "generation": 2,
+      "design_summary": "Decouples 64-wide branchless AVX-512F/BW/VBMI2 Stage-1 filtering (with independent unmasked comparisons and 16-bit tile-relative `vpcompressw` compaction) from a prefetched, critical-path-shortened Stage-2 update loop (`_mm_prefetch` 12 hits ahead on both `buckets` and `ts`), paired with a 2x-unrolled 16-wide AVX-512DQ/F Stage-3 rollup using `vpermt2q`, `vshufi64x2`, and `vpternlogq`.",
+      "code_path": "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c",
+      "code_sha256": "ee8c9370a6c3",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "median_ms": 0.254045,
+        "iqr_ms": 0.08757000000000001,
+        "throughput": 787.2620992343876,
+        "throughput_unit": "MEv/s",
+        "scale_median_ms": 0.7157714285714285,
+        "scaling_ratio": 2.8174985871456966,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:80:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:56:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:246:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:80:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:56:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:293:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:25:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:33:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\quad01_q3_rule_pipeline\\candidates\\refine_07.c:33:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 616,
+        "asm_xmm_insns": 7,
+        "asm_ymm_insns": 4,
+        "asm_zmm_insns": 73,
+        "asm_branch_insns": 75,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x205f8\n1800013b1:     \tcall\t0x1800025cc <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tand\trsp, -0x40\n1800013c5:     \tmov\trdi, qword ptr [rbp + 0x20618]\n1800013cc:     \tmov\trsi, qword ptr [rbp + 0x20610]\n1800013d3:     \tmov\tr13, qword ptr [rbp + 0x20608]\n1800013da:     \tmov\tr10d, dword ptr [rbp + 0x205e8]\n1800013e1:     \ttest\tr10d, r10d\n1800013e4:     \tsets\tal\n1800013e7:     \tcmp\tqword ptr [rbp + 0x20600], 0x0\n1800013ef:     \tsets\tr11b\n1800013f3:     \tor\tr11b, al\n1800013f6:     \ttest\tr13, r13\n1800013f9:     \tsete\tal\n1800013fc:     \ttest\trsi, rsi\n1800013ff:     \tsete\tbl\n180001402:     \tor\tbl, al\n180001404:     \tor\tbl, r11b\n180001407:     \ttest\trdi, rdi\n18000140a:     \tsete\tr11b\n18000140e:     \tmov\teax, 0xffffffff\n180001413:     \tor\tr11b, bl\n180001416:     \tjne\t0x180001fcf <rule_pipeline_kernel+0xc2f>\n18000141c:     \ttest\tr10d, r10d\n18000141f:     \tje\t0x18000158b <rule_pipeline_kernel+0x1eb>\n180001425:     \ttest\trcx, rcx\n180001428:     \tsete\tr11b\n18000142c:     \ttest\trdx, rdx\n18000142f:     \tsete\tbl\n180001432:     \tor\tbl, r11b\n180001435:     \ttest\tr8, r8\n180001438:     \tsete\tr11b\n18000143c:     \ttest\tr9, r9\n18000143f:     \tsete\tsil\n180001443:     \tor\tsil, r11b\n180001446:     \tor\tsil, bl\n180001449:     \tcmp\tqword ptr [rbp + 0x205e0], 0x0\n180001451:     \tsete\tr11b\n180001455:     \tor\tr11b, sil\n180001458:     \tjne\t0x180001fcf <rule_pipeline_kernel+0xc2f>\n18000145e:     \tmov\tr15d, r10d\n180001461:     \tcmp\tdword ptr [rbp + 0x205f8], 0x8000\n18000146b:     \tjl\t0x1800015a6 <rule_pipeline_kernel+0x206>\n180001471:     \tcmp\tr10d, 0x40\n180001475:     \tmov\tr10, qword ptr [rbp + 0x20610]\n18000147c:     \tjb\t0x1800014bb <rule_pipeline_kernel+0x11b>\n18000147e:     \tmov\tecx, 0x40\n180001483:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x1e43] # 0x1800032d0 <.refptr.__xi_z+0x280>\n18000148d:     \tnop\tdword ptr [rax]\n180001490:     \tvmovdqu64\tzmm1, zmmword ptr [rdx + 2*rcx - 0x40]\n180001498:     \tvporq\tzmm1, zmm1, zmmword ptr [rdx + 2*rcx - 0x80]\n1800014a0:     \tvpcmpnleuw\tk0, zmm1, zmm0\n1800014a7:     \tkortestd\tk0, k0\n1800014ac:     \tjne\t0x180001fcf <rule_pipeline_kernel+0xc2f>\n1800014b2:     \tadd\trcx, 0x40\n1800014b6:     \tcmp\trcx, r15\n1800014b9:     \tjbe\t0x180001490 <rule_pipeline_kernel+0xf0>\n1800014bb:     \tmov\tr8d, r15d\n1800014be:     \tand\tr8d, 0x7fffffc0\n1800014c5:     \tcmp\tr8d, r15d\n... (546 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "created_at": 1797246444.0065033
+    }
+  },
+  "diagnostics": {
+    "single_shot": {
+      "target_candidate_id": "ss_01",
+      "island": "single_shot",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (37 YMM, 0 ZMM insns; 1.461ms, 136.9 MEv/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 197 insns, 20 branches, 37 YMM, 0 ZMM.",
+        "Scaling 3xN/1xN = 2.67x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_fuse": {
+      "target_candidate_id": "refine_07",
+      "island": "island_fuse",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (4 YMM, 73 ZMM insns; 0.254ms, 787.3 MEv/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 616 insns, 75 branches, 4 YMM, 73 ZMM.",
+        "Scaling 3xN/1xN = 2.82x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_simd_compact": {
+      "target_candidate_id": "simd_03",
+      "island": "island_simd_compact",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (53 YMM, 10 ZMM insns; 0.211ms, 949.5 MEv/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 344 insns, 38 branches, 53 YMM, 10 ZMM.",
+        "Scaling 3xN/1xN = 3.70x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_prefetch": {
+      "target_candidate_id": "prefetch_04",
+      "island": "island_prefetch",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (40 YMM, 14 ZMM insns; 0.276ms, 723.8 MEv/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 311 insns, 23 branches, 40 YMM, 14 ZMM.",
+        "Scaling 3xN/1xN = 3.05x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "crossover": {
+      "target_candidate_id": "xover_fix_06",
+      "island": "crossover",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (2 YMM, 88 ZMM insns; 0.193ms, 1038.1 MEv/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 551 insns, 62 branches, 2 YMM, 88 ZMM.",
+        "Scaling 3xN/1xN = 4.02x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    }
+  },
+  "dead_ends": [],
+  "events": [
+    {
+      "ts": 1797245922.163,
+      "kind": "counterexample_added",
+      "id": "seed_empty",
+      "source": "seed",
+      "desc": "Empty stream n=0"
+    },
+    {
+      "ts": 1797245922.165,
+      "kind": "counterexample_added",
+      "id": "seed_i32_mul_ovf",
+      "source": "seed",
+      "desc": "amount_cents*3 int32 overflow + negative score_bp=-32768"
+    },
+    {
+      "ts": 1797245922.167,
+      "kind": "counterexample_added",
+      "id": "seed_i64_ts_ovf",
+      "source": "seed",
+      "desc": "Extreme negative/positive ts signed diff overflow & backward ts"
+    },
+    {
+      "ts": 1797245922.168,
+      "kind": "counterexample_added",
+      "id": "seed_flags_mask",
+      "source": "seed",
+      "desc": "Flags bitmask edge cases (0x01, 0x05, 0xFB, 0xFF, 0x00)"
+    },
+    {
+      "ts": 1797245922.171,
+      "kind": "counterexample_added",
+      "id": "seed_same_acct_burst0",
+      "source": "seed",
+      "desc": "burst_window=0 exact equal timestamp burst on same acct"
+    },
+    {
+      "ts": 1797245922.173,
+      "kind": "counterexample_added",
+      "id": "seed_len_1",
+      "source": "seed",
+      "desc": "Stream length n=1"
+    },
+    {
+      "ts": 1797245922.174,
+      "kind": "counterexample_added",
+      "id": "seed_len_15",
+      "source": "seed",
+      "desc": "Stream length n=15"
+    },
+    {
+      "ts": 1797245922.176,
+      "kind": "counterexample_added",
+      "id": "seed_len_16",
+      "source": "seed",
+      "desc": "Stream length n=16"
+    },
+    {
+      "ts": 1797245922.178,
+      "kind": "counterexample_added",
+      "id": "seed_len_17",
+      "source": "seed",
+      "desc": "Stream length n=17"
+    },
+    {
+      "ts": 1797245922.18,
+      "kind": "counterexample_added",
+      "id": "seed_len_31",
+      "source": "seed",
+      "desc": "Stream length n=31"
+    },
+    {
+      "ts": 1797245922.182,
+      "kind": "counterexample_added",
+      "id": "seed_len_32",
+      "source": "seed",
+      "desc": "Stream length n=32"
+    },
+    {
+      "ts": 1797245922.183,
+      "kind": "counterexample_added",
+      "id": "seed_len_33",
+      "source": "seed",
+      "desc": "Stream length n=33"
+    },
+    {
+      "ts": 1797245922.185,
+      "kind": "counterexample_added",
+      "id": "seed_len_65",
+      "source": "seed",
+      "desc": "Stream length n=65"
+    },
+    {
+      "ts": 1797245922.188,
+      "kind": "counterexample_added",
+      "id": "seed_len_129",
+      "source": "seed",
+      "desc": "Stream length n=129"
+    },
+    {
+      "ts": 1797245922.191,
+      "kind": "counterexample_added",
+      "id": "seed_len_300",
+      "source": "seed",
+      "desc": "Stream length n=300"
+    },
+    {
+      "ts": 1797245946.844,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 1.4606666666666668,
+      "scale_ms": 3.9061,
+      "scaling_ratio": 2.6741898676403464,
+      "ymm": 37,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246071.056,
+      "kind": "candidate_evaluated",
+      "id": "fuse_02",
+      "parent_id": "ss_01",
+      "island": "island_fuse",
+      "role": "pipeline_melting_architect",
+      "valid": true,
+      "median_ms": 0.18275,
+      "scale_ms": 0.6916625,
+      "scaling_ratio": 3.7847469220246235,
+      "ymm": 6,
+      "zmm": 44
+    },
+    {
+      "ts": 1797246140.073,
+      "kind": "candidate_evaluated",
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_simd_compact",
+      "role": "avx512_filter_architect",
+      "valid": true,
+      "median_ms": 0.2106470588235294,
+      "scale_ms": 0.77855,
+      "scaling_ratio": 3.695992739458252,
+      "ymm": 53,
+      "zmm": 10
+    },
+    {
+      "ts": 1797246144.325,
+      "kind": "candidate_evaluated",
+      "id": "prefetch_04",
+      "parent_id": "ss_01",
+      "island": "island_prefetch",
+      "role": "cache_prefetch_architect",
+      "valid": true,
+      "median_ms": 0.2763193548387097,
+      "scale_ms": 0.84235,
+      "scaling_ratio": 3.048465426866996,
+      "ymm": 40,
+      "zmm": 14
+    },
+    {
+      "ts": 1797246229.553,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_0",
+      "source": "red_team",
+      "desc": "n=0 empty input"
+    },
+    {
+      "ts": 1797246229.556,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_1",
+      "source": "red_team",
+      "desc": "n=1 INT32_MIN amount, score -32768, min_score below int16 range (clamp path)"
+    },
+    {
+      "ts": 1797246229.562,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_2",
+      "source": "red_team",
+      "desc": "amount 1e9 burst: amt*3 overflows int32 unless widened"
+    },
+    {
+      "ts": 1797246229.566,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_3",
+      "source": "red_team",
+      "desc": "INT32_MIN burst: amt*3 negative overflow"
+    },
+    {
+      "ts": 1797246229.569,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_4",
+      "source": "red_team",
+      "desc": "signed ts diff overflow INT64_MIN+10 -> INT64_MAX-10, must NOT burst"
+    },
+    {
+      "ts": 1797246229.572,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_5",
+      "source": "red_team",
+      "desc": "INT64_MIN -> INT64_MAX diff 2^64-1 > max window, must NOT burst"
+    },
+    {
+      "ts": 1797246229.577,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_6",
+      "source": "red_team",
+      "desc": "diff exactly 2^63-1 == window, MUST burst"
+    },
+    {
+      "ts": 1797246229.583,
+      "kind": "counterexample_added",
+      "id": "red_fuse_02_7",
+      "source": "red_team",
+      "desc": "non-monotonic ts not burst, but last_ts still updated (third event bursts vs 50)"
+    },
+    {
+      "ts": 1797246388.579,
+      "kind": "candidate_evaluated",
+      "id": "xover_05",
+      "parent_id": "fuse_02",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "valid": false,
+      "median_ms": null,
+      "scale_ms": null,
+      "scaling_ratio": null,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797246433.715,
+      "kind": "candidate_evaluated",
+      "id": "xover_fix_06",
+      "parent_id": "xover_05",
+      "island": "crossover",
+      "role": "fast_fixer",
+      "valid": true,
+      "median_ms": 0.1926657142857143,
+      "scale_ms": 0.7742777777777777,
+      "scaling_ratio": 4.018762656595764,
+      "ymm": 2,
+      "zmm": 88
+    },
+    {
+      "ts": 1797246444.007,
+      "kind": "candidate_evaluated",
+      "id": "refine_07",
+      "parent_id": "fuse_02",
+      "island": "island_fuse",
+      "role": "microarch_optimizer",
+      "valid": true,
+      "median_ms": 0.254045,
+      "scale_ms": 0.7157714285714285,
+      "scaling_ratio": 2.8174985871456966,
+      "ymm": 4,
+      "zmm": 73
+    }
+  ]
+}

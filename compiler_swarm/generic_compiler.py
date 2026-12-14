@@ -1,0 +1,319 @@
+"""Generic Declarative Compiler Adapter: Compiles ANY JSON Kernel Spec via the Blackboard Swarm.
+
+No custom Python BenchmarkSpec subclass required! Given a declarative JSON spec + any Python
+oracle function, this adapter automatically provides:
+- Exact C ABI binding & 64-byte pre/post memory canary buffer verification
+- Automatic SIMD tail-length & numeric pathology fuzzing + guard violation tests
+- Exact OR floating-point (all_finite + max_abs_err + RMSE + Pearson corr) equivalence gates
+- Capability-aware dynamic 3-island specialist synthesis & dtype-aware Red-Team checklists
+- Static library (.a) + C header (.h) + Rust extern "C" FFI (_ffi.rs) artifact export
+"""
+
+from __future__ import annotations
+
+import ctypes
+import importlib.util
+import inspect
+import json
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+from .auto_fuzzer import (
+    CANARY_BYTES,
+    CanaryBufferPool,
+    build_auto_guard_cases,
+    build_auto_seed_cases,
+    materialize_workload,
+)
+from .benchmarks.base import BenchmarkSpec, IslandSpec
+from .blackboard import Counterexample
+from .float_metrics import compare_kernel_outputs, decode_typed_array, encode_typed_array
+from .ir_contract import DTYPE_INFO, GenericKernelSpec, eval_len_expr
+
+
+class GenericBenchmarkAdapter(BenchmarkSpec):
+    """Universal BenchmarkSpec implementation driven purely by a `GenericKernelSpec` JSON file."""
+
+    def __init__(self, spec_path: Path, kspec: GenericKernelSpec):
+        self.spec_path = spec_path.resolve()
+        self.kspec = kspec
+
+        self.id = kspec.id
+        self.quadrant = kspec.quadrant
+        self.title = kspec.title
+        self.symbol_name = kspec.symbol_name
+        self.primary_label = kspec.primary_label
+        self.scale_label = kspec.scale_label
+        self.scale_ratio_name = kspec.scale_ratio_name
+        self.throughput_unit = kspec.throughput_unit
+
+        self._oracle_fn, self._oracle_src = self._load_oracle()
+
+    @classmethod
+    def from_json_file(cls, path: Path) -> GenericBenchmarkAdapter:
+        kspec = GenericKernelSpec.from_json_file(path)
+        return cls(path, kspec)
+
+    @property
+    def extra_release_flags(self) -> list[str]:
+        return self.kspec.compile_profile.to_clang_flags()
+
+    @property
+    def worker_spec_key(self) -> str:
+        return f"spec:{self.spec_path}"
+
+    def _load_oracle(self) -> tuple[Callable[..., Any], str]:
+        oracle_path = Path(self.kspec.oracle_file)
+        if not oracle_path.is_absolute():
+            cand1 = self.kspec.spec_dir / oracle_path
+            oracle_path = cand1 if cand1.exists() else oracle_path.resolve()
+        mod_name = f"swarm_oracle_{self.kspec.id}"
+        spec = importlib.util.spec_from_file_location(mod_name, str(oracle_path))
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"Cannot load oracle module from {oracle_path}")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        fn = getattr(mod, self.kspec.oracle_func)
+        src = inspect.getsource(fn)
+        return fn, src
+
+    @property
+    def python_ref_source(self) -> str:
+        return self._oracle_src
+
+    @property
+    def contract_spec(self) -> str:
+        return self.kspec.render_contract_text()
+
+    @property
+    def island_specs(self) -> list[IslandSpec]:
+        """Dynamically synthesize 3 orthogonal specialist islands based on kernel dtypes & tags."""
+        tags = {t.lower() for t in self.kspec.domain_tags}
+        is_fp = self.kspec.has_float_params()
+        is_dsp = bool(tags & {"dsp", "audio", "fir", "iir", "fft", "mel", "stft", "filter"})
+
+        if is_fp or is_dsp:
+            return [
+                IslandSpec(
+                    prefix="algo",
+                    island_name="island_algo_fusion",
+                    role="algorithmic_fusion_architect",
+                    tier="frontier",
+                    guidance="""
+Mission: eliminate redundant passes, temporary heap allocations, backward-indexed loops, and scalar transcendentals!
+- Transform data layout / coefficient ordering (e.g., reverse FIR taps once so inner dot products are forward contiguous, fuse multi-pass pipelines into single L1-resident streaming loops, hoist invariants).
+- Replace branch-heavy boundary checks inside the hot inner loop by splitting clean `prefix_boundary` / `fast_interior` / `suffix_boundary` regions!
+- Respect the exact floating-point accuracy policy (`all_finite`, `max_abs_err`, `rmse`, `pearson_corr`) and NEVER touch memory outside `[0, len - 1]`!
+""",
+                ),
+                IslandSpec(
+                    prefix="simd",
+                    island_name="island_avx512_fma",
+                    role="avx512_fma_architect",
+                    tier="frontier",
+                    guidance="""
+Mission: saturate Intel Tiger Lake **AVX-512F FMA (`vfmadd231ps` / `vfmadd231pd`)** and **AVX2** pipelines!
+- Vectorize across output samples OR inner dot-product taps (16x `float` or 8x `double` per `__m512`/`__m512d` register, 2x-4x unrolled with multiple independent FMA accumulators to hide 4-cycle FMA latency!).
+- Use explicit masked tail handling (`_mm512_mask_loadu_ps` / `_mm512_mask_storeu_ps`) or clean scalar tails so ZERO out-of-bounds memory reads/writes happen (64-byte pre/post canaries are enforced!).
+- For transcendental functions (`sin/cos/exp/log/sqrt`), consider vectorized minimax/Estrin polynomial approximations within the contract error budget (or exact `_mm512_sqrt_ps`!).
+""",
+                ),
+                IslandSpec(
+                    prefix="micro",
+                    island_name="island_cache_microarch",
+                    role="cache_microarch_architect",
+                    tier="redteam",
+                    guidance="""
+Mission: co-design **L1D cache blocking / register tiling + multi-accumulator FMA + branch-free execution**!
+- Keep hot coefficient tables/state aligned to 64-byte cache lines (`__attribute__((aligned(64)))`) and compute 4 or 8 adjacent outputs simultaneously sharing loaded input vectors (register blocking cuts L1D load bandwidth by 4x!).
+- Watch carefully for denormals/subnormals, `n == 0` / tiny `n`, and exact `all_finite` safety!
+""",
+                ),
+            ]
+
+        # Generic integer / bitwise / streaming / algorithmic 3-island synthesis
+        return [
+            IslandSpec(
+                prefix="algo",
+                island_name="island_algo",
+                role="algorithmic_lifting_specialist",
+                tier="frontier",
+                guidance="""
+Mission: lift the Python reference to a strictly superior algorithmic complexity or compact data-structure representation (bit-parallelism, prefix/monotone bounds, algebraic factoring, zero-allocation single-pass fusion).
+""",
+            ),
+            IslandSpec(
+                prefix="simd",
+                island_name="island_simd",
+                role="avx512_simd_architect",
+                tier="frontier",
+                guidance="""
+Mission: exploit Intel Tiger Lake AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ & BMI2 hardware instructions to process 8/16/32/64 elements per iteration with branchless masked accumulation and zero out-of-bounds canary violations.
+""",
+            ),
+            IslandSpec(
+                prefix="micro",
+                island_name="island_microarch",
+                role="microarch_codesign_architect",
+                tier="redteam",
+                guidance="""
+Mission: combine algorithmic prefiltering / lookup tables / cache tiling with unrolled multi-accumulator SIMD or BMI2 port saturation to crush both primary and scaling workloads.
+""",
+            ),
+        ]
+
+    @property
+    def red_team_hints(self) -> str:
+        scalar_in = [p.name for p in self.kspec.params if p.kind == "scalar" and p.direction == "in"]
+        buf_in = [f"{p.name} ({p.dtype}[{p.len_expr}])" for p in self.kspec.params if p.kind == "buffer" and p.direction in ("in", "inout")]
+        fp_traps = (
+            "- NaN/Inf generation from division by zero, `sqrt(<0)`, or overflow\n"
+            "- Subnormal/denormal numbers (`1e-38` f32 / `1e-308` f64) and catastrophic cancellation\n"
+            "- Boundary/pad off-by-one at indices `0`, `1`, `n-2`, `n-1` and SIMD canary buffer overflow\n"
+            "- All-zero silence, unit impulse, full-scale `±1.0` alternating steps\n"
+            if self.kspec.has_float_params()
+            else "- Signed integer overflow, shift-by-width UB, signed vs unsigned comparison traps, high bytes `0x80..0xFF`\n"
+        )
+        return f"""
+Hunt for subtle bugs in THIS EXACT C implementation:
+{fp_traps}- Tail lengths not divisible by 8/16/32/64 (`0, 1, 2, 7, 15, 17, 31, 33, 65`)
+- Degenerate parameter combinations at domain boundaries
+
+Output ONLY a JSON array inside ```json ... ``` fences where each item has:
+- `"description"`: short trap description targeting a specific line/logic in the C code
+- Input scalar fields: {scalar_in}
+- Input buffer fields as JSON arrays of numbers (keep buffer lengths <= 256): {buf_in}
+""".strip()
+
+    def run_python_oracle(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        py_kwargs: dict[str, Any] = {}
+        for p in self.kspec.params:
+            if p.direction == "out":
+                continue
+            if p.kind == "scalar":
+                py_kwargs[p.name] = inputs[p.name]
+            else:
+                binfo = inputs[p.name]
+                py_kwargs[p.name] = decode_typed_array(binfo["b64"], p.dtype, int(binfo["len"]))
+
+        raw_out = self._oracle_fn(**py_kwargs)
+        if not isinstance(raw_out, dict):
+            raise TypeError(
+                f"Generic Python oracle `{self.kspec.oracle_func}` must return a dict mapping "
+                f"out/inout param names to values/lists, got {type(raw_out)}"
+            )
+
+        encoded: dict[str, Any] = {}
+        for p in self.kspec.params:
+            if p.direction not in ("out", "inout"):
+                continue
+            val = raw_out[p.name]
+            if p.kind == "scalar":
+                encoded[p.name] = float(val) if DTYPE_INFO[p.dtype]["is_float"] else int(val)
+            else:
+                arr = list(val)
+                encoded[p.name] = {"len": len(arr), "b64": encode_typed_array(arr, p.dtype)}
+        return encoded
+
+    def build_seed_counterexamples(self) -> list[Counterexample]:
+        out: list[Counterexample] = []
+        for cid, desc, inp in build_auto_seed_cases(self.kspec):
+            exp = self.run_python_oracle(inp)
+            out.append(Counterexample(id=cid, source="seed", description=desc, inputs=inp, expected=exp))
+        return out
+
+    def guard_violation_cases(self) -> list[tuple[str, dict[str, Any]]]:
+        return build_auto_guard_cases(self.kspec)
+
+    def parse_red_team_case(self, item: dict[str, Any]) -> dict[str, Any] | None:
+        scalars: dict[str, Any] = {}
+        inputs: dict[str, Any] = {}
+        for p in self.kspec.params:
+            if p.kind == "scalar" and p.direction == "in":
+                if p.name not in item:
+                    return None
+                val = float(item[p.name]) if DTYPE_INFO[p.dtype]["is_float"] else int(item[p.name])
+                if p.min_val is not None and val < p.min_val:
+                    return None
+                if p.max_val is not None and val > p.max_val:
+                    return None
+                scalars[p.name] = val
+                inputs[p.name] = val
+
+        for p in self.kspec.params:
+            if p.kind == "buffer" and p.direction in ("in", "inout"):
+                expected_len = eval_len_expr(p.len_expr or "0", scalars)
+                if expected_len < 0 or expected_len > 2048:
+                    return None
+                raw_arr = item.get(p.name)
+                if not isinstance(raw_arr, list) or len(raw_arr) != expected_len:
+                    return None
+                vals = [float(v) if DTYPE_INFO[p.dtype]["is_float"] else int(v) for v in raw_arr]
+                inputs[p.name] = {"len": expected_len, "b64": encode_typed_array(vals, p.dtype)}
+        return inputs
+
+    def prepare_benchmark_payloads(self, out_path: Path) -> tuple[dict[str, Any], float, float]:
+        prim_in = materialize_workload(self.kspec, self.kspec.primary_workload, seed=701)
+        scale_in = materialize_workload(self.kspec, self.kspec.scale_workload, seed=702)
+
+        t0 = time.perf_counter()
+        prim_exp = self.run_python_oracle(prim_in)
+        py_prim_ms = (time.perf_counter() - t0) * 1000.0
+
+        t0 = time.perf_counter()
+        scale_exp = self.run_python_oracle(scale_in)
+        py_scale_ms = (time.perf_counter() - t0) * 1000.0
+
+        prim_scalars = {p.name: prim_in[p.name] for p in self.kspec.params if p.kind == "scalar" and p.direction == "in"}
+        scale_scalars = {p.name: scale_in[p.name] for p in self.kspec.params if p.kind == "scalar" and p.direction == "in"}
+
+        payload = {
+            "primary": {
+                "inputs": prim_in,
+                "expected": prim_exp,
+                "work_units": float(eval(self.kspec.throughput_work_expr, {"__builtins__": {}}, prim_scalars)),
+            },
+            "scale": {
+                "inputs": scale_in,
+                "expected": scale_exp,
+                "work_units": float(eval(self.kspec.throughput_work_expr, {"__builtins__": {}}, scale_scalars)),
+            },
+        }
+        out_path.write_text(json.dumps(payload), encoding="utf-8")
+        return payload, py_prim_ms, py_scale_ms
+
+    def bind_dll(self, dll: ctypes.CDLL) -> Any:
+        fn = getattr(dll, self.symbol_name)
+        fn.argtypes = [p.ctypes_argtype() for p in self.kspec.params]
+        fn.restype = ctypes.c_int32
+        return fn
+
+    def call_dll(self, fn: Any, inputs: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        pool = CanaryBufferPool(self.kspec, inputs)
+        return pool.invoke(fn, check_canaries=True)
+
+    def prepare_bench_buffers(self, inputs: dict[str, Any]) -> Any:
+        return CanaryBufferPool(self.kspec, inputs)
+
+    def invoke_bench_prepared(self, fn: Any, prepared: Any) -> tuple[int, dict[str, Any]]:
+        return prepared.invoke(fn, check_canaries=True)
+
+    def invoke_bench_hot(self, fn: Any, prepared: Any) -> int:
+        """Zero-overhead hot-loop invocation (skips base64 & canary copy inside inner timing loop)."""
+        rc = int(fn(*prepared.call_args))
+        sink = rc
+        if prepared.out_scalars:
+            sink ^= int(prepared.out_scalars[0][1].value) & 0xFFFF
+        elif prepared.out_buffers:
+            _, cbuf, blen = prepared.out_buffers[0]
+            if blen > 0:
+                sink ^= cbuf.raw[CANARY_BYTES]
+        return sink
+
+    def compare_outputs(self, expected: dict[str, Any], got: dict[str, Any]) -> tuple[bool, str]:
+        return compare_kernel_outputs(self.kspec.params, self.kspec.verification, expected, got)
+
+    def throughput_from_payload(self, payload_spec: dict[str, Any], median_ms: float) -> float:
+        work = float(payload_spec["work_units"])
+        return work / (median_ms / 1000.0) if median_ms > 0 else 0.0

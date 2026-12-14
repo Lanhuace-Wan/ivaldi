@@ -1,0 +1,31 @@
+# Personal local monitoring WebUI (never commit to GitHub)
+.local_webui/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Compiled binaries & build artifacts
+*.dll
+*.so
+*.dylib
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.exp
+*.pdb
+
+# Ephemeral run build caches & large raw benchmark payloads
+runs/*/build/
+runs/*/bench_payloads.json
+runs/*/export/
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
