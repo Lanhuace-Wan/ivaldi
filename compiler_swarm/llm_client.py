@@ -312,17 +312,29 @@ _SEARCH_REPLACE_HEADER_RE = re.compile(
     re.MULTILINE,
 )
 _CONFLICT_MARKER_RE = re.compile(
-    r"^[ \t]*<{5,9}[ \t]*SEARCH\b|^[ \t]*={5,9}[ \t]*$|^[ \t]*>{5,9}[ \t]*REPLACE\b",
+    r"^[ \t]*<{5,9}(?:[ \t].*)?$|^[ \t]*={5,9}[ \t]*$|^[ \t]*>{5,9}(?:[ \t].*)?$",
     re.MULTILINE,
 )
+_C_COMMENT_OR_LIT_RE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\n]*')
+
+
+def _strip_c_comments_and_literals(code: str) -> str:
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if tok.startswith(("/*", "//")):
+            return "\n" if "\n" in tok else " "
+        return '""'
+
+    return _C_COMMENT_OR_LIT_RE.sub(_repl, code)
 
 
 def _contains_symbol(code: str, symbol_name: str) -> bool:
     if not symbol_name:
         return True
+    cleaned = _strip_c_comments_and_literals(code)
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", symbol_name):
-        return bool(re.search(rf"\b{re.escape(symbol_name)}\b", code))
-    return symbol_name in code
+        return bool(re.search(rf"\b{re.escape(symbol_name)}\b", cleaned))
+    return symbol_name in cleaned
 
 
 def _conflict_marker_counts(text: str) -> Counter[str]:
@@ -410,6 +422,10 @@ def apply_search_replace_blocks(
             start_line = rstrip_hits[0]
 
         r_lines = replace_txt.split("\n") if replace_txt is not None else []
+        s_mk = _conflict_marker_counts(search_txt)
+        r_mk = _conflict_marker_counts(replace_txt or "")
+        if any(cnt > s_mk[mk] for mk, cnt in r_mk.items()):
+            return None, "residual_conflict_markers"
         edits.append((start_line, start_line + n_s, r_lines, idx))
 
     edits.sort(key=lambda e: (e[0], e[1], e[3]))

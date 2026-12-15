@@ -59,6 +59,7 @@ from compiler_swarm.portability import (
     build_portable_bundle,
     detect_host_arch_family,
     get_tier_spec,
+    has_forbidden_target_attr,
     has_unguarded_x86_intrin_include,
     profile_flags_for_isa_tier,
     render_portable_dispatch_c,
@@ -1864,6 +1865,276 @@ int32_t portable_vec_add_k(const float* a, const float* b, int32_t n, float* out
             sched_frugal_skip = SwarmScheduler(adapter, bb_frugal, fake_frugal_skip, bench_p, token_budget="frugal")  # type: ignore[arg-type]
             self.assertEqual(sched_frugal_skip.run_generation_2_evolve_and_crossover(), [])
             self.assertEqual(len(fake_frugal_skip.calls), 0)
+
+    @unittest.skipUnless(detect_host_arch_family() == "x86_64", "x86-64 post-v4 FP16, objdump, Kleene & AArch64 cross-compile test")
+    def test_fp16_cvt_post_v4_tabbed_objdump_ieee_strict_fma_kleene_int_elifdef_and_c23_target_attr(self) -> None:
+        gen_t = get_tier_spec("generic", "x86_64")
+        v3_t = get_tier_spec("x86-64-v3", "x86_64")
+        v4_t = get_tier_spec("x86-64-v4", "x86_64")
+        arm_t = get_tier_spec("generic", "aarch64")
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            # 1. AVX-512-FP16 conversion mnemonics (`vcvtpd2ph`, `vcvtss2sh`) MUST be rejected on `x86-64-v4`
+            fp16_c = tdir / "fp16_cvt.c"
+            fp16_c.write_text('void f_fp16(void) { __asm__("vcvtpd2ph %zmm0, %xmm0"); }\n', encoding="utf-8")
+            fp16_o = tdir / "fp16_cvt.o"
+            subprocess.run(["clang", "-c", "-march=x86-64-v4", "-mavx512fp16", str(fp16_c), "-o", str(fp16_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"post-v4.*vcvtpd2ph"):
+                audit_object_isa_tier(fp16_o, v4_t)
+
+            # 2. Tabbed GNU-style objdump lines, multi-line byte continuations, and missing-raw-byte fail-closed check
+            dummy_o = fp16_o
+            tabbed_evex = subprocess.CompletedProcess(
+                args=["llvm-objdump"],
+                returncode=0,
+                stdout="   0:\t65 65 65 65 65 65 65 \tvpord\txmm0, xmm0, xmm0\n   7:\t62 f1 7d 08 eb c0\n",
+                stderr="",
+            )
+            with mock.patch("compiler_swarm.portability.subprocess.run", return_value=tabbed_evex):
+                with self.assertRaisesRegex(RuntimeError, r"0x62"):
+                    audit_object_isa_tier(dummy_o, v3_t)
+
+            no_raw_bytes = subprocess.CompletedProcess(
+                args=["llvm-objdump"],
+                returncode=0,
+                stdout="   0:\tmov\teax, ecx\n",
+                stderr="",
+            )
+            with mock.patch("compiler_swarm.portability.subprocess.run", return_value=no_raw_bytes):
+                with self.assertRaisesRegex(RuntimeError, r"missing raw instruction bytes"):
+                    audit_object_isa_tier(dummy_o, gen_t)
+
+            # 3. `ieee_strict` with `-mfma` MUST still emit `-ffp-contract=off`, and `aarch64` strips `-msse2`/`-mmmx`/`-Wa,-mavx*`
+            fl_strict_fma = profile_flags_for_isa_tier(
+                CompileProfile(math_mode="ieee_strict", extra_flags=["-mfma -ffp-contract=fast -funsafe-math-optimizations"]),
+                v3_t,
+            )
+            self.assertIn("-mfma", fl_strict_fma)
+            self.assertIn("-fno-fast-math", fl_strict_fma)
+            self.assertIn("-ffp-contract=off", fl_strict_fma)
+            self.assertNotIn("-funsafe-math-optimizations", fl_strict_fma)
+
+            fl_arm = profile_flags_for_isa_tier(
+                CompileProfile(math_mode="ieee_strict", extra_flags=["-msse2 -mmmx -mno-avx -Wa,-mavx512f -Wa,-mbig-obj"]),
+                arm_t,
+            )
+            for x86_fl in ("-msse2", "-mmmx", "-mno-avx", "-Wa,-mavx512f"):
+                self.assertNotIn(x86_fl, fl_arm)
+            self.assertIn("-Wa,-mbig-obj", fl_arm)
+
+            fl_gen_x86 = profile_flags_for_isa_tier(
+                CompileProfile(math_mode="ieee_strict", extra_flags=["-mno-sse -Wa,-mbig-obj -Wa,-mavx512f"]),
+                gen_t,
+            )
+            self.assertIn("-mno-sse", fl_gen_x86)
+            self.assertIn("-Wa,-mbig-obj", fl_gen_x86)
+            self.assertNotIn("-Wa,-mavx512f", fl_gen_x86)
+
+            # 4. Kleene parenthesized integer arithmetic & C23 `#elifdef` / `#elifndef` guards
+            self.assertTrue(has_unguarded_x86_intrin_include("#if (1 + 1) == 2\n#include <immintrin.h>\n#endif\n"))
+            self.assertTrue(has_unguarded_x86_intrin_include("#if (2) != 1\n#include <immintrin.h>\n#endif\n"))
+            self.assertTrue(
+                has_unguarded_x86_intrin_include("#ifdef __AVX512F__\n#elifdef __aarch64__\n#include <immintrin.h>\n#endif\n")
+            )
+            self.assertTrue(
+                has_unguarded_x86_intrin_include("#ifdef __AVX512F__\n#elifndef __x86_64__\n#include <immintrin.h>\n#endif\n")
+            )
+            self.assertFalse(
+                has_unguarded_x86_intrin_include("#ifdef __AVX512F__\n#elifdef __AVX2__\n#include <immintrin.h>\n#endif\n")
+            )
+
+            # 5. `has_forbidden_target_attr`: C23 multi-attr, comment-in-attr, line-spliced pragma, and comment false-positive immunity
+            self.assertTrue(has_forbidden_target_attr('[[gnu::hot, gnu::target("avx512f")]] int f(void);'))
+            self.assertTrue(has_forbidden_target_attr('[[using gnu: always_inline, target("avx2")]] int f(void);'))
+            self.assertTrue(has_forbidden_target_attr('__attribute__((/* fast */ target("avx512f"))) int f(void);'))
+            self.assertTrue(has_forbidden_target_attr('#pragma GCC \\\ntarget("avx512f")\nint f(void) { return 0; }\n'))
+            self.assertFalse(
+                has_forbidden_target_attr('/* Never use __attribute__((target("avx512f"))) */\nint f(void) { return 0; }\n')
+            )
+
+            # 6. Cross-compile a tracked Melos `generic` + `dispatch` C unit to real `aarch64` machine code if sysroot exists
+            akima_gen = _PROJECT_ROOT / "bundles/melos_portable/melos_akima_pitch/sources/melos_akima_pitch_kernel_generic.c"
+            akima_disp = _PROJECT_ROOT / "bundles/melos_portable/melos_akima_pitch/sources/melos_akima_pitch_kernel_dispatch.c"
+            if akima_gen.is_file() and akima_disp.is_file():
+                arm_gen_o = tdir / "akima_arm64_gen.o"
+                probe_arm = subprocess.run(
+                    [
+                        "clang",
+                        "--target=aarch64-w64-mingw32",
+                        "-c",
+                        "-O3",
+                        "-march=armv8-a",
+                        "-DIVALDI_STATIC_OBJECT=1",
+                        str(akima_gen),
+                        "-o",
+                        str(arm_gen_o),
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                if probe_arm.returncode == 0:
+                    self.assertEqual(find_writable_globals(arm_gen_o), [])
+                    tot_arm, *_ = audit_object_isa_tier(arm_gen_o, arm_t)
+                    self.assertGreater(tot_arm, 0)
+
+    def test_empty_cli_lock_pin_ubsan_fail_closed_shared_relpath_rollback_precond_isolation_and_comment_symbol(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            kspec = GenericKernelSpec.from_dict(
+                {
+                    "id": "t_rev_hard",
+                    "title": "Review Hardening",
+                    "symbol_name": "rev_hard_k",
+                    "params": [
+                        {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 32},
+                        {"name": "out", "kind": "scalar", "dtype": "i32", "direction": "out"},
+                    ],
+                    "primary_workload": {"n": 4},
+                    "scale_workload": {"n": 8},
+                }
+            )
+            c_src = (
+                "#include <stdint.h>\n"
+                "int32_t rev_hard_k(int32_t n, int32_t* out) {\n"
+                "    if (n < 0 || n > 32 || !out) return -1;\n"
+                "    *out = n + 3;\n"
+                "    return 0;\n"
+                "}\n"
+            )
+            bdir = tdir / "b_rev"
+            tiers_in = {"generic": ("c0", c_src)}
+            if detect_host_arch_family() == "x86_64":
+                tiers_in["x86-64-v3"] = ("c0", c_src)
+            built = build_portable_bundle(
+                spec=kspec,
+                tier_sources=tiers_in,
+                out_dir=bdir,
+                counterexamples=[
+                    {"id": "c1", "source": "seed", "description": "d", "inputs": {"n": 4}, "expected": {"out": 7}}
+                ],
+            )
+            lock_p = built["lockfile"]
+
+            # 1. Empty / whitespace / malformed `--expected-lock-sha256` MUST fail closed on both API and CLI
+            for bad_pin in ("", "   ", "not-a-sha256"):
+                with self.assertRaisesRegex(RuntimeError, "Lockfile SHA-256 mismatch"):
+                    build_from_lockfile(lock_p, out_dir=tdir / "bad_api_pin", verify=False, expected_lock_sha256=bad_pin)
+
+            cli_ws = subprocess.run(
+                [
+                    sys.executable,
+                    str(_PROJECT_ROOT / "compile_kernel.py"),
+                    "--build-lock",
+                    str(lock_p),
+                    "--export-dir",
+                    str(tdir / "cli_ws_out"),
+                    "--no-verify-lock",
+                    "--expected-lock-sha256",
+                    "   ",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(cli_ws.returncode, 0, "Whitespace --expected-lock-sha256 must fail closed")
+
+            # 2. `verify=True` with missing `ubsan_dll` OR tampered `zone1_case_count` MUST fail closed
+            dummy_test_dll = tdir / "dummy_test.dll"
+            dummy_test_dll.write_bytes(b"MZ")
+            fake_no_ubsan = {
+                "static_lib": built["static_lib"],
+                "header": built["header"],
+                "rust_ffi": built["rust_ffi"],
+                "lockfile": lock_p,
+                "archive_sha256": built["archive_sha256"],
+                "tiers": list(tiers_in.keys()),
+                "test_dll": dummy_test_dll,
+                "ubsan_dll": None,
+            }
+            with mock.patch("compiler_swarm.portability.build_portable_bundle", return_value=fake_no_ubsan):
+                with self.assertRaisesRegex(RuntimeError, "verify=True.*ubsan_dll"):
+                    build_from_lockfile(lock_p, out_dir=tdir / "no_ub_out", verify=True)
+
+            bad_cnt_doc = json.loads(lock_p.read_text(encoding="utf-8"))
+            bad_cnt_doc["zone1_case_count"] = 99
+            bad_cnt_p = bdir / "bad_cnt.lock.json"
+            bad_cnt_p.write_text(json.dumps(bad_cnt_doc), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "zone1_case_count"):
+                build_from_lockfile(bad_cnt_p, out_dir=tdir / "bad_cnt_out", verify=False)
+
+            # 3. Shared `source_relpath` across tiers must roll back cleanly to 0 leftover files on mid-promotion failure
+            if len(tiers_in) >= 2:
+                shared_doc = json.loads(lock_p.read_text(encoding="utf-8"))
+                shared_doc["tiers"][1]["source_relpath"] = shared_doc["tiers"][0]["source_relpath"]
+                shared_lock_p = bdir / "shared_src.lock.json"
+                shared_lock_p.write_text(json.dumps(shared_doc), encoding="utf-8")
+                roll_shared = tdir / "roll_shared_out"
+                real_rep = subprocess.os.replace
+                c_step = {"n": 0}
+
+                def _fail_late(s: str | Path, d: str | Path) -> None:
+                    if "roll_shared_out" in str(d) and "bkp_" not in str(d):
+                        c_step["n"] += 1
+                        if c_step["n"] == 6:
+                            raise OSError("Simulated late promotion failure")
+                    real_rep(s, d)
+
+                with mock.patch("compiler_swarm.portability.os.replace", side_effect=_fail_late):
+                    with self.assertRaisesRegex(OSError, "Simulated late promotion failure"):
+                        build_from_lockfile(shared_lock_p, out_dir=roll_shared, verify=False, allow_drift=True)
+                leftover = [p for p in roll_shared.rglob("*") if p.is_file()] if roll_shared.exists() else []
+                self.assertEqual(leftover, [], f"Rollback resurrected shared destination file: {leftover}")
+
+        # 4. Out-of-range precondition scalar isolated from cross-param deopt, NULL out buffer/scalar -> deopt, & non-int eval_len_expr
+        ks_dom = GenericKernelSpec.from_dict(
+            {
+                "id": "t_dom_iso",
+                "title": "Precondition Isolation",
+                "symbol_name": "dom_iso_k",
+                "params": [
+                    {"name": "denom", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "domain_check": "precondition"},
+                    {"name": "out_s", "kind": "scalar", "dtype": "i32", "direction": "out"},
+                    {"name": "out_b", "kind": "buffer", "dtype": "f32", "direction": "out", "len_expr": "4"},
+                ],
+                "domain_constraints": [{"expr": "100 // denom <= 50", "enforcement": "deopt"}],
+                "primary_workload": {"denom": 4},
+                "scale_workload": {"denom": 4},
+            }
+        )
+        r_pre_iso = validate_inputs_against_domain(
+            ks_dom, {"denom": 0}, decode_fn=decode_typed_array, dtype_info=DTYPE_INFO
+        )
+        self.assertFalse(r_pre_iso.ok)
+        self.assertEqual(r_pre_iso.violation_kind, "precondition")
+
+        r_null_out_b = validate_inputs_against_domain(
+            ks_dom, {"denom": 4, "__null_out_b__": True}, decode_fn=decode_typed_array, dtype_info=DTYPE_INFO
+        )
+        self.assertFalse(r_null_out_b.ok)
+        self.assertEqual(r_null_out_b.violation_kind, "deopt")
+
+        r_null_out_s = validate_inputs_against_domain(
+            ks_dom, {"denom": 4, "__null_out_s__": True}, decode_fn=decode_typed_array, dtype_info=DTYPE_INFO
+        )
+        self.assertFalse(r_null_out_s.ok)
+        self.assertEqual(r_null_out_s.violation_kind, "deopt")
+
+        with self.assertRaises(ValueError):
+            eval_len_expr("n / 2", {"n": 3})
+
+        # 5. Comment/literal containing `symbol_name` rejected; smuggled `=======` rejected even when banner deleted
+        comment_only_c = "```c\n/* helper extracted from my_sym */\nstatic int helper(int x) { return x; }\n```"
+        self.assertIsNone(extract_c_and_summary(comment_only_c, symbol_name="my_sym")[0])
+        c_cm, _, mode_cm = extract_c_or_apply_patch(comment_only_c, "int my_sym(void) { return 0; }\n", symbol_name="my_sym")
+        self.assertIsNone(c_cm)
+        self.assertEqual(mode_cm, "failed:missing_symbol")
+
+        comment_drop_patch = (
+            "<<<<<<< SEARCH\nint my_sym(void) { return 0; }\n=======\n/* removed my_sym */\nint other(void) { return 0; }\n>>>>>>> REPLACE"
+        )
+        c_cd, _, mode_cd = extract_c_or_apply_patch(comment_drop_patch, "int my_sym(void) { return 0; }\n", symbol_name="my_sym")
+        self.assertIsNone(c_cd)
+        self.assertEqual(mode_cd, "failed:missing_symbol")
 
 
 if __name__ == "__main__":

@@ -370,7 +370,14 @@ def validate_inputs_against_domain(
 
     # 1. Scalar domain checks (record precondition/missing errors without early-returning before remaining deopt checks)
     for p in spec.params:
-        if p.kind != "scalar" or p.direction != "in":
+        if p.kind != "scalar":
+            continue
+        if p.direction in ("out", "inout"):
+            if inputs.get(f"__null_{p.name}__"):
+                return DomainValidationResult(False, "deopt", f"NULL scalar pointer `{p.name}`")
+            if p.direction == "out":
+                continue
+        if p.direction != "in":
             continue
         if p.name not in inputs:
             precondition_failures.append(f"Missing scalar input `{p.name}`")
@@ -420,17 +427,23 @@ def validate_inputs_against_domain(
             unavailable_scalars.add(p.name)
             continue
 
-        scalars[p.name] = val
+        failed_pre_range = False
         if p.min_val is not None and val < p.min_val:
             msg = f"scalar `{p.name}` = {val} < min_val ({p.min_val})"
             if enf == "deopt":
                 return DomainValidationResult(False, "deopt", msg)
             precondition_failures.append(msg)
+            failed_pre_range = True
         if p.max_val is not None and val > p.max_val:
             msg = f"scalar `{p.name}` = {val} > max_val ({p.max_val})"
             if enf == "deopt":
                 return DomainValidationResult(False, "deopt", msg)
             precondition_failures.append(msg)
+            failed_pre_range = True
+        if failed_pre_range:
+            unavailable_scalars.add(p.name)
+            continue
+        scalars[p.name] = val
 
     # 2. Cross-parameter relational constraints (`deopt` takes priority; skip if dependent on unavailable precondition scalar)
     for dc in spec.domain_constraints:
@@ -458,7 +471,7 @@ def validate_inputs_against_domain(
 
     # 3. Buffer length & element domain checks (`deopt` takes priority over `precondition`)
     for p in spec.params:
-        if p.kind != "buffer" or p.direction not in ("in", "inout"):
+        if p.kind != "buffer":
             continue
         len_expr_str = p.len_expr or "0"
         try:
@@ -489,6 +502,9 @@ def validate_inputs_against_domain(
         if inputs.get(f"__null_{p.name}__"):
             if expected_blen > 0:
                 return DomainValidationResult(False, "deopt", f"NULL buffer `{p.name}`")
+            continue
+
+        if p.direction == "out":
             continue
 
         binfo = inputs.get(p.name)
