@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import platform
 import re
 import subprocess
 import sys
@@ -9,6 +11,257 @@ from dataclasses import dataclass
 from pathlib import Path
 
 _LOW_PRIO_FLAGS = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if sys.platform == "win32" else 0
+
+
+@dataclass(frozen=True)
+class TargetToolchain:
+    """Resolved LLVM/Clang compilation & binary inspection toolchain for host or cross-compilation targets."""
+
+    target_triple: str | None
+    arch_family: str
+    is_windows: bool
+    is_android: bool
+    is_macos: bool
+    clang_exe: str = "clang"
+    clangxx_exe: str = "clang++"
+    ar_exe: str = "llvm-ar"
+    nm_exe: str = "llvm-nm"
+    objdump_exe: str = "llvm-objdump"
+    readobj_exe: str = "llvm-readobj"
+    ndk_root: Path | None = None
+
+    def target_clang_args(self) -> list[str]:
+        return [f"--target={self.target_triple}"] if self.target_triple else []
+
+    def is_host_compatible(self) -> bool:
+        if self.target_triple is None:
+            return True
+        if self.is_android:
+            return False
+        host_m = platform.machine().lower()
+        host_arch = "x86_64" if host_m in ("x86_64", "amd64", "x64") else ("aarch64" if host_m in ("aarch64", "arm64") else host_m)
+        if self.arch_family != host_arch:
+            return False
+        if self.is_windows != (sys.platform == "win32"):
+            return False
+        if self.is_macos != (sys.platform == "darwin"):
+            return False
+        return True
+
+
+def parse_arch_family_from_triple(target_triple: str) -> str:
+    """Normalize the architecture component of an LLVM target triple (e.g. `aarch64-linux-android23` -> `aarch64`)."""
+    head = target_triple.strip().split("-", 1)[0].lower()
+    if head in ("x86_64", "amd64", "x64"):
+        return "x86_64"
+    if head in ("aarch64", "arm64", "arm64e", "aarch64_be"):
+        return "aarch64"
+    if head.startswith(("armv7", "thumbv7")) or head == "arm":
+        return "armv7"
+    if head in ("i386", "i486", "i586", "i686", "x86"):
+        return "x86"
+    return head or "any"
+
+
+def is_windows_triple(target_triple: str | None) -> bool:
+    if target_triple is None:
+        return sys.platform == "win32"
+    low = target_triple.strip().lower()
+    return any(tok in low for tok in ("-windows", "-mingw", "-win32", "-cygwin", "msvc"))
+
+
+def is_android_triple(target_triple: str | None) -> bool:
+    if target_triple is None:
+        return False
+    return "android" in target_triple.strip().lower()
+
+
+def is_macos_triple(target_triple: str | None) -> bool:
+    if target_triple is None:
+        return sys.platform == "darwin"
+    low = target_triple.strip().lower()
+    return any(tok in low for tok in ("darwin", "macos", "macosx"))
+
+
+def _ndk_host_tag_candidates() -> tuple[str, ...]:
+    if sys.platform == "win32":
+        return ("windows-x86_64",)
+    if sys.platform == "darwin":
+        return ("darwin-x86_64", "darwin-arm64")
+    if platform.machine().lower() in ("aarch64", "arm64"):
+        return ("linux-aarch64", "linux-x86_64")
+    return ("linux-x86_64", "linux-aarch64")
+
+
+def _ndk_llvm_bin_dir(ndk_root: Path) -> Path | None:
+    prebuilt = ndk_root / "toolchains" / "llvm" / "prebuilt"
+    if not prebuilt.is_dir():
+        return None
+    exe_sfx = ".exe" if sys.platform == "win32" else ""
+    for tag in _ndk_host_tag_candidates():
+        cand = prebuilt / tag / "bin"
+        if (cand / f"clang{exe_sfx}").is_file():
+            return cand
+    for child in sorted(prebuilt.iterdir()):
+        cand = child / "bin"
+        if (cand / f"clang{exe_sfx}").is_file():
+            return cand
+    return None
+
+
+def _version_sort_key(name: str) -> tuple[int, ...]:
+    nums = [int(tok) for tok in re.findall(r"\d+", name)]
+    return tuple(nums) if nums else (0,)
+
+
+def _ndk_sort_key(ndk_dir: Path) -> tuple[int, ...]:
+    props = ndk_dir / "source.properties"
+    if props.is_file():
+        try:
+            for ln in props.read_text(encoding="utf-8", errors="replace").splitlines():
+                if ln.strip().startswith("Pkg.Revision"):
+                    _, _, rev = ln.partition("=")
+                    nums = [int(tok) for tok in re.findall(r"\d+", rev)]
+                    if nums:
+                        return tuple(nums)
+        except OSError:
+            pass
+    return _version_sort_key(ndk_dir.name)
+
+
+def discover_ndk_root(ndk_root: Path | str | None = None) -> Path:
+    """Locate an Android NDK installation containing an LLVM prebuilt `bin/clang(.exe)` directory.
+
+    Fail-closed when an explicit `ndk_root` or NDK env var (`ANDROID_NDK_HOME`/`ANDROID_NDK_ROOT`/`NDK_HOME`)
+    is set to an invalid path (never silently falls back to a different NDK).
+    """
+    if ndk_root is not None:
+        raw = str(ndk_root).strip()
+        if not raw:
+            raise ValueError("Explicit `ndk_root` must be a non-empty directory path")
+        p = Path(raw).resolve()
+        if _ndk_llvm_bin_dir(p) is None:
+            raise FileNotFoundError(
+                f"Explicit Android NDK root `{p}` does not contain `toolchains/llvm/prebuilt/<host>/bin/clang`"
+            )
+        return p
+
+    for env_var in ("ANDROID_NDK_HOME", "ANDROID_NDK_ROOT", "NDK_HOME"):
+        val = os.environ.get(env_var, "").strip()
+        if val:
+            p = Path(val).resolve()
+            if _ndk_llvm_bin_dir(p) is None:
+                raise FileNotFoundError(
+                    f"Environment variable `{env_var}={val}` points to an invalid Android NDK root "
+                    f"(missing `toolchains/llvm/prebuilt/<host>/bin/clang`)"
+                )
+            return p
+
+    sdk_roots: list[Path] = []
+    for env_var in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        val = os.environ.get(env_var, "").strip()
+        if val:
+            sdk_roots.append(Path(val))
+    if sys.platform == "win32":
+        local_app = os.environ.get("LOCALAPPDATA", "").strip()
+        if local_app:
+            sdk_roots.append(Path(local_app) / "Android")
+            sdk_roots.append(Path(local_app) / "Android" / "Sdk")
+    else:
+        home = Path.home()
+        sdk_roots.extend([home / "Android" / "Sdk", home / "Library" / "Android" / "sdk"])
+
+    candidates: list[Path] = []
+    for base in sdk_roots:
+        ndk_parent = base / "ndk"
+        if ndk_parent.is_dir():
+            for child in ndk_parent.iterdir():
+                if child.is_dir() and _ndk_llvm_bin_dir(child) is not None:
+                    candidates.append(child.resolve())
+        bundle = base / "ndk-bundle"
+        if bundle.is_dir() and _ndk_llvm_bin_dir(bundle) is not None:
+            candidates.append(bundle.resolve())
+
+    if candidates:
+        candidates.sort(key=_ndk_sort_key, reverse=True)
+        return candidates[0]
+
+    raise FileNotFoundError(
+        "Android NDK not found. Pass `ndk_root` explicitly or set `ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT`."
+    )
+
+
+def resolve_toolchain(
+    *,
+    target_triple: str | None = None,
+    ndk_root: Path | str | None = None,
+) -> TargetToolchain:
+    """Resolve compiler and LLVM binary utilities for host or explicit cross-compilation targets."""
+    if target_triple is not None:
+        target_triple = target_triple.strip()
+        if not target_triple:
+            raise ValueError("`target_triple` must be non-empty when provided")
+
+    if target_triple is None and ndk_root is None:
+        m = platform.machine().lower()
+        arch = "x86_64" if m in ("x86_64", "amd64", "x64") else ("aarch64" if m in ("aarch64", "arm64") else (m or "any"))
+        return TargetToolchain(
+            target_triple=None,
+            arch_family=arch,
+            is_windows=(sys.platform == "win32"),
+            is_android=False,
+            is_macos=(sys.platform == "darwin"),
+        )
+
+    if target_triple is None and ndk_root is not None:
+        raise ValueError("`target_triple` is required when `ndk_root` is specified (e.g. `aarch64-linux-android23`)")
+
+    assert target_triple is not None
+    arch = parse_arch_family_from_triple(target_triple)
+    is_win = is_windows_triple(target_triple)
+    is_and = is_android_triple(target_triple)
+    is_mac = is_macos_triple(target_triple)
+
+    if is_and or ndk_root is not None:
+        ndk_p = discover_ndk_root(ndk_root)
+        bin_dir = _ndk_llvm_bin_dir(ndk_p)
+        if bin_dir is None:
+            raise FileNotFoundError(f"Android NDK LLVM bin directory missing under `{ndk_p}`")
+        exe_sfx = ".exe" if sys.platform == "win32" else ""
+        # Always invoke `clang(.exe)` directly with `--target=<triple>`, avoiding Windows `.cmd` wrapper quoting traps.
+        tools = {
+            "clang": bin_dir / f"clang{exe_sfx}",
+            "clang++": bin_dir / f"clang++{exe_sfx}",
+            "llvm-ar": bin_dir / f"llvm-ar{exe_sfx}",
+            "llvm-nm": bin_dir / f"llvm-nm{exe_sfx}",
+            "llvm-objdump": bin_dir / f"llvm-objdump{exe_sfx}",
+            "llvm-readobj": bin_dir / f"llvm-readobj{exe_sfx}",
+        }
+        missing = [str(p) for p in tools.values() if not p.is_file()]
+        if missing:
+            raise FileNotFoundError(f"Android NDK LLVM toolchain incomplete; missing: {', '.join(missing)}")
+        return TargetToolchain(
+            target_triple=target_triple,
+            arch_family=arch,
+            is_windows=is_win,
+            is_android=is_and,
+            is_macos=is_mac,
+            clang_exe=str(tools["clang"]),
+            clangxx_exe=str(tools["clang++"]),
+            ar_exe=str(tools["llvm-ar"]),
+            nm_exe=str(tools["llvm-nm"]),
+            objdump_exe=str(tools["llvm-objdump"]),
+            readobj_exe=str(tools["llvm-readobj"]),
+            ndk_root=ndk_p,
+        )
+
+    return TargetToolchain(
+        target_triple=target_triple,
+        arch_family=arch,
+        is_windows=is_win,
+        is_android=False,
+        is_macos=is_mac,
+    )
 
 
 @dataclass
@@ -32,15 +285,42 @@ _BRANCH_RE = re.compile(
     r"(j[a-z]{1,4}|l?callq?|l?ret[qf]?|loop(?:ne|nz|e|z)?)\b",
     re.IGNORECASE,
 )
+_ARM64_BRANCH_RE = re.compile(
+    r"^\s*(?:[0-9a-fA-F]+:\s+)?"
+    r"(?:b(?:\.[a-z]{2})?|bl|blr(?:aa|ab|aaz|abz)?|br(?:aa|ab|aaz|abz)?|cbn?z|tbn?z|ret(?:aa|ab)?)\b",
+    re.IGNORECASE,
+)
 _BACKEDGE_JMP_RE = re.compile(
     r"^\s*([0-9a-fA-F]+):\s+(?:(?:bnd|notrack)\s+)*(j[a-z]{1,4}|loop(?:ne|nz|e|z)?)\s+(?:0x)?([0-9a-fA-F]+)\b",
     re.IGNORECASE,
 )
+_ARM64_BACKEDGE_JMP_RE = re.compile(
+    r"^\s*([0-9a-fA-F]+):\s+(b(?:\.[a-z]{2})?|cbn?z|tbn?z)\s+(?:[^,\n]+,\s*)*(?:0x)?([0-9a-fA-F]+)(?:\s|$)",
+    re.IGNORECASE,
+)
 _INSN_ADDR_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s+")
-_FMA_INSN_RE = re.compile(r"\bvf(?:n?madd|n?msub)[0-9a-z]*\b|\bfmla\b", re.IGNORECASE)
+_FMA_INSN_RE = re.compile(r"\bvf(?:n?madd|n?msub)[0-9a-z]*\b|\b(?:fml[as]|sdot|udot|smmla|ummla)\b", re.IGNORECASE)
 _XMM_RE = re.compile(r"\bxmm\d+\b", re.IGNORECASE)
 _YMM_RE = re.compile(r"\bymm\d+\b", re.IGNORECASE)
 _ZMM_RE = re.compile(r"\bzmm\d+\b", re.IGNORECASE)
+_ARM64_ANNOTATION_RE = re.compile(r"<[^>]*>|//.*$")
+_ARM64_NEON_RE = re.compile(r"\b(?:v(?:3[01]|[12]\d|\d)(?:\.\d+[bhsdq]|\.[bhsdq])?|q(?:3[01]|[12]\d|\d))\b", re.IGNORECASE)
+_ARM64_SVE_RE = re.compile(r"\bz(?:3[01]|[12]\d|\d)(?:\.[bhsdq])?\b", re.IGNORECASE)
+
+
+def count_asm_telemetry(insns: list[str], arch_family: str = "x86_64") -> tuple[int, int, int, int]:
+    """Count `(simd_128_or_xmm, simd_256_or_ymm, simd_512_or_zmm_or_sve, branches)` for x86_64 or aarch64."""
+    if arch_family == "aarch64":
+        cleaned = [_ARM64_ANNOTATION_RE.sub("", ln) for ln in insns]
+        neon = sum(1 for ln in cleaned if _ARM64_NEON_RE.search(ln))
+        sve = sum(1 for ln in cleaned if _ARM64_SVE_RE.search(ln))
+        branches = sum(1 for ln in cleaned if _ARM64_BRANCH_RE.search(ln))
+        return neon, 0, sve, branches
+    xmm = sum(1 for ln in insns if _XMM_RE.search(ln))
+    ymm = sum(1 for ln in insns if _YMM_RE.search(ln))
+    zmm = sum(1 for ln in insns if _ZMM_RE.search(ln))
+    branches = sum(1 for ln in insns if _BRANCH_RE.search(ln))
+    return xmm, ymm, zmm, branches
 _NM_WRITABLE_RE = re.compile(r"^(?:[0-9a-fA-F]+\s+)?([bBdDcCsSgGuvV])\s+(.+)$")
 _MACHO_NM_WRITABLE_RE = re.compile(
     r"^(?:[0-9a-fA-F]+\s+)?(?:\(__DATA,(?!__const\b)[A-Za-z0-9_]+\)|\(common\))\s+(?:.*?\s+)?(\S+)$"
@@ -299,14 +579,15 @@ def find_writable_globals(
     return bad
 
 
-def _resolve_search_isa_flags(target_isa: str) -> list[str]:
+def _resolve_search_isa_flags(target_isa: str, arch_family: str | None = None) -> list[str]:
     """Resolve ISA flags for search-time candidate evaluation without leaking non-portable post-v4 instructions."""
     if target_isa == "native":
         return ["-march=native"]
     from .portability import default_tiers_for_arch, detect_host_arch_family, get_tier_spec
 
-    arch = detect_host_arch_family()
-    if target_isa in ("generic", "x86-64-v3", "x86-64-v4"):
+    arch = arch_family or detect_host_arch_family()
+    arch_tier_names = {t.name for t in default_tiers_for_arch(arch)}
+    if target_isa in arch_tier_names:
         return list(get_tier_spec(target_isa, arch).clang_flags)
     # "auto": pick highest standard portable ISA tier supported by host CPU (never unguarded post-v4 Tiger Lake extensions)
     if arch == "x86_64":
@@ -595,20 +876,41 @@ def compile_and_analyze(
     )
 
 
-def _score_asm_line(line: str) -> int:
+def _score_asm_line(line: str, arch_family: str | None = None) -> int:
     s = 0
+    if arch_family == "aarch64":
+        clean = _ARM64_ANNOTATION_RE.sub("", line)
+        if _ARM64_SVE_RE.search(clean):
+            s += 4
+        elif _ARM64_NEON_RE.search(clean):
+            s += 3
+        if _FMA_INSN_RE.search(clean):
+            s += 3
+        return s
+
     if _ZMM_RE.search(line):
         s += 4
     elif _YMM_RE.search(line):
         s += 3
     elif _XMM_RE.search(line):
         s += 1
+    else:
+        clean = _ARM64_ANNOTATION_RE.sub("", line)
+        if _ARM64_SVE_RE.search(clean):
+            s += 4
+        elif _ARM64_NEON_RE.search(clean):
+            s += 3
     if _FMA_INSN_RE.search(line):
         s += 3
     return s
 
 
-def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
+def _extract_hot_asm_snippet(
+    sym_insns: list[str],
+    max_lines: int = 38,
+    *,
+    arch_family: str | None = None,
+) -> str:
     """Extract highest-SIMD-density inner backward-branch loop(s) instead of 70 lines of function prologue."""
     total = len(sym_insns)
     if total == 0:
@@ -624,7 +926,12 @@ def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
 
     loops: list[tuple[float, int, int]] = []  # (score, start_idx, end_idx)
     for end_idx, ln in enumerate(sym_insns):
-        bm = _BACKEDGE_JMP_RE.match(ln)
+        if arch_family == "aarch64":
+            bm = _ARM64_BACKEDGE_JMP_RE.match(ln)
+        elif arch_family == "x86_64":
+            bm = _BACKEDGE_JMP_RE.match(ln)
+        else:
+            bm = _BACKEDGE_JMP_RE.match(ln) or _ARM64_BACKEDGE_JMP_RE.match(ln)
         if not bm:
             continue
         cur_addr = int(bm.group(1), 16)
@@ -634,7 +941,7 @@ def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
         start_idx = addr_to_idx[tgt_addr]
         span = end_idx - start_idx + 1
         if 2 <= span <= 96:
-            simd_score = sum(_score_asm_line(sym_insns[k]) for k in range(start_idx, end_idx + 1))
+            simd_score = sum(_score_asm_line(sym_insns[k], arch_family) for k in range(start_idx, end_idx + 1))
             # Favor dense inner loops over outer wrapper loops
             density = (simd_score + 2.0) / (span ** 0.35)
             loops.append((density, start_idx, end_idx))
@@ -664,10 +971,10 @@ def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
     # Fallback: highest SIMD-density sliding window of length `win`
     win = min(max_lines, total)
     best_start = 0
-    cur_score = sum(_score_asm_line(sym_insns[k]) for k in range(win))
+    cur_score = sum(_score_asm_line(sym_insns[k], arch_family) for k in range(win))
     best_score = cur_score
     for i in range(1, total - win + 1):
-        cur_score += _score_asm_line(sym_insns[i + win - 1]) - _score_asm_line(sym_insns[i - 1])
+        cur_score += _score_asm_line(sym_insns[i + win - 1], arch_family) - _score_asm_line(sym_insns[i - 1], arch_family)
         if cur_score > best_score:
             best_score = cur_score
             best_start = i
@@ -675,11 +982,18 @@ def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
     return header + "\n" + "\n".join(sym_insns[best_start : best_start + win])
 
 
-def _disassemble_symbol(dll_path: Path, symbol_name: str) -> tuple[int, int, int, int, int, str]:
+def _disassemble_symbol(
+    dll_path: Path,
+    symbol_name: str,
+    *,
+    objdump_executable: str = "llvm-objdump",
+    arch_family: str | None = None,
+) -> tuple[int, int, int, int, int, str]:
     from .portability import detect_host_arch_family
 
-    cmd = ["llvm-objdump", "-d", "--no-show-raw-insn", str(dll_path)]
-    if detect_host_arch_family() == "x86_64":
+    arch = arch_family or detect_host_arch_family()
+    cmd = [objdump_executable, "-d", "--no-show-raw-insn", str(dll_path)]
+    if arch == "x86_64":
         cmd.insert(2, "--x86-asm-syntax=intel")
     try:
         proc = subprocess.run(
@@ -714,9 +1028,6 @@ def _disassemble_symbol(dll_path: Path, symbol_name: str) -> tuple[int, int, int
                 sym_insns.append(line.strip())
 
     total = len(sym_insns)
-    xmm = sum(1 for l in sym_insns if _XMM_RE.search(l))
-    ymm = sum(1 for l in sym_insns if _YMM_RE.search(l))
-    zmm = sum(1 for l in sym_insns if _ZMM_RE.search(l))
-    branches = sum(1 for l in sym_insns if _BRANCH_RE.search(l))
-    snippet = _extract_hot_asm_snippet(sym_insns, max_lines=38)
+    xmm, ymm, zmm, branches = count_asm_telemetry(sym_insns, arch_family=arch)
+    snippet = _extract_hot_asm_snippet(sym_insns, max_lines=38, arch_family=arch)
     return total, xmm, ymm, zmm, branches, snippet

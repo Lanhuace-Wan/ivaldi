@@ -32,7 +32,19 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .toolchain import _BRANCH_RE, _XMM_RE, _YMM_RE, _ZMM_RE, _host_ubsan_flags, find_writable_globals
+from .toolchain import (
+    _ARM64_ANNOTATION_RE,
+    _BRANCH_RE,
+    _XMM_RE,
+    _YMM_RE,
+    _ZMM_RE,
+    TargetToolchain,
+    _host_ubsan_flags,
+    count_asm_telemetry,
+    find_writable_globals,
+    is_windows_triple,
+    resolve_toolchain,
+)
 
 if TYPE_CHECKING:
     from .blackboard import Counterexample
@@ -120,6 +132,22 @@ AARCH64_TIERS: tuple[ISATierSpec, ...] = (
         c_ident="generic",
         arch_family="aarch64",
         clang_flags=("-march=armv8-a",),
+        allow_fma_flag=False,
+    ),
+    ISATierSpec(
+        name="armv8.2-dotprod",
+        level=2,
+        c_ident="armv8_2_dotprod",
+        arch_family="aarch64",
+        clang_flags=("-march=armv8.2-a+fp16+dotprod",),
+        allow_fma_flag=False,
+    ),
+    ISATierSpec(
+        name="armv9-sve2",
+        level=3,
+        c_ident="armv9_sve2",
+        arch_family="aarch64",
+        clang_flags=("-march=armv8.2-a+fp16+dotprod+i8mm+sve2",),
         allow_fma_flag=False,
     ),
 )
@@ -466,8 +494,14 @@ def normalize_portable_c_source(c_source: str) -> str:
     return norm.rstrip() + "\n"
 
 
-def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> list[str]:
+def profile_flags_for_isa_tier(
+    profile: CompileProfile,
+    tier: ISATierSpec,
+    *,
+    target_triple: str | None = None,
+) -> list[str]:
     """Translate `CompileProfile` into safe Clang flags that NEVER escalate beyond `tier`."""
+    strip_win_pe_flags = not is_windows_triple(target_triple)
     tokens: list[str] = []
     for raw_fl in profile.extra_flags:
         s_raw = raw_fl.strip()
@@ -517,7 +551,11 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
                 i += 1
                 continue
         if s == "-Wa,-mbig-obj":
-            out.append(s)
+            if not strip_win_pe_flags:
+                out.append(s)
+            i += 1
+            continue
+        if s == "-mno-incremental-linker-compatible" and strip_win_pe_flags:
             i += 1
             continue
         if tier.arch_family != "x86_64" and any(s.startswith(pref) for pref in _STRIP_NON_X86_ONLY_ISA_FLAGS):
@@ -654,6 +692,49 @@ _GENERIC_FORBIDDEN_SCALAR_SIMD_RE = re.compile(
     re.IGNORECASE,
 )
 
+# ARM64 fail-closed ISA tier purity regexes (applied after stripping `<sym>` / `// comment` annotations)
+_ARM64_SME_RE = re.compile(
+    r"^\s*(?:smstart|smstop|fmopa|fmops|bfmopa|bfmops|s?umop[as]|usmop[as]|addha|addva)\b"
+    r"|\b(?:za(?:\d+)?(?:\.[bhsdq])?|zt0|svcr(?:sm|za|smza)?)\b"
+    r"|^\s*msr\s+s0_3_c4_",
+    re.IGNORECASE,
+)
+_ARM64_SVE_RE = re.compile(
+    r"\b(?:z(?:3[01]|[12]\d|\d)|p(?:1[0-5]|\d))(?:\.[bhsdq])?\b"
+    r"|^\s*(?:rdvl|addvl|addpl|cnt[bhwd]|inc[bhwd]|dec[bhwd]|"
+    r"while(?:lt|le|lo|ls|gt|ge|hi|hs|rw|wr)|ptrue|pfalse|punpk(?:hi|lo))\b",
+    re.IGNORECASE,
+)
+_ARM64_I8MM_BF16_MNEM_RE = re.compile(
+    r"^\s*(?:smmla|ummla|usmmla|usdot|sudot|fmmla|bfmmla|bfdot|bfmlal[bt]|bfcvtn2?|bfcvt)\b",
+    re.IGNORECASE,
+)
+_ARM64_DOTPROD_MNEM_RE = re.compile(
+    r"^\s*(?:sdot|udot)\b",
+    re.IGNORECASE,
+)
+_ARM64_FP16_ARITH_RE = re.compile(
+    r"(?:^\s*(?:f(?:add|sub|mul|div|madd|msub|nmadd|nmsub|mla|mls|mulx|neg|abs|sqrt|"
+    r"min|max|minnm|maxnm|minv|maxv|minnmv|maxnmv|minp|maxp|minnmp|maxnmp|addp|"
+    r"cmp|cmpe|ccmp|ccmpe|cmeq|cmge|cmgt|cmle|cmlt|acge|acgt|"
+    r"rinta|rinti|rintm|rintn|rintp|rintx|rintz|recpe|recps|recpx|rsqrte|rsqrts|"
+    r"csel|abd|cvtas|cvtau|cvtms|cvtmu|cvtns|cvtnu|cvtps|cvtpu|cvtzs|cvtzu)|[su]cvtf)\b"
+    r".*\b(?:h(?:3[01]|[12]\d|\d)|v(?:3[01]|[12]\d|\d)\.[48]h)\b)"
+    r"|(?:^\s*fmov\b.*\bh(?:3[01]|[12]\d|\d)\b)",
+    re.IGNORECASE,
+)
+_ARM64_V81_V82_MNEM_RE = re.compile(
+    r"^\s*(?:casp?(?:a|al|l)?[bh]?|swp(?:a|al|l)?[bh]?|"
+    r"(?:ld|st)(?:add|clr|eor|set|smax|smin|umax|umin)(?:a|al|l)?[bh]?|"
+    r"crc32c?[bhwx]|sqrdml[as]h)\b",
+    re.IGNORECASE,
+)
+_ARM64_V83_PLUS_MNEM_RE = re.compile(
+    r"^\s*(?:ldapr[bh]?|ldapur[bh]?|ldapur[sh]w|stlur[bh]?|"
+    r"fcmla|fcadd|fjcvtzs|frint(?:32|64)[xz]|cfinv|rmif|setf(?:8|16))\b",
+    re.IGNORECASE,
+)
+
 
 def audit_tier_extern_symbols(
     obj_path: Path,
@@ -745,6 +826,69 @@ def audit_object_isa_tier(
     for raw_byte_list, asm_body, raw_line in parsed_insns:
         insns.append(asm_body)
 
+        if tier.arch_family == "aarch64":
+            if asm_body.startswith(("<unknown>", "(bad)")):
+                raise RuntimeError(
+                    f"ISA purity violation in `{tier.name}` object ({obj_path.name}): undecodable instruction `{raw_line}`"
+                )
+            arm_clean = _ARM64_ANNOTATION_RE.sub("", asm_body).strip()
+            if tier.name == "generic":
+                if _ARM64_SME_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): SME instruction `{asm_body}`"
+                    )
+                if _ARM64_SVE_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): SVE/SVE2 instruction `{asm_body}`"
+                    )
+                if _ARM64_I8MM_BF16_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): I8MM/BF16/FMM instruction `{asm_body}`"
+                    )
+                if _ARM64_DOTPROD_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): DotProd instruction `{asm_body}`"
+                    )
+                if _ARM64_FP16_ARITH_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): ARMv8.2-FP16 instruction `{asm_body}`"
+                    )
+                if _ARM64_V81_V82_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): ARMv8.1/v8.2 instruction `{asm_body}`"
+                    )
+                if _ARM64_V83_PLUS_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `generic` aarch64 object ({obj_path.name}): ARMv8.3+ instruction `{asm_body}`"
+                    )
+            elif tier.name == "armv8.2-dotprod":
+                if _ARM64_SME_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv8.2-dotprod` object ({obj_path.name}): SME instruction `{asm_body}`"
+                    )
+                if _ARM64_SVE_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv8.2-dotprod` object ({obj_path.name}): SVE/SVE2 instruction `{asm_body}`"
+                    )
+                if _ARM64_I8MM_BF16_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv8.2-dotprod` object ({obj_path.name}): I8MM/BF16/FMM instruction `{asm_body}`"
+                    )
+                if _ARM64_V83_PLUS_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv8.2-dotprod` object ({obj_path.name}): ARMv8.3+ instruction `{asm_body}`"
+                    )
+            elif tier.name == "armv9-sve2":
+                if _ARM64_SME_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv9-sve2` object ({obj_path.name}): post-SVE2 SME instruction `{asm_body}`"
+                    )
+                if _ARM64_V83_PLUS_MNEM_RE.search(arm_clean):
+                    raise RuntimeError(
+                        f"ISA purity violation in `armv9-sve2` object ({obj_path.name}): unchecked ARMv8.3+ instruction `{asm_body}`"
+                    )
+            continue
+
         if tier.arch_family != "x86_64":
             continue
 
@@ -803,10 +947,7 @@ def audit_object_isa_tier(
     if not insns:
         raise RuntimeError(f"ISA audit found 0 disassembled instructions in {obj_path}")
 
-    xmm = sum(1 for l in insns if _XMM_RE.search(l))
-    ymm = sum(1 for l in insns if _YMM_RE.search(l))
-    zmm = sum(1 for l in insns if _ZMM_RE.search(l))
-    br = sum(1 for l in insns if _BRANCH_RE.search(l))
+    xmm, ymm, zmm, br = count_asm_telemetry(insns, arch_family=tier.arch_family)
     return len(insns), xmm, ymm, zmm, br
 
 
@@ -845,13 +986,22 @@ def render_portable_dispatch_c(
     available_tiers: list[ISATierSpec],
     *,
     for_shared_dll: bool = False,
+    is_windows_target: bool | None = None,
 ) -> str:
-    """Generate a 100% `.bss`/`.data`-free runtime CPUID+XGETBV multi-versioned C dispatcher."""
+    """Generate a 100% `.bss`/`.data`-free runtime multi-versioned C dispatcher (x86_64 CPUID+XGETBV & ARM64 getauxval)."""
     tier_levels = {t.level for t in available_tiers}
     if 1 not in tier_levels:
         raise ValueError("Portable bundle MUST always include baseline `generic` (level 1) tier")
 
-    export_kw = "__declspec(dllexport) " if (for_shared_dll and sys.platform == "win32") else "IVALDI_EXPORT "
+    tier_by_name = {t.name: t for t in available_tiers}
+    has_x86_hi = ("x86-64-v3" in tier_by_name) or ("x86-64-v4" in tier_by_name)
+    has_arm_hi = ("armv8.2-dotprod" in tier_by_name) or ("armv9-sve2" in tier_by_name)
+    if has_x86_hi and has_arm_hi:
+        raise ValueError("Cannot mix x86_64 and aarch64 higher tiers in a single dispatcher translation unit")
+    is_arm_bundle = has_arm_hi or all(t.arch_family == "aarch64" for t in available_tiers)
+
+    win_target = (sys.platform == "win32") if is_windows_target is None else bool(is_windows_target)
+    export_kw = "__declspec(dllexport) " if (for_shared_dll and win_target) else "IVALDI_EXPORT "
     param_decls = ", ".join(p.c_param_decl() for p in spec.params)
     param_names = ", ".join(p.name for p in spec.params)
     call_tier_decls = "int32_t ivaldi_requested_tier" + (f", {param_decls}" if param_decls else "")
@@ -867,81 +1017,179 @@ def render_portable_dispatch_c(
     for t in sorted(available_tiers, key=lambda x: x.level):
         lines.append(f"extern int32_t {spec.symbol_name}_ivaldi_{t.c_ident}({param_decls});")
 
-    lines.extend(
-        [
-            "",
-            "#if defined(__x86_64__) || defined(_M_X64)",
-            "#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__)",
-            "#include <intrin.h>",
-            "static __inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
-            "    int regs[4];",
-            "    __cpuidex(regs, (int)leaf, (int)subleaf);",
-            "    out[0] = (uint32_t)regs[0];",
-            "    out[1] = (uint32_t)regs[1];",
-            "    out[2] = (uint32_t)regs[2];",
-            "    out[3] = (uint32_t)regs[3];",
-            "}",
-            "static __inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {",
-            "    return (uint64_t)_xgetbv((unsigned int)idx);",
-            "}",
-            "#else",
-            "static inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
-            '    __asm__ __volatile__("cpuid"',
-            '                         : "=a"(out[0]), "=b"(out[1]), "=c"(out[2]), "=d"(out[3])',
-            '                         : "a"(leaf), "c"(subleaf));',
-            "}",
-            "static inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {",
-            "    uint32_t eax, edx;",
-            '    __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(idx));',
-            "    return ((uint64_t)edx << 32) | eax;",
-            "}",
-            "#endif",
-            "static inline int32_t ivaldi_detect_host_tier(void) {",
-            "    uint32_t r0[4];",
-            "    ivaldi_cpuid_query(0u, 0u, r0);",
-            "    if (r0[0] < 7u) return 1;",
-            "    uint32_t r1[4];",
-            "    ivaldi_cpuid_query(1u, 0u, r1);",
-            "    /* Require OSXSAVE(27), AVX(28), FMA(12), MOVBE(22), F16C(29), POPCNT(23), SSE4.2(20) */",
-            "    const uint32_t need_ecx1 = (1u << 27) | (1u << 28) | (1u << 12) | (1u << 22) | (1u << 29) | (1u << 23) | (1u << 20);",
-            "    if ((r1[2] & need_ecx1) != need_ecx1) return 1;",
-            "    const uint64_t xcr0 = ivaldi_xgetbv_query(0u);",
-            "    if ((xcr0 & 0x6ULL) != 0x6ULL) return 1; /* OS XMM + YMM state enabled */",
-            "    uint32_t r7[4];",
-            "    ivaldi_cpuid_query(7u, 0u, r7);",
-            "    /* Require BMI1(3), AVX2(5), BMI2(8) */",
-            "    const uint32_t need_ebx7_v3 = (1u << 3) | (1u << 5) | (1u << 8);",
-            "    if ((r7[1] & need_ebx7_v3) != need_ebx7_v3) return 1;",
-            "    uint32_t r_ext[4];",
-            "    ivaldi_cpuid_query(0x80000000u, 0u, r_ext);",
-            "    if (r_ext[0] < 0x80000001u) return 1;",
-            "    ivaldi_cpuid_query(0x80000001u, 0u, r_ext);",
-            "    if ((r_ext[2] & (1u << 5)) == 0u) return 1; /* LZCNT / ABM */",
-        ]
-    )
-
-    if 4 in tier_levels:
+    if is_arm_bundle:
+        has_arm_dp = "armv8.2-dotprod" in tier_by_name
+        has_arm_sve2 = "armv9-sve2" in tier_by_name
+        lines.append("")
+        if has_arm_dp or has_arm_sve2:
+            lines.extend(
+                [
+                    "#if defined(__aarch64__) || defined(_M_ARM64)",
+                    "#if defined(__ANDROID__) || defined(__linux__)",
+                    "#include <sys/auxv.h>",
+                    "#ifndef AT_HWCAP",
+                    "#define AT_HWCAP 16",
+                    "#endif",
+                    "#ifndef AT_HWCAP2",
+                    "#define AT_HWCAP2 26",
+                    "#endif",
+                    "#ifndef HWCAP_ASIMD",
+                    "#define HWCAP_ASIMD (1UL << 1)",
+                    "#endif",
+                    "#ifndef HWCAP_CRC32",
+                    "#define HWCAP_CRC32 (1UL << 7)",
+                    "#endif",
+                    "#ifndef HWCAP_ATOMICS",
+                    "#define HWCAP_ATOMICS (1UL << 8)",
+                    "#endif",
+                    "#ifndef HWCAP_FPHP",
+                    "#define HWCAP_FPHP (1UL << 9)",
+                    "#endif",
+                    "#ifndef HWCAP_ASIMDHP",
+                    "#define HWCAP_ASIMDHP (1UL << 10)",
+                    "#endif",
+                    "#ifndef HWCAP_ASIMDRDM",
+                    "#define HWCAP_ASIMDRDM (1UL << 12)",
+                    "#endif",
+                    "#ifndef HWCAP_DCPOP",
+                    "#define HWCAP_DCPOP (1UL << 16)",
+                    "#endif",
+                    "#ifndef HWCAP_ASIMDDP",
+                    "#define HWCAP_ASIMDDP (1UL << 20)",
+                    "#endif",
+                    "#ifndef HWCAP_SVE",
+                    "#define HWCAP_SVE (1UL << 22)",
+                    "#endif",
+                    "#ifndef HWCAP2_SVE2",
+                    "#define HWCAP2_SVE2 (1UL << 1)",
+                    "#endif",
+                    "#ifndef HWCAP2_SVEI8MM",
+                    "#define HWCAP2_SVEI8MM (1UL << 9)",
+                    "#endif",
+                    "#ifndef HWCAP2_I8MM",
+                    "#define HWCAP2_I8MM (1UL << 13)",
+                    "#endif",
+                    "static inline int32_t ivaldi_detect_host_tier(void) {",
+                    "    const unsigned long hwcap = getauxval(AT_HWCAP);",
+                    "    const unsigned long need_dp =",
+                    "        (unsigned long)(HWCAP_ASIMD) | (unsigned long)(HWCAP_CRC32) |",
+                    "        (unsigned long)(HWCAP_ATOMICS) | (unsigned long)(HWCAP_FPHP) |",
+                    "        (unsigned long)(HWCAP_ASIMDHP) | (unsigned long)(HWCAP_ASIMDRDM) |",
+                    "        (unsigned long)(HWCAP_DCPOP) | (unsigned long)(HWCAP_ASIMDDP);",
+                    "    if ((hwcap & need_dp) != need_dp) return 1;",
+                ]
+            )
+            if has_arm_sve2:
+                lines.extend(
+                    [
+                        "    if ((hwcap & (unsigned long)(HWCAP_SVE)) != 0UL) {",
+                        "        const unsigned long hwcap2 = getauxval(AT_HWCAP2);",
+                        "        const unsigned long need_sve2 =",
+                        "            (unsigned long)(HWCAP2_SVE2) | (unsigned long)(HWCAP2_SVEI8MM) |",
+                        "            (unsigned long)(HWCAP2_I8MM);",
+                        "        if ((hwcap2 & need_sve2) == need_sve2) {",
+                        "            return 3;",
+                        "        }",
+                        "    }",
+                    ]
+                )
+            lines.append("    return 2;" if has_arm_dp else "    return 1;")
+            lines.extend(
+                [
+                    "}",
+                    "#else",
+                    "static inline int32_t ivaldi_detect_host_tier(void) { return 1; }",
+                    "#endif",
+                    "#else",
+                    "static inline int32_t ivaldi_detect_host_tier(void) { return 1; }",
+                    "#endif",
+                ]
+            )
+        else:
+            lines.append("static inline int32_t ivaldi_detect_host_tier(void) { return 1; }")
+    else:
         lines.extend(
             [
-                "    /* Check x86-64-v4: AVX512F(16), AVX512DQ(17), AVX512CD(28), AVX512BW(30), AVX512VL(31) + XCR0 ZMM/opmask(0xE6) */",
-                "    const uint32_t need_ebx7_v4 = (1u << 16) | (1u << 17) | (1u << 28) | (1u << 30) | (1u << 31);",
-                "    if (((r7[1] & need_ebx7_v4) == need_ebx7_v4) && ((xcr0 & 0xE6ULL) == 0xE6ULL)) {",
-                "        return 4;",
-                "    }",
+                "",
+                "#if defined(__x86_64__) || defined(_M_X64)",
+                "#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__)",
+                "#include <intrin.h>",
+                "static __inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
+                "    int regs[4];",
+                "    __cpuidex(regs, (int)leaf, (int)subleaf);",
+                "    out[0] = (uint32_t)regs[0];",
+                "    out[1] = (uint32_t)regs[1];",
+                "    out[2] = (uint32_t)regs[2];",
+                "    out[3] = (uint32_t)regs[3];",
+                "}",
+                "static __inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {",
+                "    return (uint64_t)_xgetbv((unsigned int)idx);",
+                "}",
+                "#else",
+                "static inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
+                '    __asm__ __volatile__("cpuid"',
+                '                         : "=a"(out[0]), "=b"(out[1]), "=c"(out[2]), "=d"(out[3])',
+                '                         : "a"(leaf), "c"(subleaf));',
+                "}",
+                "static inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {",
+                "    uint32_t eax, edx;",
+                '    __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(idx));',
+                "    return ((uint64_t)edx << 32) | eax;",
+                "}",
+                "#endif",
+                "static inline int32_t ivaldi_detect_host_tier(void) {",
+                "    uint32_t r0[4];",
+                "    ivaldi_cpuid_query(0u, 0u, r0);",
+                "    if (r0[0] < 7u) return 1;",
+                "    uint32_t r1[4];",
+                "    ivaldi_cpuid_query(1u, 0u, r1);",
+                "    /* Require OSXSAVE(27), AVX(28), FMA(12), MOVBE(22), F16C(29), POPCNT(23), SSE4.2(20) */",
+                "    const uint32_t need_ecx1 = (1u << 27) | (1u << 28) | (1u << 12) | (1u << 22) | (1u << 29) | (1u << 23) | (1u << 20);",
+                "    if ((r1[2] & need_ecx1) != need_ecx1) return 1;",
+                "    const uint64_t xcr0 = ivaldi_xgetbv_query(0u);",
+                "    if ((xcr0 & 0x6ULL) != 0x6ULL) return 1; /* OS XMM + YMM state enabled */",
+                "    uint32_t r7[4];",
+                "    ivaldi_cpuid_query(7u, 0u, r7);",
+                "    /* Require BMI1(3), AVX2(5), BMI2(8) */",
+                "    const uint32_t need_ebx7_v3 = (1u << 3) | (1u << 5) | (1u << 8);",
+                "    if ((r7[1] & need_ebx7_v3) != need_ebx7_v3) return 1;",
+                "    uint32_t r_ext[4];",
+                "    ivaldi_cpuid_query(0x80000000u, 0u, r_ext);",
+                "    if (r_ext[0] < 0x80000001u) return 1;",
+                "    ivaldi_cpuid_query(0x80000001u, 0u, r_ext);",
+                "    if ((r_ext[2] & (1u << 5)) == 0u) return 1; /* LZCNT / ABM */",
             ]
         )
 
-    if 3 in tier_levels:
-        lines.append("    return 3;")
-    else:
-        lines.append("    return 1;")
+        if "x86-64-v4" in tier_by_name:
+            lines.extend(
+                [
+                    "    /* Check x86-64-v4: AVX512F(16), AVX512DQ(17), AVX512CD(28), AVX512BW(30), AVX512VL(31) + XCR0 ZMM/opmask(0xE6) */",
+                    "    const uint32_t need_ebx7_v4 = (1u << 16) | (1u << 17) | (1u << 28) | (1u << 30) | (1u << 31);",
+                    "    if (((r7[1] & need_ebx7_v4) == need_ebx7_v4) && ((xcr0 & 0xE6ULL) == 0xE6ULL)) {",
+                    "        return 4;",
+                    "    }",
+                ]
+            )
+
+        if "x86-64-v3" in tier_by_name:
+            lines.append("    return 3;")
+        else:
+            lines.append("    return 1;")
+
+        lines.extend(
+            [
+                "}",
+                "#else",
+                "static inline int32_t ivaldi_detect_host_tier(void) { return 1; }",
+                "#endif",
+            ]
+        )
+
+    hi_tiers_desc = sorted([t for t in available_tiers if t.level > 1], key=lambda x: -x.level)
 
     lines.extend(
         [
-            "}",
-            "#else",
-            "static inline int32_t ivaldi_detect_host_tier(void) { return 1; }",
-            "#endif",
             "",
             f"{export_kw}int32_t {spec.symbol_name}_ivaldi_tier_level(void) {{",
             "    return ivaldi_detect_host_tier();",
@@ -955,13 +1203,9 @@ def render_portable_dispatch_c(
         ]
     )
 
-    if 4 in tier_levels:
+    for t in hi_tiers_desc:
         lines.append(
-            f"    if (ivaldi_requested_tier == 4) return {spec.symbol_name}_ivaldi_x86_64_v4({param_names});"
-        )
-    if 3 in tier_levels:
-        lines.append(
-            f"    if (ivaldi_requested_tier == 3) return {spec.symbol_name}_ivaldi_x86_64_v3({param_names});"
+            f"    if (ivaldi_requested_tier == {t.level}) return {spec.symbol_name}_ivaldi_{t.c_ident}({param_names});"
         )
     lines.extend(
         [
@@ -973,10 +1217,8 @@ def render_portable_dispatch_c(
             "    const int32_t tier = ivaldi_detect_host_tier();",
         ]
     )
-    if 4 in tier_levels:
-        lines.append(f"    if (tier >= 4) return {spec.symbol_name}_ivaldi_x86_64_v4({param_names});")
-    if 3 in tier_levels:
-        lines.append(f"    if (tier >= 3) return {spec.symbol_name}_ivaldi_x86_64_v3({param_names});")
+    for t in hi_tiers_desc:
+        lines.append(f"    if (tier >= {t.level}) return {spec.symbol_name}_ivaldi_{t.c_ident}({param_names});")
     lines.extend(
         [
             f"    return {spec.symbol_name}_ivaldi_generic({param_names});",
@@ -1001,20 +1243,33 @@ def _sha256_text_lf(path: Path) -> str:
     return _sha256_bytes(raw)
 
 
-def _deterministic_obj_flags() -> list[str]:
+def _deterministic_obj_flags(*, target_triple: str | None = None) -> list[str]:
     flags = ["-fno-ident", "-ffile-prefix-map=.=."]
-    if sys.platform == "win32":
+    if is_windows_triple(target_triple):
         flags.append("-mno-incremental-linker-compatible")
     else:
         flags.append("-fPIC")
     return flags
 
 
-def query_clang_provenance() -> tuple[str, str]:
+def _normalize_triple_for_compare(triple: str | None) -> str:
+    if not triple:
+        return ""
+    parts = [p for p in triple.strip().lower().split("-") if p]
+    if len(parts) >= 3 and parts[1] == "unknown":
+        parts.pop(1)
+    return "-".join(parts)
+
+
+def query_clang_provenance(
+    *,
+    clang_executable: str = "clang",
+    target_triple: str | None = None,
+) -> tuple[str, str]:
     """Return `(clang_version_line, clang_target_triple)` for lockfile provenance."""
     try:
         proc = subprocess.run(
-            ["clang", "--version"],
+            [clang_executable, "--version"],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -1025,13 +1280,26 @@ def query_clang_provenance() -> tuple[str, str]:
         lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
         ver = lines[0] if lines else "unknown"
         triple = "unknown"
-        for ln in lines:
-            if ln.lower().startswith("target:"):
-                triple = ln.split(":", 1)[1].strip()
-                break
+        if target_triple and target_triple.strip():
+            tp = subprocess.run(
+                [clang_executable, f"--target={target_triple.strip()}", "-print-target-triple"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+                creationflags=_LOW_PRIO_FLAGS,
+            )
+            printed = (tp.stdout or "").strip().splitlines()
+            triple = printed[0].strip() if (tp.returncode == 0 and printed and printed[0].strip()) else target_triple.strip()
+        else:
+            for ln in lines:
+                if ln.lower().startswith("target:"):
+                    triple = ln.split(":", 1)[1].strip()
+                    break
         return ver, triple
     except (OSError, subprocess.SubprocessError):
-        return "unknown", "unknown"
+        return "unknown", (target_triple.strip() if (target_triple and target_triple.strip()) else "unknown")
 
 
 def try_compile_source_for_tier(
@@ -1039,9 +1307,12 @@ def try_compile_source_for_tier(
     symbol_name: str,
     profile: CompileProfile,
     tier: ISATierSpec,
+    *,
+    target_triple: str | None = None,
+    ndk_root: Path | str | None = None,
 ) -> tuple[bool, str]:
     """Quickly test whether `c_source` compiles cleanly, passes ISA purity, and has zero mutable/leaked globals on `tier`."""
-    if tier.level <= 4 and has_forbidden_target_attr(c_source):
+    if has_forbidden_target_attr(c_source):
         return False, f"Source uses `__attribute__((target(...)))` / `#pragma target`, forbidden on `{tier.name}` tier"
     if tier.name == "generic" and has_unguarded_x86_intrin_include(c_source):
         return (
@@ -1049,6 +1320,7 @@ def try_compile_source_for_tier(
             "Source includes x86-only `*intrin.h` outside `#if defined(__x86_64__) / defined(__AVX...)` guard "
             "(breaks `generic` compilation on `aarch64` / non-x86 targets)",
         )
+    tc = resolve_toolchain(target_triple=target_triple, ndk_root=ndk_root)
     norm_source = normalize_portable_c_source(c_source)
     with tempfile.TemporaryDirectory(prefix=f"ivaldi_probe_{tier.c_ident}_") as td:
         td_p = Path(td)
@@ -1058,12 +1330,13 @@ def try_compile_source_for_tier(
         (td_p / inner_name).write_text(norm_source, encoding="utf-8", newline="\n")
         (td_p / wrap_name).write_text(render_tier_wrapper_c(symbol_name, tier, inner_name), encoding="utf-8", newline="\n")
         cmd = [
-            "clang",
+            tc.clang_exe,
             "-c",
             "-O3",
-            *_deterministic_obj_flags(),
+            *tc.target_clang_args(),
+            *_deterministic_obj_flags(target_triple=tc.target_triple),
             *tier.clang_flags,
-            *profile_flags_for_isa_tier(profile, tier),
+            *profile_flags_for_isa_tier(profile, tier, target_triple=tc.target_triple),
             wrap_name,
             "-o",
             obj_name,
@@ -1085,11 +1358,11 @@ def try_compile_source_for_tier(
         if proc.returncode != 0 or not obj_p.is_file():
             return False, ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()[:800]
         try:
-            bad = find_writable_globals(obj_p)
+            bad = find_writable_globals(obj_p, nm_executable=tc.nm_exe, readobj_executable=tc.readobj_exe)
             if bad:
                 return False, f"Mutable globals: {', '.join(bad)}"
-            audit_tier_extern_symbols(obj_p, f"{symbol_name}_ivaldi_{tier.c_ident}")
-            audit_object_isa_tier(obj_p, tier)
+            audit_tier_extern_symbols(obj_p, f"{symbol_name}_ivaldi_{tier.c_ident}", nm_executable=tc.nm_exe)
+            audit_object_isa_tier(obj_p, tier, objdump_executable=tc.objdump_exe)
         except RuntimeError as exc:
             return False, str(exc)
         return True, ""
@@ -1119,15 +1392,19 @@ def build_portable_bundle(
     *,
     counterexamples: list[Counterexample] | list[dict[str, Any]] | None = None,
     build_test_dll: bool = False,
+    target_triple: str | None = None,
+    ndk_root: Path | str | None = None,
 ) -> dict[str, Any]:
     """Deterministically compile multi-ISA tier sources + runtime dispatcher into `lib<symbol>.a` and `ivaldi.lock.json`.
 
-    `tier_sources` maps `tier_name` (e.g. `"generic"`, `"x86-64-v3"`, `"x86-64-v4"`) to `(origin_candidate_id, c_source_text)`.
+    `tier_sources` maps `tier_name` (e.g. `"generic"`, `"x86-64-v3"`, `"x86-64-v4"`, `"armv8.2-dotprod"`, `"armv9-sve2"`)
+    to `(origin_candidate_id, c_source_text)`.
     """
     if "generic" not in tier_sources:
         raise ValueError("`tier_sources` MUST include a `'generic'` baseline tier implementation")
 
-    arch = detect_host_arch_family()
+    tc = resolve_toolchain(target_triple=target_triple, ndk_root=ndk_root)
+    arch = tc.arch_family if target_triple is not None else detect_host_arch_family()
     all_arch_tiers = {t.name: t for t in default_tiers_for_arch(arch)}
     selected_tiers: list[ISATierSpec] = []
     for t_name in sorted(tier_sources.keys(), key=lambda k: all_arch_tiers[k].level if k in all_arch_tiers else 99):
@@ -1145,8 +1422,9 @@ def build_portable_bundle(
     lock_path = out_dir / "ivaldi.lock.json"
     ce_path = out_dir / "zone1_cases.json"
     dll_nonce = uuid.uuid4().hex[:8]
-    dll_path = out_dir / f"{spec.symbol_name}_portable_test_{dll_nonce}.dll"
-    ubsan_dll_path = out_dir / f"{spec.symbol_name}_portable_ubsan_{dll_nonce}.dll"
+    dll_ext = ".dll" if tc.is_windows else (".dylib" if tc.is_macos else ".so")
+    dll_path = out_dir / f"{spec.symbol_name}_portable_test_{dll_nonce}{dll_ext}"
+    ubsan_dll_path = out_dir / f"{spec.symbol_name}_portable_ubsan_{dll_nonce}{dll_ext}"
 
     for stale in (lib_path, hdr_path, rs_path, lock_path, dll_path, ubsan_dll_path):
         stale.unlink(missing_ok=True)
@@ -1156,11 +1434,15 @@ def build_portable_bundle(
     try:
         with tempfile.TemporaryDirectory(prefix="ivaldi_portable_stage_") as stage_raw:
             stage = Path(stage_raw)
-            det_flags = _deterministic_obj_flags()
+            det_flags = _deterministic_obj_flags(target_triple=tc.target_triple)
+            target_args = tc.target_clang_args()
             ar_members: list[str] = []
 
             # 1. Compile each ISA tier in isolated relative cwd staging & audit ISA purity + reentrancy + extern symbols
-            clang_ver, clang_triple = query_clang_provenance()
+            clang_ver, clang_triple = query_clang_provenance(
+                clang_executable=tc.clang_exe,
+                target_triple=tc.target_triple,
+            )
             math_libs = [] if "msvc" in clang_triple.lower() else ["-lm"]
             for t in selected_tiers:
                 origin_cid, c_text = tier_sources[t.name]
@@ -1187,9 +1469,9 @@ def build_portable_bundle(
                     newline="\n",
                 )
 
-                t_prof_flags = profile_flags_for_isa_tier(spec.compile_profile, t)
+                t_prof_flags = profile_flags_for_isa_tier(spec.compile_profile, t, target_triple=tc.target_triple)
                 full_flags = ["-O3", *det_flags, *t.clang_flags, *t_prof_flags]
-                cmd = ["clang", "-c", *full_flags, wrap_file, "-o", obj_file]
+                cmd = [tc.clang_exe, "-c", *target_args, *full_flags, wrap_file, "-o", obj_file]
                 proc = subprocess.run(
                     cmd,
                     cwd=str(stage),
@@ -1205,13 +1487,13 @@ def build_portable_bundle(
                     err = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()
                     raise RuntimeError(f"Portable tier `{t.name}` compilation failed:\n{err}")
 
-                bad_globals = find_writable_globals(obj_p)
+                bad_globals = find_writable_globals(obj_p, nm_executable=tc.nm_exe, readobj_executable=tc.readobj_exe)
                 if bad_globals:
                     raise RuntimeError(
                         f"Portable tier `{t.name}` rejected due to mutable static/global state: {', '.join(bad_globals)}"
                     )
-                audit_tier_extern_symbols(obj_p, f"{spec.symbol_name}_ivaldi_{t.c_ident}")
-                tot_i, xmm_i, ymm_i, zmm_i, br_i = audit_object_isa_tier(obj_p, t)
+                audit_tier_extern_symbols(obj_p, f"{spec.symbol_name}_ivaldi_{t.c_ident}", nm_executable=tc.nm_exe)
+                tot_i, xmm_i, ymm_i, zmm_i, br_i = audit_object_isa_tier(obj_p, t, objdump_executable=tc.objdump_exe)
                 ar_members.append(obj_file)
                 tier_records.append(
                     CompiledTierRecord(
@@ -1231,12 +1513,27 @@ def build_portable_bundle(
                     )
                 )
 
-            # 2. Compile stateless runtime CPUID+XGETBV dispatcher under baseline `generic` ISA!
+            # 2. Compile stateless runtime dispatcher under baseline `generic` ISA!
             generic_tier = get_tier_spec("generic", arch)
-            disp_c = render_portable_dispatch_c(spec, selected_tiers, for_shared_dll=False)
+            disp_c = render_portable_dispatch_c(
+                spec,
+                selected_tiers,
+                for_shared_dll=False,
+                is_windows_target=tc.is_windows,
+            )
             (sources_dir / f"{spec.symbol_name}_dispatch.c").write_text(disp_c, encoding="utf-8", newline="\n")
             (stage / "dispatch.c").write_text(disp_c, encoding="utf-8", newline="\n")
-            disp_cmd = ["clang", "-c", "-O3", *det_flags, *generic_tier.clang_flags, "dispatch.c", "-o", "dispatch.o"]
+            disp_cmd = [
+                tc.clang_exe,
+                "-c",
+                "-O3",
+                *target_args,
+                *det_flags,
+                *generic_tier.clang_flags,
+                "dispatch.c",
+                "-o",
+                "dispatch.o",
+            ]
             d_proc = subprocess.run(
                 disp_cmd,
                 cwd=str(stage),
@@ -1251,14 +1548,14 @@ def build_portable_bundle(
             if d_proc.returncode != 0 or not disp_obj.is_file():
                 raise RuntimeError(f"Dispatcher compile failed:\n{d_proc.stderr}")
 
-            disp_bad = find_writable_globals(disp_obj)
+            disp_bad = find_writable_globals(disp_obj, nm_executable=tc.nm_exe, readobj_executable=tc.readobj_exe)
             if disp_bad:
                 raise RuntimeError(f"Dispatcher object contains unexpected writable globals: {disp_bad}")
-            audit_object_isa_tier(disp_obj, generic_tier)
+            audit_object_isa_tier(disp_obj, generic_tier, objdump_executable=tc.objdump_exe)
 
             # 3. Deterministic `llvm-ar rcsD` static library packaging
             stage_lib_name = f"lib{spec.symbol_name}.a"
-            ar_cmd = ["llvm-ar", "rcsD", stage_lib_name, "dispatch.o", *ar_members]
+            ar_cmd = [tc.ar_exe, "rcsD", stage_lib_name, "dispatch.o", *ar_members]
             ar_proc = subprocess.run(
                 ar_cmd,
                 cwd=str(stage),
@@ -1277,11 +1574,26 @@ def build_portable_bundle(
 
             # 4. Optional shared DLL linking all compiled tiers + DLL-export dispatcher for live multi-tier verification
             if build_test_dll:
-                pic_flags = [] if sys.platform == "win32" else ["-fPIC"]
-                disp_dll_c = render_portable_dispatch_c(spec, selected_tiers, for_shared_dll=True)
+                pic_flags = [] if tc.is_windows else ["-fPIC"]
+                disp_dll_c = render_portable_dispatch_c(
+                    spec,
+                    selected_tiers,
+                    for_shared_dll=True,
+                    is_windows_target=tc.is_windows,
+                )
                 (stage / "dispatch_dll.c").write_text(disp_dll_c, encoding="utf-8", newline="\n")
                 d2_proc = subprocess.run(
-                    ["clang", "-c", "-O3", *pic_flags, *generic_tier.clang_flags, "dispatch_dll.c", "-o", "dispatch_dll.o"],
+                    [
+                        tc.clang_exe,
+                        "-c",
+                        "-O3",
+                        *target_args,
+                        *pic_flags,
+                        *generic_tier.clang_flags,
+                        "dispatch_dll.c",
+                        "-o",
+                        "dispatch_dll.o",
+                    ],
                     cwd=str(stage),
                     capture_output=True,
                     text=True,
@@ -1292,7 +1604,7 @@ def build_portable_bundle(
                 )
                 if d2_proc.returncode != 0:
                     raise RuntimeError(f"DLL dispatcher compile failed:\n{d2_proc.stderr}")
-                link_cmd = ["clang", "-shared", "dispatch_dll.o", *ar_members, "-o", str(dll_path), *math_libs]
+                link_cmd = [tc.clang_exe, "-shared", *target_args, "dispatch_dll.o", *ar_members, "-o", str(dll_path), *math_libs]
                 l_proc = subprocess.run(
                     link_cmd,
                     cwd=str(stage),
@@ -1306,19 +1618,24 @@ def build_portable_bundle(
                 if l_proc.returncode != 0 or not dll_path.is_file():
                     raise RuntimeError(f"Portable verification DLL link failed:\n{l_proc.stderr}")
 
-                # 4b. Multi-tier UBSan DLL so every fallback tier (`generic`, `v3`, `v4`) is also UBSan-verified
-                ub_flags = _host_ubsan_flags()
+                # 4b. Multi-tier UBSan DLL so every fallback tier is also UBSan-verified
+                ub_flags = (
+                    ["-fsanitize=undefined", "-fsanitize-trap=undefined", "-fno-sanitize=vptr,function"]
+                    if (not tc.is_host_compatible() or tc.is_android or (not tc.is_windows and not tc.is_macos))
+                    else _host_ubsan_flags()
+                )
                 ub_members: list[str] = []
                 for t in selected_tiers:
                     wrap_file = f"tier_{t.c_ident}.c"
                     ub_obj = f"tier_{t.c_ident}_ub.o"
-                    t_prof_flags = profile_flags_for_isa_tier(spec.compile_profile, t)
+                    t_prof_flags = profile_flags_for_isa_tier(spec.compile_profile, t, target_triple=tc.target_triple)
                     ub_proc = subprocess.run(
                         [
-                            "clang",
+                            tc.clang_exe,
                             "-c",
                             "-O1",
                             "-g",
+                            *target_args,
                             *pic_flags,
                             *t.clang_flags,
                             *t_prof_flags,
@@ -1341,8 +1658,9 @@ def build_portable_bundle(
 
                 ub_link = subprocess.run(
                     [
-                        "clang",
+                        tc.clang_exe,
                         "-shared",
+                        *target_args,
                         *ub_flags,
                         "dispatch_dll.o",
                         *ub_members,
@@ -1387,6 +1705,7 @@ def build_portable_bundle(
             "archive_file": lib_path.name,
             "archive_sha256": _sha256_file(lib_path),
             "header_file": hdr_path.name,
+            "header_sha256": _sha256_text_lf(hdr_path),
             "rust_ffi_file": rs_path.name,
             "dispatch_source": f"sources/{spec.symbol_name}_dispatch.c",
             "tiers": [asdict(r) for r in tier_records],
@@ -1607,6 +1926,8 @@ def build_from_lockfile(
     verify: bool = True,
     allow_drift: bool = False,
     expected_lock_sha256: str | None = None,
+    target_triple: str | None = None,
+    ndk_root: Path | str | None = None,
 ) -> dict[str, Any]:
     """100% ZERO-LLM atomic, non-destructive offline rebuild & Proof-Carrying Zone-1 verification from `ivaldi.lock.json`.
 
@@ -1617,6 +1938,14 @@ def build_from_lockfile(
     from .auto_fuzzer import build_auto_guard_cases
     from .float_metrics import compare_kernel_outputs
     from .ir_contract import GenericKernelSpec
+
+    tc = resolve_toolchain(target_triple=target_triple, ndk_root=ndk_root)
+    if verify and not tc.is_host_compatible():
+        raise RuntimeError(
+            f"Live host ctypes verification (`verify=True`) cannot execute cross-compiled target `{tc.target_triple}` "
+            f"on host `{detect_host_arch_family()}` ({sys.platform}); pass `verify=False` (SHA-256, compile, "
+            f"zero-writable-globals, and ISA purity audits still run) or verify on-device via `AdbEvalRunner`."
+        )
 
     lock_path = lock_path.resolve()
     bundle_dir = lock_path.parent
@@ -1687,12 +2016,29 @@ def build_from_lockfile(
         )
         verified_tier_lf_bytes.append((t_rel, src_lf))
 
-    host_arch = detect_host_arch_family()
-    supported_tier_names = {t.name for t in default_tiers_for_arch(host_arch)}
+    cur_ver_early, cur_triple_early = query_clang_provenance(
+        clang_executable=tc.clang_exe,
+        target_triple=tc.target_triple,
+    )
+    target_arch = tc.arch_family if target_triple is not None else detect_host_arch_family()
+    same_target_triple = (
+        True
+        if target_triple is None
+        else (
+            _normalize_triple_for_compare(lock_doc.get("clang_target_triple"))
+            == _normalize_triple_for_compare(cur_triple_early)
+        )
+    )
+    if in_place and target_triple is not None and (lock_doc.get("target_arch") != target_arch or not same_target_triple):
+        raise RuntimeError(
+            f"Cross-target rebuild (`{lock_doc.get('clang_target_triple') or lock_doc.get('target_arch')}` -> "
+            f"`{tc.target_triple}`) requires an explicit `out_dir` separate from `{bundle_dir}` to avoid mixing targets in-place."
+        )
+    supported_tier_names = {t.name for t in default_tiers_for_arch(target_arch)}
     tier_sources = {k: v for k, v in all_locked_sources.items() if k in supported_tier_names}
     if "generic" not in tier_sources:
         raise RuntimeError(
-            f"Lockfile `{lock_path}` lacks mandatory `generic` tier source required to build on `{host_arch}`"
+            f"Lockfile `{lock_path}` lacks mandatory `generic` tier source required to build on `{target_arch}`"
         )
 
     cases: list[dict[str, Any]] = []
@@ -1743,13 +2089,17 @@ def build_from_lockfile(
         ignore_cleanup_errors=True,
     ) as stage_out_raw:
         stage_out = Path(stage_out_raw)
-        built = build_portable_bundle(
-            spec=spec,
-            tier_sources=tier_sources,
-            out_dir=stage_out,
-            counterexamples=cases if ce_lf_bytes is not None else None,
-            build_test_dll=verify,
-        )
+        build_kwargs: dict[str, Any] = {
+            "spec": spec,
+            "tier_sources": tier_sources,
+            "out_dir": stage_out,
+            "counterexamples": cases if ce_lf_bytes is not None else None,
+            "build_test_dll": verify,
+        }
+        if target_triple is not None or ndk_root is not None:
+            build_kwargs["target_triple"] = target_triple
+            build_kwargs["ndk_root"] = ndk_root
+        built = build_portable_bundle(**build_kwargs)
 
         verify_summary: dict[str, Any] | None = None
         test_dll = built.get("test_dll")
@@ -1791,18 +2141,22 @@ def build_from_lockfile(
                     except OSError:
                         pass
 
-        cur_ver, cur_triple = query_clang_provenance()
-        same_arch = lock_doc.get("target_arch") == host_arch
+        cur_ver, cur_triple = query_clang_provenance(
+            clang_executable=tc.clang_exe,
+            target_triple=tc.target_triple,
+        )
+        same_arch = lock_doc.get("target_arch") == target_arch
         same_tiers = set(tier_sources.keys()) == set(all_locked_sources.keys())
+        same_target = same_arch and same_tiers and same_target_triple
         same_toolchain = (
-            same_arch
-            and same_tiers
+            same_target
             and cur_ver == lock_doc.get("clang_version")
-            and cur_triple == lock_doc.get("clang_target_triple")
+            and _normalize_triple_for_compare(cur_triple)
+            == _normalize_triple_for_compare(lock_doc.get("clang_target_triple"))
         )
         repro_match = (
             (built["archive_sha256"] == lock_doc.get("archive_sha256"))
-            if (same_arch and same_tiers)
+            if same_target
             else None
         )
         if same_toolchain and not repro_match and not allow_drift:
@@ -1831,7 +2185,7 @@ def build_from_lockfile(
             promote_stage.mkdir(parents=True, exist_ok=True)
             final_lock = _resolve_contained_relpath(target_out, "ivaldi.lock.json", "lockfile")
 
-            if same_arch and same_tiers:
+            if same_target:
                 # Write verified in-memory LF buffers (zero TOCTOU re-read, zero CRLF re-copy)
                 staged_orig_lock = promote_stage / "ivaldi.lock.json"
                 staged_orig_lock.write_bytes(lock_lf_bytes)

@@ -37,6 +37,10 @@ def _export_from_run_dir(
     adapter: GenericBenchmarkAdapter,
     run_dir: Path,
     export_dir: Path,
+    *,
+    target_triple: str | None = None,
+    ndk_root: str | None = None,
+    verify_tiers: bool | None = None,
 ) -> tuple[str | None, dict[str, Path]]:
     bb_path = run_dir / "blackboard.json"
     if not bb_path.is_file():
@@ -94,7 +98,9 @@ def _export_from_run_dir(
         adapter.kspec,
         fallback_sources=fallbacks,
         counterexamples=counterexamples,
-        verify_tiers=True,
+        verify_tiers=verify_tiers,
+        target_triple=target_triple,
+        ndk_root=ndk_root,
     )
     return str(champ["id"]), exported
 
@@ -110,6 +116,9 @@ def _compile_one(
     token_budget: str,
     from_run: str,
     export_dir_override: str,
+    target_triple: str | None = None,
+    ndk_root: str | None = None,
+    no_verify_lock: bool = False,
 ) -> dict[str, Any]:
     adapter = GenericBenchmarkAdapter.from_json_file(spec_path)
     if from_run:
@@ -147,7 +156,20 @@ def _compile_one(
             if export_dir_override
             else (run_dir / "export")
         )
-        champ_id, exported = _export_from_run_dir(adapter, run_dir, out_dir)
+        if target_triple and not no_verify_lock:
+            print(
+                f"[WARN] Cross-target export (`{target_triple}`): skipping host ctypes runtime verification; "
+                "verify on-device via `AdbEvalRunner`.",
+                flush=True,
+            )
+        champ_id, exported = _export_from_run_dir(
+            adapter,
+            run_dir,
+            out_dir,
+            target_triple=target_triple,
+            ndk_root=ndk_root,
+            verify_tiers=(False if no_verify_lock else (None if target_triple else True)),
+        )
         if champ_id is not None:
             result["champion_id"] = champ_id
             result["exported"] = {k: str(p) for k, p in exported.items()}
@@ -168,9 +190,11 @@ def main() -> None:
     parser.add_argument("--build-lock", default="", help="Zero-LLM deterministic rebuild & verification from an `ivaldi.lock.json` file")
     parser.add_argument("--from-run", default="", help="Export portable multi-ISA bundle directly from an existing run directory (Zero-LLM)")
     parser.add_argument("--export-dir", default="", help="Optional output directory for exported static library & lockfile bundle")
-    parser.add_argument("--no-verify-lock", action="store_true", help="Skip runtime DLL execution check during `--build-lock` (compile + ISA audit only)")
+    parser.add_argument("--no-verify-lock", action="store_true", help="Skip host runtime DLL execution check during `--build-lock` or `--from-run` export (compile + ISA audit only)")
     parser.add_argument("--allow-toolchain-drift", action="store_true", help="Allow archive SHA-256 drift during `--build-lock` if compiler changed")
     parser.add_argument("--expected-lock-sha256", default=None, help="Optional expected LF-canonical SHA-256 of `ivaldi.lock.json` for external lock pinning")
+    parser.add_argument("--target", default=None, help="Optional LLVM cross-compilation target triple (e.g. `aarch64-linux-android23`, `x86_64-linux-android23`)")
+    parser.add_argument("--ndk-root", default=None, help="Optional Android NDK root directory (overrides `ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT`)")
     parser.add_argument("--backend", default="auto", choices=["auto", "agy_bridge", "openai_compat", "gemini_http"])
     parser.add_argument("--token-budget", default="balanced", choices=list(VALID_TOKEN_BUDGETS), help="Token efficiency policy")
     parser.add_argument("--run-name", default="")
@@ -190,6 +214,8 @@ def main() -> None:
             verify=not args.no_verify_lock,
             allow_drift=args.allow_toolchain_drift,
             expected_lock_sha256=args.expected_lock_sha256,
+            target_triple=args.target,
+            ndk_root=args.ndk_root,
         )
         print(f"[Zero-LLM Lock Build] Rebuilt `{lock_p}` -> {built['static_lib']}")
         print(f"  - Archive SHA-256 : {built['archive_sha256']}")
@@ -229,6 +255,9 @@ def main() -> None:
                     args.token_budget,
                     args.from_run,
                     args.export_dir,
+                    args.target,
+                    args.ndk_root,
+                    args.no_verify_lock,
                 ): sp
                 for sp in spec_paths
             }
@@ -252,6 +281,9 @@ def main() -> None:
                     args.token_budget,
                     args.from_run,
                     args.export_dir,
+                    args.target,
+                    args.ndk_root,
+                    args.no_verify_lock,
                 )
             )
 

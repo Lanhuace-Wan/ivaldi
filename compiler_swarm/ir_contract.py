@@ -560,6 +560,8 @@ def export_static_library(
     fallback_sources: list[tuple[str, Path]] | None = None,
     counterexamples: list[Any] | None = None,
     verify_tiers: bool | None = None,
+    target_triple: str | None = None,
+    ndk_root: Path | str | None = None,
 ) -> dict[str, Path]:
     """Compile verified C candidate(s) into a cross-device portable multi-ISA `.a` archive + `.h` + `_ffi.rs` + `ivaldi.lock.json`.
 
@@ -578,8 +580,18 @@ def export_static_library(
         try_compile_source_for_tier,
         verify_portable_bundle_tiers,
     )
+    from .toolchain import resolve_toolchain
 
-    should_verify = bool(counterexamples) if verify_tiers is None else bool(verify_tiers)
+    tc = resolve_toolchain(target_triple=target_triple, ndk_root=ndk_root)
+    if verify_tiers is None:
+        should_verify = bool(counterexamples) and tc.is_host_compatible()
+    else:
+        should_verify = bool(verify_tiers)
+        if should_verify and not tc.is_host_compatible():
+            raise RuntimeError(
+                f"Live host ctypes verification (`verify_tiers=True`) cannot execute cross-compiled target "
+                f"`{tc.target_triple}`; pass `verify_tiers=False` or verify on-device via `AdbEvalRunner`."
+            )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale_name in (
@@ -600,7 +612,7 @@ def export_static_library(
             if cpath.is_file() and cpath.resolve() != c_source_path.resolve():
                 candidate_pool.append((cid, cpath.read_text(encoding="utf-8")))
 
-    arch = detect_host_arch_family()
+    arch = tc.arch_family if target_triple is not None else detect_host_arch_family()
     arch_tiers = default_tiers_for_arch(arch)
     blacklisted: set[tuple[str, str]] = set()
     blacklist_reasons: dict[tuple[str, str], str] = {}
@@ -617,7 +629,14 @@ def export_static_library(
                         f"{cid}: {blacklist_reasons.get((t.name, cid), 'blacklisted')}"
                     )
                     continue
-                ok, err = try_compile_source_for_tier(c_txt, spec.symbol_name, spec.compile_profile, t)
+                ok, err = try_compile_source_for_tier(
+                    c_txt,
+                    spec.symbol_name,
+                    spec.compile_profile,
+                    t,
+                    target_triple=target_triple,
+                    ndk_root=ndk_root,
+                )
                 if ok:
                     tier_sources[t.name] = (cid, c_txt)
                     break
@@ -636,6 +655,8 @@ def export_static_library(
             out_dir=out_dir,
             counterexamples=counterexamples,
             build_test_dll=should_verify,
+            target_triple=target_triple,
+            ndk_root=ndk_root,
         )
 
         test_dll = built.get("test_dll")
