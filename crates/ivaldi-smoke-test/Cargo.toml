@@ -1,0 +1,11 @@
+[package]
+name = "ivaldi-smoke-test"
+version = "0.2.0"
+edition = "2021"
+publish = false
+description = "End-to-end Rust FFI static link & live multi-ISA execution smoke test using ivaldi-build"
+
+[build-dependencies]
+ivaldi-build = { path = "../ivaldi-build" }
+
+[dependencies]

@@ -25,6 +25,9 @@ runs/*/bench_payloads.json
 runs/*/export/
 benchmarks/*/target/
 benchmarks/*/_payloads/
+crates/*/target/
+crates/*/Cargo.lock
+target/
 
 # OS / IDE clutter
 .DS_Store
