@@ -18,16 +18,20 @@ DEFAULT_THREAD_JOIN_TIMEOUT_S = 15.0
 
 
 def _unload_cdll(lib: ctypes.CDLL) -> None:
-    """Release Windows `LoadLibrary` handle when all worker threads have joined so temp DLLs aren't locked."""
+    """Release shared-library handle (`FreeLibrary` on Windows, `dlclose` on POSIX) once worker threads have joined."""
     handle = getattr(lib, "_handle", None)
-    if sys.platform == "win32" and handle:
-        import _ctypes
-        try:
+    if not handle:
+        return
+    import _ctypes
+    try:
+        if sys.platform == "win32":
             _ctypes.FreeLibrary(handle)
-        except OSError:
-            pass
-        finally:
-            lib._handle = 0
+        elif hasattr(_ctypes, "dlclose"):
+            _ctypes.dlclose(handle)
+    except OSError:
+        pass
+    finally:
+        lib._handle = 0
 
 
 def _resolve_spec(spec_key: str):

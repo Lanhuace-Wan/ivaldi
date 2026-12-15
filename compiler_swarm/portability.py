@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -1143,8 +1144,9 @@ def build_portable_bundle(
     rs_path = out_dir / f"{spec.symbol_name}_ffi.rs"
     lock_path = out_dir / "ivaldi.lock.json"
     ce_path = out_dir / "zone1_cases.json"
-    dll_path = out_dir / f"{spec.symbol_name}_portable_test.dll"
-    ubsan_dll_path = out_dir / f"{spec.symbol_name}_portable_ubsan.dll"
+    dll_nonce = uuid.uuid4().hex[:8]
+    dll_path = out_dir / f"{spec.symbol_name}_portable_test_{dll_nonce}.dll"
+    ubsan_dll_path = out_dir / f"{spec.symbol_name}_portable_ubsan_{dll_nonce}.dll"
 
     for stale in (lib_path, hdr_path, rs_path, lock_path, dll_path, ubsan_dll_path):
         stale.unlink(missing_ok=True)
