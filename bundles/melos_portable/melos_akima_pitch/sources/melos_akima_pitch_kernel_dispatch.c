@@ -20,6 +20,20 @@ extern int32_t melos_akima_pitch_kernel_ivaldi_x86_64_v3(const double* x, const 
 extern int32_t melos_akima_pitch_kernel_ivaldi_x86_64_v4(const double* x, const double* y, int32_t n_knots, const double* xq, int32_t n_query, double* out_midi, float* out_f0_hz);
 
 #if defined(__x86_64__) || defined(_M_X64)
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__)
+#include <intrin.h>
+static __inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {
+    int regs[4];
+    __cpuidex(regs, (int)leaf, (int)subleaf);
+    out[0] = (uint32_t)regs[0];
+    out[1] = (uint32_t)regs[1];
+    out[2] = (uint32_t)regs[2];
+    out[3] = (uint32_t)regs[3];
+}
+static __inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {
+    return (uint64_t)_xgetbv((unsigned int)idx);
+}
+#else
 static inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {
     __asm__ __volatile__("cpuid"
                          : "=a"(out[0]), "=b"(out[1]), "=c"(out[2]), "=d"(out[3])
@@ -30,6 +44,7 @@ static inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {
     __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(idx));
     return ((uint64_t)edx << 32) | eax;
 }
+#endif
 static inline int32_t ivaldi_detect_host_tier(void) {
     uint32_t r0[4];
     ivaldi_cpuid_query(0u, 0u, r0);

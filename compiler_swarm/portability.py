@@ -22,6 +22,7 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -185,72 +186,237 @@ _STRIP_X86_ISA_FLAG_PREFIXES = (
     "-madx",
     "-mfma4",
     "-mxop",
+    "-mamx",
+    "-mrdrnd",
+    "-mrdseed",
+    "-mxsave",
+    "-mprfchw",
+    "-mcmpccxadd",
+    "-Wa,-march",
+    "-Wa,-mcpu",
 )
 
 _FORBIDDEN_TARGET_ATTR_RE = re.compile(
-    r"__attribute__\s*\(\(\s*(?:__)?target(?:__)?\s*\(|#\s*pragma\s+(?:GCC\s+target|clang\s+attribute\b[^\n]*target)",
-    re.IGNORECASE,
+    r"__attribute__\s*\(\(\s*(?:[A-Za-z0-9_]+\s*(?:\([^()]*\))?\s*,\s*)*(?:__)?target(?:_clones)?(?:__)?\s*\("
+    r"|\[\[\s*(?:gnu|clang)\s*::\s*target(?:_clones)?\s*\("
+    r"|#\s*pragma\s+(?:GCC\s+target\b|clang\s+attribute\b[^\n]*\btarget(?:_clones)?\b)",
+    re.IGNORECASE | re.DOTALL,
 )
 _X86_INTRIN_INCLUDE_RE = re.compile(
-    r"^\s*#\s*include\s*[<\"](?:imm|x86|avx[a-z0-9_]*|wmm|tmm|smm|pmm|nmm|emm|xmm|amm|bmm|fma[34]?|bmi2?)intrin\.h[>\"]",
+    r"^\s*#\s*include\s*[<\"](?:"
+    r"cpuid\.h|mm3dnow\.h|intrin\.h|"
+    r"(?:imm|x86(?:gpr)?|ia32|mm|xmm|emm|pmm|tmm|smm|nmm|amm|bmm|wmm|"
+    r"avx[a-z0-9_]*|fma[0-9a-z_]*|bmi[0-9a-z_]*|amx[a-z0-9_]*|"
+    r"popcnt|lzcnt|tzcnt|f16c|sha[0-9a-z_]*|gfni|vaes|vpclmulqdq|adx|"
+    r"prfchw|rdseed|fxsr|xsave[a-z0-9_]*|xop|tbm|lwp|mwaitx|clwb|clflushopt|clzero|"
+    r"pku|waitpkg|movdir|cet|serialize|tsxldtrk|uintr|hreset|cmpccxadd|raoint)intrin\.h"
+    r")[>\"]",
     re.IGNORECASE,
 )
-_X86_PP_GUARD_TOKEN_RE = re.compile(
-    r"\b(?:__x86_64__|__x86_64|_M_X64|__amd64__|__i386__|_M_IX86|__AVX[0-9A-Z_]*|__SSE[0-9A-Z_]*|__SSSE3__|__FMA__|__BMI2?__)\b"
+_X86_PP_GUARD_IDENT_RE = re.compile(
+    r"^(?:__x86_64__|__x86_64|_M_X64|_M_AMD64|__amd64__|__amd64|__i386__|__i386|i386|_M_IX86|_M_IX86_FP|__i[456]86__|"
+    r"__AVX[0-9A-Z_]*|__SSE[0-9A-Z_]*|__SSSE3__|__MMX__|__FMA[0-9A-Z_]*|__BMI[0-9_]*|__F16C__|__POPCNT__|__LZCNT__|"
+    r"__ABM__|__MOVBE__|__AES__|__VAES__|__PCLMUL__|__VPCLMULQDQ__|__SHA[0-9_]*|__GFNI__|__ADX__|__AMX[0-9A-Z_]*|"
+    r"__RDRND__|__RDSEED__|__FXSR__|__XSAVE[0-9A-Z_]*|__PRFCHW__|__XOP__|__TBM__|__SSE4A__)$"
 )
 _RAW_DLLEXPORT_RE = re.compile(r"__declspec\s*\(\s*dllexport\s*\)")
 _PP_DIRECTIVE_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
+_C_COMMENT_OR_STR_RE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\n]*')
+_PP_EXPR_TOKEN_RE = re.compile(
+    r"defined\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)"
+    r"|defined\s+([A-Za-z_][A-Za-z0-9_]*)"
+    r"|(0[xX][0-9a-fA-F]+[uUlL]*|\d+[uUlL]*)"
+    r"|(&&|\|\||==|!=|<=|>=|[!()<>+\-])"
+    r"|([A-Za-z_][A-Za-z0-9_]*)"
+    r"|(\S)"
+)
+
+
+def _strip_c_comments_and_splices(c_source: str) -> str:
+    """Apply C translation Phases 2 & 3 (backslash line splicing + multi-line/line comment stripping)."""
+    norm = c_source.replace("\r\n", "\n").replace("\r", "\n")
+    spliced = re.sub(r"\\\n", " ", norm)
+
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if tok.startswith("/*"):
+            return "\n" if "\n" in tok else " "
+        if tok.startswith("//"):
+            return ""
+        return tok
+
+    return _C_COMMENT_OR_STR_RE.sub(_repl, spliced)
+
+
+def _eval_pp_cond_on_non_x86(cond: str) -> bool | None:
+    """Evaluate a C `#if` condition under 3-valued Kleene logic when ALL x86/SIMD macros are undefined (`0`).
+
+    Returns:
+      - `False`: condition is guaranteed `0` on every non-x86 target (branch IS safely x86-guarded)
+      - `True`:  condition is guaranteed `1` on every non-x86 target
+      - `None`:  condition depends on non-x86 macros or unsupported syntax (NOT safely x86-guarded)
+    """
+    raw_tokens = list(_PP_EXPR_TOKEN_RE.finditer(cond.strip()))
+    if not raw_tokens:
+        return None
+    pos = 0
+
+    def _to_kleene(v: int | bool | None) -> bool | None:
+        return None if v is None else bool(v)
+
+    def _parse_or() -> bool | None:
+        nonlocal pos
+        lhs = _to_kleene(_parse_and())
+        while pos < len(raw_tokens) and raw_tokens[pos].group(4) == "||":
+            pos += 1
+            rhs = _to_kleene(_parse_and())
+            if lhs is True or rhs is True:
+                lhs = True
+            elif lhs is False and rhs is False:
+                lhs = False
+            else:
+                lhs = None
+        return lhs
+
+    def _parse_and() -> bool | None:
+        nonlocal pos
+        lhs = _to_kleene(_parse_cmp())
+        while pos < len(raw_tokens) and raw_tokens[pos].group(4) == "&&":
+            pos += 1
+            rhs = _to_kleene(_parse_cmp())
+            if lhs is False or rhs is False:
+                lhs = False
+            elif lhs is True and rhs is True:
+                lhs = True
+            else:
+                lhs = None
+        return lhs
+
+    def _parse_cmp() -> int | bool | None:
+        nonlocal pos
+        lhs = _parse_add()
+        while pos < len(raw_tokens) and raw_tokens[pos].group(4) in ("==", "!=", "<", "<=", ">", ">="):
+            op = raw_tokens[pos].group(4)
+            pos += 1
+            rhs = _parse_add()
+            if lhs is None or rhs is None:
+                lhs = None
+            else:
+                li, ri = int(lhs), int(rhs)
+                if op == "==":
+                    lhs = li == ri
+                elif op == "!=":
+                    lhs = li != ri
+                elif op == "<":
+                    lhs = li < ri
+                elif op == "<=":
+                    lhs = li <= ri
+                elif op == ">":
+                    lhs = li > ri
+                else:
+                    lhs = li >= ri
+        return lhs
+
+    def _parse_add() -> int | bool | None:
+        nonlocal pos
+        lhs = _parse_unary()
+        while pos < len(raw_tokens) and raw_tokens[pos].group(4) in ("+", "-"):
+            op = raw_tokens[pos].group(4)
+            pos += 1
+            rhs = _parse_unary()
+            if lhs is None or rhs is None:
+                lhs = None
+            else:
+                lhs = (int(lhs) + int(rhs)) if op == "+" else (int(lhs) - int(rhs))
+        return lhs
+
+    def _parse_unary() -> int | bool | None:
+        nonlocal pos
+        if pos >= len(raw_tokens):
+            raise ValueError("unexpected end of #if")
+        m = raw_tokens[pos]
+        def_paren, def_bare, int_lit, op, ident, unknown = m.groups()
+        if unknown is not None:
+            raise ValueError(f"unsupported token {unknown!r}")
+        pos += 1
+        if def_paren or def_bare:
+            macro = def_paren or def_bare
+            return 0 if _X86_PP_GUARD_IDENT_RE.fullmatch(macro) else None
+        if int_lit is not None:
+            cleaned = int_lit.rstrip("uUlL")
+            return int(cleaned, 0)
+        if op == "!":
+            v = _to_kleene(_parse_unary())
+            return None if v is None else (not v)
+        if op in ("+", "-"):
+            v = _parse_unary()
+            if v is None:
+                return None
+            return +int(v) if op == "+" else -int(v)
+        if op == "(":
+            v = _parse_or()
+            if pos >= len(raw_tokens) or raw_tokens[pos].group(4) != ")":
+                raise ValueError("unclosed '('")
+            pos += 1
+            return v
+        if ident is not None:
+            if ident == "true":
+                return 1
+            if ident == "false":
+                return 0
+            return 0 if _X86_PP_GUARD_IDENT_RE.fullmatch(ident) else None
+        raise ValueError(f"unexpected operator {op!r}")
+
+    try:
+        res = _to_kleene(_parse_or())
+        if pos != len(raw_tokens):
+            return None
+        return res
+    except ValueError:
+        return None
 
 
 def has_unguarded_x86_intrin_include(c_source: str) -> bool:
-    """Return True if `c_source` includes an x86-only `*intrin.h` header outside an x86/SIMD `#if` guard.
+    """Return True if `c_source` includes an x86-only intrinsics/CPUID header outside a strict x86/SIMD `#if` guard.
 
     Prevents `generic` tier C sources from silently passing on `x86_64` hosts while failing to compile on `aarch64`/RISC-V.
     """
-    # Stack of `(branch_has_x86_guard, any_prior_branch_had_x86_guard)`
+    cleaned = _strip_c_comments_and_splices(c_source)
+    # Stack of `(current_branch_is_x86_guarded, prior_branch_guaranteed_taken_on_non_x86)`
     guard_stack: list[tuple[bool, bool]] = []
-    lines = c_source.replace("\r\n", "\n").split("\n")
-    idx = 0
-    while idx < len(lines):
-        ln = lines[idx]
-        while ln.endswith("\\") and idx + 1 < len(lines):
-            idx += 1
-            ln = ln[:-1] + " " + lines[idx]
-        stripped = re.sub(r"/\*.*?\*/", " ", ln)
-        stripped = re.sub(r"//.*$", "", stripped)
+    for raw_ln in cleaned.split("\n"):
+        stripped = raw_ln.strip()
+        if not stripped:
+            continue
         pm = _PP_DIRECTIVE_RE.match(stripped)
         if pm:
             kw = pm.group(1)
             cond = pm.group(2).strip()
             if kw == "ifdef":
-                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond))
-                guard_stack.append((is_x86, is_x86))
+                ident = cond.split()[0] if cond else ""
+                is_x86 = bool(_X86_PP_GUARD_IDENT_RE.fullmatch(ident))
+                guard_stack.append((is_x86, False))
             elif kw == "ifndef":
-                guard_stack.append((False, False))
+                ident = cond.split()[0] if cond else ""
+                guaranteed_non_x86 = bool(_X86_PP_GUARD_IDENT_RE.fullmatch(ident))
+                guard_stack.append((False, guaranteed_non_x86))
             elif kw == "if":
-                # Guard must positively require x86/SIMD and not negate it (e.g. `#if !defined(__x86_64__)`)
-                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond)) and not re.search(
-                    r"!\s*(?:defined\s*\(\s*)?(?:__x86_64__|_M_X64|__AVX|__SSE)", cond
-                )
-                guard_stack.append((is_x86, is_x86))
+                k = _eval_pp_cond_on_non_x86(cond)
+                guard_stack.append((k is False, k is True))
             elif kw == "elif" and guard_stack:
-                _, saw_any = guard_stack[-1]
-                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond)) and not re.search(
-                    r"!\s*(?:defined\s*\(\s*)?(?:__x86_64__|_M_X64|__AVX|__SSE)", cond
-                )
-                guard_stack[-1] = (is_x86, saw_any or is_x86)
+                _, prior_taken = guard_stack[-1]
+                k = _eval_pp_cond_on_non_x86(cond)
+                guard_stack[-1] = (prior_taken or (k is False), prior_taken or (k is True))
             elif kw == "else" and guard_stack:
-                _, saw_any = guard_stack[-1]
-                guard_stack[-1] = (False, saw_any)
+                _, prior_taken = guard_stack[-1]
+                guard_stack[-1] = (prior_taken, True)
             elif kw == "endif" and guard_stack:
                 guard_stack.pop()
-            idx += 1
             continue
 
         if _X86_INTRIN_INCLUDE_RE.match(stripped):
             if not any(active_x86 for active_x86, _ in guard_stack):
                 return True
-        idx += 1
     return False
 
 
@@ -266,43 +432,100 @@ def normalize_portable_c_source(c_source: str) -> str:
 
 def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> list[str]:
     """Translate `CompileProfile` into safe Clang flags that NEVER escalate beyond `tier`."""
+    tokens: list[str] = []
+    for raw_fl in profile.extra_flags:
+        s_raw = raw_fl.strip()
+        if not s_raw:
+            continue
+        try:
+            parts = shlex.split(s_raw)
+        except ValueError:
+            parts = s_raw.split()
+        tokens.extend(p for p in parts if p)
+
     out: list[str] = []
     saw_fma = False
-    for fl in profile.extra_flags:
-        s = fl.strip()
-        if not s:
-            continue
+    i = 0
+    while i < len(tokens):
+        s = tokens[i]
         if s == "-mfma":
             saw_fma = True
+            i += 1
             continue
+        if s == "-mllvm":
+            # `-mllvm` consumes the next argument in Clang driver
+            i += 2 if (i + 1 < len(tokens)) else 1
+            continue
+        if s in ("-target-feature", "-target-cpu", "-tune-cpu", "-Xassembler"):
+            i += 2 if (i + 1 < len(tokens)) else 1
+            continue
+        if s.startswith(("-target-feature=", "-target-cpu=", "-tune-cpu=", "-Xassembler,")):
+            i += 1
+            continue
+        if s == "-Xclang":
+            if i + 1 < len(tokens):
+                nxt = tokens[i + 1]
+                if nxt in ("-target-feature", "-target-cpu", "-tune-cpu", "-triple", "-mllvm"):
+                    i += 2
+                    # Also strip the value pair (`-Xclang <val>`) if immediately following
+                    if i < len(tokens):
+                        if tokens[i] == "-Xclang" and i + 1 < len(tokens):
+                            i += 2
+                        elif not tokens[i].startswith("-"):
+                            i += 1
+                    continue
+                if nxt.startswith(("+", "-march", "-mcpu", "-mtune", "-target-", "-ffast-math", "-ffp-contract=fast")):
+                    i += 2
+                    continue
+            else:
+                i += 1
+                continue
         if any(s.startswith(pref) for pref in _STRIP_X86_ISA_FLAG_PREFIXES):
-            if tier.level == 3 and s in ("-mavx", "-mavx2", "-mbmi", "-mbmi2", "-mf16c", "-mlzcnt", "-mpopcnt", "-mmovbe"):
-                out.append(s)
-            elif tier.level >= 4 and s in (
-                "-mavx",
-                "-mavx2",
-                "-mbmi",
-                "-mbmi2",
-                "-mf16c",
-                "-mlzcnt",
-                "-mpopcnt",
-                "-mmovbe",
-                "-mavx512f",
-                "-mavx512bw",
-                "-mavx512cd",
-                "-mavx512dq",
-                "-mavx512vl",
-            ):
-                out.append(s)
+            if tier.arch_family == "x86_64":
+                if tier.level == 3 and s in (
+                    "-mavx",
+                    "-mavx2",
+                    "-mbmi",
+                    "-mbmi2",
+                    "-mf16c",
+                    "-mlzcnt",
+                    "-mpopcnt",
+                    "-mmovbe",
+                ):
+                    out.append(s)
+                elif tier.level >= 4 and s in (
+                    "-mavx",
+                    "-mavx2",
+                    "-mbmi",
+                    "-mbmi2",
+                    "-mf16c",
+                    "-mlzcnt",
+                    "-mpopcnt",
+                    "-mmovbe",
+                    "-mavx512f",
+                    "-mavx512bw",
+                    "-mavx512cd",
+                    "-mavx512dq",
+                    "-mavx512vl",
+                ):
+                    out.append(s)
+            i += 1
+            continue
+        if profile.math_mode == "ieee_strict" and (
+            s in ("-ffast-math", "-Ofast", "-ffp-contract=fast", "-ffp-contract=on")
+            or s.startswith("-ffp-contract=fast")
+        ):
+            i += 1
             continue
         out.append(s)
+        i += 1
 
     if profile.math_mode == "ieee_strict":
         if "-fno-fast-math" not in out:
             out.append("-fno-fast-math")
         if saw_fma and tier.allow_fma_flag and tier.arch_family == "x86_64":
             out.append("-mfma")
-        elif "-ffp-contract=off" not in out and "-ffp-contract=fast" not in out:
+        elif "-ffp-contract=off" not in out:
             out.append("-ffp-contract=off")
     elif profile.math_mode == "fma_fast":
         if tier.allow_fma_flag and tier.arch_family == "x86_64":
@@ -315,35 +538,58 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
 
 
 # Disassembly regexes for fail-closed machine-code ISA purity verification
+_OBJDUMP_RAW_INSN_LINE_RE = re.compile(
+    r"^\s*([0-9a-fA-F]+): +([0-9a-fA-F]{2,8}(?: +[0-9a-fA-F]{2,8})*) *\t\s*(.+)$"
+)
+_OBJDUMP_PLAIN_INSN_LINE_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s*\t\s*(.+)$")
+_PRE_VEX_LEGACY_PREFIXES = frozenset({"26", "2e", "36", "3e", "64", "65", "67"})
+_ASM_PREFIX_TOKENS_RE = r"(?:(?:lock|rep(?:ne|nz|e|z)?|bnd|notrack|data16|addr32|rex64)\s+)*"
 _EVEX_EXT_REG_RE = re.compile(r"\b(?:zmm\d+|(?:xmm|ymm)(?:1[6-9]|2\d|3[01]))\b", re.IGNORECASE)
 _EVEX_SYNTAX_RE = re.compile(
     r"\{k[1-7]\}|\{z\}|\{1to\d+\}|\{r[nudz]-sae\}|\{sae\}|\bk(?:mov|ortest|and|or|xor|not|add|shift|unpck|test)[bwdq]\b",
     re.IGNORECASE,
 )
 _AVX512_ONLY_MNEMONIC_RE = re.compile(
-    r"^\s*(?:[0-9a-fA-F]+:\s+)?v(?:scalef|rcp14|rsqrt14|fixupimm|fpclass|getexp|getmant|rndscale|"
-    r"permt2|permi2|compress|expand|pconflict|plzcnt|popcnt|pshufbitqmb|pmultishiftqb|dpbusd|p2intersect)[a-z0-9]*\b",
+    r"^\s*(?:[0-9a-fA-F]+:\s+)?"
+    + _ASM_PREFIX_TOKENS_RE
+    + r"v(?:scalef|rcp14|rsqrt14|fixupimm|fpclass|getexp|getmant|rndscale|"
+    r"permt2|permi2|permw|compress|expand|pconflict|plzcnt|popcnt|pshufbitqmb|pmultishiftqb|"
+    r"pternlog|align[dq]|pmov(?:s|us)?(?:qd|qw|qb|dw|db|wb)|pmullq|psraq|pabsq|shuf[if]|"
+    r"dpbusd|p2intersect)[a-z0-9]*\b",
     re.IGNORECASE,
 )
 _POST_V4_MNEMONIC_RE = re.compile(
-    r"^\s*(?:[0-9a-fA-F]+:\s+)?(?:vp2intersect|gf2p8|vaes|vpclmulqdq|vpopcnt[dqbw]|vpshufbitqmb|"
-    r"vpermb|vpermi2b|vpermt2b|vpmultishiftqb|vpdpbusd|vpdpwssd)[a-z0-9]*\b",
+    r"^\s*(?:[0-9a-fA-F]+:\s+)?"
+    + _ASM_PREFIX_TOKENS_RE
+    + r"(?:vp2intersect[a-z0-9]*|v?gf2p8[a-z0-9]*|vaes[a-z0-9]*|vpclmulqdq|vpopcnt[dqbw]|vpshufbitqmb|"
+    r"vpermb|vpermi2b|vpermt2b|vpmultishiftqb|vpshld[a-z0-9]*|vpshrd[a-z0-9]*|vpcompress[bw]|vpexpand[bw]|"
+    r"vpdp[bw][a-z0-9]*|vpmadd52[a-z0-9]*|"
+    r"vcvtne2ps2bf16|vcvtneps2bf16|vdpbf16ps|vbcstne(?:bf16|sh)2ps|vcvtne[eo](?:bf16|ph)2ps|"
+    r"v(?:add|sub|mul|div|sqrt|rcp|rsqrt|min|max|cmp|fma[a-z0-9]*|fnma[a-z0-9]*|fms[a-z0-9]*|fnms[a-z0-9]*|"
+    r"fcmadd[a-z0-9]*|fmaddc[a-z0-9]*|fcmul[a-z0-9]*|fmulc[a-z0-9]*|"
+    r"cvt(?:pd|dq|udq|qq|uqq|w|uw)2ph|cvtph2(?:pd|dq|udq|qq|uqq|w|uw|psx)|cvtt?sh2[a-z0-9]+|cvt[a-z0-9]+2sh|"
+    r"fpclass|getexp|getmant|reduce|rndscale|scalef)(?:ph|sh)|"
+    r"(?:ld|st)?tile[a-z0-9]*|tdp[a-z0-9]*)\b",
     re.IGNORECASE,
 )
 _VEX_MNEMONIC_RE = re.compile(
-    r"^\s*(?:[0-9a-fA-F]+:\s+)?(v[a-z][a-z0-9]+)\b",
+    r"^\s*(?:[0-9a-fA-F]+:\s+)?" + _ASM_PREFIX_TOKENS_RE + r"(v[a-z][a-z0-9]+)\b",
     re.IGNORECASE,
 )
 _GENERIC_FORBIDDEN_SCALAR_SIMD_RE = re.compile(
-    r"^\s*(?:[0-9a-fA-F]+:\s+)?(?:"
+    r"^\s*(?:[0-9a-fA-F]+:\s+)?"
+    + _ASM_PREFIX_TOKENS_RE
+    + r"(?:"
     r"pext|pdep|bzhi|mulx|rorx|sarx|shlx|shrx|andn|blsi|blsmsk|blsr|tzcnt|lzcnt|popcnt|"
-    r"movbe|adcx|adox|cmpxchg16b|crc32|rdrand|rdseed|"
-    r"aes(?:enc|enclast|dec|declast|imc|keygenassist)|pclmulqdq|sha(?:1|256)[a-z0-9]*|"
-    r"addsubp[sd]|haddp[sd]|hsubp[sd]|movshdup|movsldup|movddup|lddqu|"
+    r"movbe|adcx|adox|cmpxchg16b|crc32[bwlq]?|rdrand|rdseed|"
+    r"aes(?:enc|enclast|dec|declast|imc|keygenassist)|pclmulqdq|gf2p8[a-z0-9]*|sha(?:1|256)[a-z0-9]*|"
+    r"addsubp[sd]|haddp[sd]|hsubp[sd]|movshdup|movsldup|movddup|lddqu|fisttp[lsq]?|"
     r"pshufb|phadd[wd]|phaddsw|pmaddubsw|phsub[wd]|phsubsw|psign[bwd]|pmulhrsw|pabs[bwd]|palignr|"
     r"pblendvb|blendvp[sd]|blendp[sd]|pblendw|dpps|dppd|roundp[sd]|rounds[sd]|"
     r"insertps|extractps|pinsr[bdq]|pextr[bdq]|pmovsxb[wdq]|pmovsxw[dq]|pmovsxdq|"
-    r"pmovzxb[wdq]|pmovzxw[dq]|pmovzxdq|pmuldq|pmulld|ptest|pcmpeqq|packusdw|pcmpgtq|pcmpestri|pcmpestrm|pcmpistri|pcmpistrm"
+    r"pmovzxb[wdq]|pmovzxw[dq]|pmovzxdq|pmuldq|pmulld|ptest|pcmpeqq|packusdw|"
+    r"pmaxs[bd]|pmins[bd]|pmaxu[dw]|pminu[dw]|phminposuw|mpsadbw|movntdqa|"
+    r"pcmpgtq|pcmpestri|pcmpestrm|pcmpistri|pcmpistrm|extrq|insertq|movnts[sd]"
     r")\b",
     re.IGNORECASE,
 )
@@ -399,9 +645,9 @@ def audit_object_isa_tier(
     if not obj_path.is_file():
         raise RuntimeError(f"Object file missing for ISA audit: {obj_path}")
 
-    cmd = [objdump_executable, "-d", "--no-show-raw-insn"]
+    cmd = [objdump_executable, "-d"]
     if tier.arch_family == "x86_64":
-        cmd.insert(2, "--x86-asm-syntax=intel")
+        cmd.append("--x86-asm-syntax=intel")
     cmd.append(str(obj_path))
 
     try:
@@ -423,30 +669,69 @@ def audit_object_isa_tier(
 
     insns: list[str] = []
     for raw in proc.stdout.splitlines():
-        if "\t" not in raw:
-            continue
-        line = raw.strip()
-        insns.append(line)
+        m_raw = _OBJDUMP_RAW_INSN_LINE_RE.match(raw)
+        if m_raw:
+            raw_bytes_str = m_raw.group(2)
+            asm_body = m_raw.group(3).strip()
+        else:
+            m_plain = _OBJDUMP_PLAIN_INSN_LINE_RE.match(raw)
+            if not m_plain:
+                continue
+            raw_bytes_str = ""
+            asm_body = m_plain.group(2).strip()
+
+        insns.append(asm_body)
 
         if tier.arch_family != "x86_64":
             continue
 
+        if asm_body.startswith(("<unknown>", "(bad)")):
+            raise RuntimeError(f"ISA purity violation in `{tier.name}` object ({obj_path.name}): undecodable instruction `{raw.strip()}`")
+
+        # Raw x86-64 prefix byte inspection (in 64-bit mode, 0x62 is EXCLUSIVELY EVEX and 0xC4/0xC5 are EXCLUSIVELY VEX)
+        byte_tokens = [b.lower() for b in raw_bytes_str.split() if len(b) == 2]
+        idx_b = 0
+        while idx_b < len(byte_tokens) and byte_tokens[idx_b] in _PRE_VEX_LEGACY_PREFIXES:
+            idx_b += 1
+        rem_bytes = byte_tokens[idx_b:]
+        lead_byte = rem_bytes[0] if rem_bytes else ""
+        is_xop = lead_byte == "8f" and len(rem_bytes) >= 2 and (int(rem_bytes[1], 16) & 0x1f) >= 8
+
         if tier.name == "generic":
-            if _YMM_RE.search(line) or _ZMM_RE.search(line) or _EVEX_EXT_REG_RE.search(line) or _EVEX_SYNTAX_RE.search(line):
-                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): vector register/EVEX in `{line}`")
-            vm = _VEX_MNEMONIC_RE.match(line)
+            if lead_byte in ("62", "c4", "c5") or is_xop:
+                raise RuntimeError(
+                    f"ISA purity violation in `generic` object ({obj_path.name}): raw VEX/EVEX/XOP prefix byte 0x{lead_byte} in `{raw.strip()}`"
+                )
+            if (
+                _YMM_RE.search(asm_body)
+                or _ZMM_RE.search(asm_body)
+                or _EVEX_EXT_REG_RE.search(asm_body)
+                or _EVEX_SYNTAX_RE.search(asm_body)
+            ):
+                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): vector register/EVEX in `{asm_body}`")
+            vm = _VEX_MNEMONIC_RE.match(asm_body)
             if vm and vm.group(1).lower() not in ("verr", "verw"):
-                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): VEX/EVEX instruction `{line}`")
-            if _GENERIC_FORBIDDEN_SCALAR_SIMD_RE.match(line):
-                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): post-SSE2 instruction `{line}`")
+                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): VEX/EVEX instruction `{asm_body}`")
+            if _GENERIC_FORBIDDEN_SCALAR_SIMD_RE.match(asm_body) or _POST_V4_MNEMONIC_RE.match(asm_body):
+                raise RuntimeError(f"ISA purity violation in `generic` object ({obj_path.name}): post-SSE2 instruction `{asm_body}`")
 
         elif tier.name == "x86-64-v3":
-            if _ZMM_RE.search(line) or _EVEX_EXT_REG_RE.search(line) or _EVEX_SYNTAX_RE.search(line) or _AVX512_ONLY_MNEMONIC_RE.match(line):
-                raise RuntimeError(f"ISA purity violation in `x86-64-v3` object ({obj_path.name}): AVX-512/EVEX instruction `{line}`")
+            if lead_byte == "62" or is_xop:
+                raise RuntimeError(
+                    f"ISA purity violation in `x86-64-v3` object ({obj_path.name}): raw EVEX/XOP prefix byte 0x{lead_byte} in `{raw.strip()}`"
+                )
+            if (
+                _ZMM_RE.search(asm_body)
+                or _EVEX_EXT_REG_RE.search(asm_body)
+                or _EVEX_SYNTAX_RE.search(asm_body)
+                or _AVX512_ONLY_MNEMONIC_RE.match(asm_body)
+                or _POST_V4_MNEMONIC_RE.match(asm_body)
+            ):
+                raise RuntimeError(f"ISA purity violation in `x86-64-v3` object ({obj_path.name}): AVX-512/post-v3 instruction `{asm_body}`")
 
         elif tier.name == "x86-64-v4":
-            if _POST_V4_MNEMONIC_RE.match(line):
-                raise RuntimeError(f"ISA purity violation in `x86-64-v4` object ({obj_path.name}): post-v4 instruction `{line}`")
+            if is_xop or _POST_V4_MNEMONIC_RE.match(asm_body):
+                raise RuntimeError(f"ISA purity violation in `x86-64-v4` object ({obj_path.name}): post-v4 instruction `{asm_body}`")
 
     if not insns:
         raise RuntimeError(f"ISA audit found 0 disassembled instructions in {obj_path}")
@@ -519,6 +804,20 @@ def render_portable_dispatch_c(
         [
             "",
             "#if defined(__x86_64__) || defined(_M_X64)",
+            "#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__)",
+            "#include <intrin.h>",
+            "static __inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
+            "    int regs[4];",
+            "    __cpuidex(regs, (int)leaf, (int)subleaf);",
+            "    out[0] = (uint32_t)regs[0];",
+            "    out[1] = (uint32_t)regs[1];",
+            "    out[2] = (uint32_t)regs[2];",
+            "    out[3] = (uint32_t)regs[3];",
+            "}",
+            "static __inline uint64_t ivaldi_xgetbv_query(uint32_t idx) {",
+            "    return (uint64_t)_xgetbv((unsigned int)idx);",
+            "}",
+            "#else",
             "static inline void ivaldi_cpuid_query(uint32_t leaf, uint32_t subleaf, uint32_t out[4]) {",
             '    __asm__ __volatile__("cpuid"',
             '                         : "=a"(out[0]), "=b"(out[1]), "=c"(out[2]), "=d"(out[3])',
@@ -529,6 +828,7 @@ def render_portable_dispatch_c(
             '    __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(idx));',
             "    return ((uint64_t)edx << 32) | eax;",
             "}",
+            "#endif",
             "static inline int32_t ivaldi_detect_host_tier(void) {",
             "    uint32_t r0[4];",
             "    ivaldi_cpuid_query(0u, 0u, r0);",
@@ -674,7 +974,7 @@ def try_compile_source_for_tier(
     tier: ISATierSpec,
 ) -> tuple[bool, str]:
     """Quickly test whether `c_source` compiles cleanly, passes ISA purity, and has zero mutable/leaked globals on `tier`."""
-    if tier.level < 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_source):
+    if tier.level <= 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_source):
         return False, f"Source uses `__attribute__((target(...)))` / `#pragma target`, forbidden on `{tier.name}` tier"
     if tier.name == "generic" and has_unguarded_x86_intrin_include(c_source):
         return (
@@ -796,7 +1096,7 @@ def build_portable_bundle(
             math_libs = [] if "msvc" in clang_triple.lower() else ["-lm"]
             for t in selected_tiers:
                 origin_cid, c_text = tier_sources[t.name]
-                if t.level < 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_text):
+                if t.level <= 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_text):
                     raise RuntimeError(
                         f"Portable tier `{t.name}` rejected: source uses `__attribute__((target(...)))` / `#pragma target`"
                     )
@@ -1194,12 +1494,46 @@ def _resolve_contained_relpath(base_dir: Path, rel: str, label: str) -> Path:
     return resolved
 
 
+def _atomic_promote_staged_files(
+    plan: list[tuple[Path, Path]],
+    backup_root: Path,
+) -> None:
+    """Replace destination files atomically with full rollback on mid-promotion failure."""
+    backed_up: list[tuple[Path, Path]] = []
+    created_new: list[Path] = []
+    backup_root.mkdir(parents=True, exist_ok=True)
+    try:
+        for idx, (staged_src, final_dst) in enumerate(plan):
+            final_dst.parent.mkdir(parents=True, exist_ok=True)
+            if final_dst.exists():
+                bkp = backup_root / f"bkp_{idx}"
+                shutil.copy2(final_dst, bkp)
+                backed_up.append((final_dst, bkp))
+            else:
+                created_new.append(final_dst)
+            os.replace(staged_src, final_dst)
+    except BaseException:
+        for new_p in reversed(created_new):
+            try:
+                new_p.unlink(missing_ok=True)
+            except OSError:
+                pass
+        for dst_p, bkp_p in reversed(backed_up):
+            try:
+                if bkp_p.is_file():
+                    os.replace(bkp_p, dst_p)
+            except OSError:
+                pass
+        raise
+
+
 def build_from_lockfile(
     lock_path: Path,
     out_dir: Path | None = None,
     *,
     verify: bool = True,
     allow_drift: bool = False,
+    expected_lock_sha256: str | None = None,
 ) -> dict[str, Any]:
     """100% ZERO-LLM atomic, non-destructive offline rebuild & Proof-Carrying Zone-1 verification from `ivaldi.lock.json`.
 
@@ -1216,9 +1550,19 @@ def build_from_lockfile(
     target_out = out_dir.resolve() if out_dir is not None else bundle_dir
     in_place = target_out == bundle_dir
 
-    lock_doc = json.loads(lock_path.read_text(encoding="utf-8"))
-    if lock_doc.get("schema") != IVALDI_LOCK_SCHEMA:
-        raise ValueError(f"Unsupported lockfile schema: {lock_doc.get('schema')}")
+    # Read lockfile bytes ONCE into memory, canonicalize LF, verify optional external SHA-256 pin, and parse JSON
+    lock_lf_bytes = lock_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    lock_sha256 = _sha256_bytes(lock_lf_bytes)
+    if expected_lock_sha256 is not None:
+        exp_pin = expected_lock_sha256.strip().lower()
+        if not exp_pin or lock_sha256 != exp_pin:
+            raise RuntimeError(
+                f"Lockfile SHA-256 mismatch for `{lock_path}`: expected {expected_lock_sha256}, got {lock_sha256}"
+            )
+
+    lock_doc = json.loads(lock_lf_bytes.decode("utf-8"))
+    if not isinstance(lock_doc, dict) or lock_doc.get("schema") != IVALDI_LOCK_SCHEMA:
+        raise ValueError(f"Unsupported lockfile schema: {lock_doc.get('schema') if isinstance(lock_doc, dict) else type(lock_doc)}")
 
     spec_snapshot = lock_doc.get("spec_snapshot")
     if not isinstance(spec_snapshot, dict):
@@ -1231,22 +1575,44 @@ def build_from_lockfile(
         )
 
     spec = GenericKernelSpec.from_dict(spec_snapshot, spec_dir=bundle_dir)
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", spec.symbol_name):
+        raise RuntimeError(f"Invalid C symbol_name in lockfile spec_snapshot: {spec.symbol_name!r}")
+
+    raw_tiers = lock_doc.get("tiers")
+    if not isinstance(raw_tiers, list) or not raw_tiers or not all(isinstance(t, dict) for t in raw_tiers):
+        raise RuntimeError("Lockfile `tiers` must be a non-empty list of tier objects")
 
     all_locked_sources: dict[str, tuple[str, str]] = {}
-    for t_entry in lock_doc["tiers"]:
-        src_p = _resolve_contained_relpath(bundle_dir, str(t_entry["source_relpath"]), f"tier `{t_entry['tier']}` source")
+    verified_tier_lf_bytes: list[tuple[str, bytes]] = []
+    seen_tier_names: set[str] = set()
+    for t_entry in raw_tiers:
+        t_name = t_entry.get("tier")
+        t_rel = t_entry.get("source_relpath")
+        t_exp_sha = t_entry.get("source_sha256")
+        if not isinstance(t_name, str) or not t_name.strip():
+            raise RuntimeError(f"Lockfile tier entry missing valid `tier` name: {t_entry!r}")
+        if t_name in seen_tier_names:
+            raise RuntimeError(f"Lockfile contains duplicate tier entry `{t_name}`")
+        seen_tier_names.add(t_name)
+        if not isinstance(t_rel, str) or not t_rel.strip() or not isinstance(t_exp_sha, str) or not t_exp_sha.strip():
+            raise RuntimeError(f"Lockfile tier `{t_name}` missing `source_relpath` or `source_sha256`")
+
+        src_p = _resolve_contained_relpath(bundle_dir, t_rel, f"tier `{t_name}` source")
         if not src_p.is_file():
             raise FileNotFoundError(f"Locked tier source missing: {src_p}")
-        actual_sha = _sha256_text_lf(src_p)
-        if actual_sha != t_entry["source_sha256"]:
+        # Read ONCE into memory, canonicalize LF, verify SHA-256, and decode from the verified buffer (zero TOCTOU)
+        src_lf = src_p.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        actual_sha = _sha256_bytes(src_lf)
+        if actual_sha != t_exp_sha:
             raise RuntimeError(
-                f"Source SHA-256 tamper/mismatch for `{t_entry['tier']}` ({src_p}): "
-                f"expected {t_entry['source_sha256']}, got {actual_sha}"
+                f"Source SHA-256 tamper/mismatch for `{t_name}` ({src_p}): "
+                f"expected {t_exp_sha}, got {actual_sha}"
             )
-        all_locked_sources[t_entry["tier"]] = (
-            t_entry.get("origin_candidate_id", "locked"),
-            src_p.read_text(encoding="utf-8"),
+        all_locked_sources[t_name] = (
+            str(t_entry.get("origin_candidate_id", "locked")),
+            src_lf.decode("utf-8"),
         )
+        verified_tier_lf_bytes.append((t_rel, src_lf))
 
     host_arch = detect_host_arch_family()
     supported_tier_names = {t.name for t in default_tiers_for_arch(host_arch)}
@@ -1257,20 +1623,34 @@ def build_from_lockfile(
         )
 
     cases: list[dict[str, Any]] = []
+    ce_lf_bytes: bytes | None = None
     ce_rel = lock_doc.get("zone1_cases_file")
     if ce_rel:
-        ce_p = _resolve_contained_relpath(bundle_dir, str(ce_rel), "zone1_cases_file")
+        if not isinstance(ce_rel, str):
+            raise RuntimeError("Lockfile `zone1_cases_file` must be a relative path string")
+        ce_p = _resolve_contained_relpath(bundle_dir, ce_rel, "zone1_cases_file")
         if not ce_p.is_file():
             raise FileNotFoundError(f"Locked Zone-1 counterexamples file missing: {ce_p}")
         expected_ce_sha = lock_doc.get("zone1_cases_sha256")
-        if not expected_ce_sha:
+        if not isinstance(expected_ce_sha, str) or not expected_ce_sha.strip():
             raise RuntimeError("Lockfile specifies `zone1_cases_file` without mandatory `zone1_cases_sha256`")
-        ce_sha = _sha256_text_lf(ce_p)
+        ce_lf_bytes = ce_p.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        ce_sha = _sha256_bytes(ce_lf_bytes)
         if ce_sha != expected_ce_sha:
             raise RuntimeError(
                 f"Zone-1 counterexamples SHA-256 mismatch ({ce_p}): expected {expected_ce_sha}, got {ce_sha}"
             )
-        cases = json.loads(ce_p.read_text(encoding="utf-8"))
+        parsed_cases = json.loads(ce_lf_bytes.decode("utf-8"))
+        if not isinstance(parsed_cases, list) or not all(isinstance(c, dict) for c in parsed_cases):
+            raise RuntimeError("Zone-1 counterexamples file must contain a JSON list of case objects")
+        cases = parsed_cases
+
+    disp_rel = lock_doc.get("dispatch_source")
+    orig_disp_lf_bytes: bytes | None = None
+    if isinstance(disp_rel, str) and disp_rel.strip():
+        disp_src_p = _resolve_contained_relpath(bundle_dir, disp_rel, "dispatch_source")
+        if disp_src_p.is_file():
+            orig_disp_lf_bytes = disp_src_p.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
     target_out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(
@@ -1291,7 +1671,11 @@ def build_from_lockfile(
         test_dll = built.get("test_dll")
         ubsan_dll = built.get("ubsan_dll")
         try:
-            if verify and test_dll is not None:
+            if verify:
+                if test_dll is None or not Path(test_dll).is_file():
+                    raise RuntimeError(
+                        "Fail-closed lockfile verification error: `verify=True` requested, but `test_dll` was not produced"
+                    )
                 guards = build_auto_guard_cases(spec)
                 cmp_fn = lambda exp, got: compare_kernel_outputs(spec.params, spec.verification, exp, got)
                 if ubsan_dll is not None and Path(ubsan_dll).is_file():
@@ -1340,45 +1724,77 @@ def build_from_lockfile(
                 f"expected {lock_doc.get('archive_sha256')}, got {built['archive_sha256']}"
             )
 
-        # Verification & reproducibility gates passed! Atomically promote artifacts into `target_out`.
+        # Verification & reproducibility gates passed! Stage and atomically promote artifacts with rollback safety.
         target_out.mkdir(parents=True, exist_ok=True)
-        final_lib = target_out / f"lib{spec.symbol_name}.a"
-        final_hdr = target_out / f"{spec.symbol_name}.h"
-        final_rs = target_out / f"{spec.symbol_name}_ffi.rs"
-        os.replace(built["static_lib"], final_lib)
-        os.replace(built["header"], final_hdr)
-        os.replace(built["rust_ffi"], final_rs)
+        final_lib = _resolve_contained_relpath(target_out, f"lib{spec.symbol_name}.a", "archive_file")
+        final_hdr = _resolve_contained_relpath(target_out, f"{spec.symbol_name}.h", "header_file")
+        final_rs = _resolve_contained_relpath(target_out, f"{spec.symbol_name}_ffi.rs", "rust_ffi_file")
+
+        promote_plan: list[tuple[Path, Path]] = [
+            (Path(built["static_lib"]), final_lib),
+            (Path(built["header"]), final_hdr),
+            (Path(built["rust_ffi"]), final_rs),
+        ]
 
         if in_place:
             # NEVER overwrite the trusted input `ivaldi.lock.json` or locked sources on an in-place rebuild!
             final_lock = lock_path
         else:
-            final_lock = target_out / "ivaldi.lock.json"
-            dst_sources = target_out / "sources"
-            dst_sources.mkdir(parents=True, exist_ok=True)
+            promote_stage = stage_out / "_promote_verified"
+            promote_stage.mkdir(parents=True, exist_ok=True)
+            final_lock = _resolve_contained_relpath(target_out, "ivaldi.lock.json", "lockfile")
+
             if same_arch and same_tiers:
-                # Preserve the original trusted lockfile & all locked sources verbatim on same-arch full-tier rebuilds
-                shutil.copy2(lock_path, final_lock)
-                for t_entry in lock_doc["tiers"]:
-                    src_orig = _resolve_contained_relpath(
-                        bundle_dir, str(t_entry["source_relpath"]), f"tier `{t_entry['tier']}` source"
-                    )
-                    shutil.copy2(src_orig, target_out / str(t_entry["source_relpath"]))
-                if (bundle_dir / "sources" / f"{spec.symbol_name}_dispatch.c").is_file():
-                    shutil.copy2(
-                        bundle_dir / "sources" / f"{spec.symbol_name}_dispatch.c",
-                        dst_sources / f"{spec.symbol_name}_dispatch.c",
-                    )
+                # Write verified in-memory LF buffers (zero TOCTOU re-read, zero CRLF re-copy)
+                staged_orig_lock = promote_stage / "ivaldi.lock.json"
+                staged_orig_lock.write_bytes(lock_lf_bytes)
+                promote_plan.append((staged_orig_lock, final_lock))
+
+                for idx_t, (t_rel, t_bytes) in enumerate(verified_tier_lf_bytes):
+                    dst_t = _resolve_contained_relpath(target_out, t_rel, f"destination tier source `{t_rel}`")
+                    st_t = promote_stage / f"tier_src_{idx_t}.c"
+                    st_t.write_bytes(t_bytes)
+                    promote_plan.append((st_t, dst_t))
+
+                if orig_disp_lf_bytes is not None and isinstance(disp_rel, str):
+                    dst_disp = _resolve_contained_relpath(target_out, disp_rel, "destination dispatch_source")
+                    st_disp = promote_stage / "orig_dispatch.c"
+                    st_disp.write_bytes(orig_disp_lf_bytes)
+                    promote_plan.append((st_disp, dst_disp))
                 else:
-                    for s_item in (stage_out / "sources").iterdir():
-                        os.replace(s_item, dst_sources / s_item.name)
+                    st_gen_disp = stage_out / "sources" / f"{spec.symbol_name}_dispatch.c"
+                    if st_gen_disp.is_file():
+                        dst_disp = _resolve_contained_relpath(
+                            target_out, f"sources/{spec.symbol_name}_dispatch.c", "destination dispatch_source"
+                        )
+                        promote_plan.append((st_gen_disp, dst_disp))
             else:
-                # Cross-arch rebuild (e.g. x86_64 lockfile rebuilt on aarch64): emit the target-arch lockfile & sources
-                os.replace(built["lockfile"], final_lock)
-                for s_item in (stage_out / "sources").iterdir():
-                    os.replace(s_item, dst_sources / s_item.name)
-            if (stage_out / "zone1_cases.json").is_file():
-                os.replace(stage_out / "zone1_cases.json", target_out / "zone1_cases.json")
+                # Cross-arch rebuild: record explicit cross-arch provenance & origin lockfile SHA-256
+                cross_lock_doc = json.loads(Path(built["lockfile"]).read_text(encoding="utf-8"))
+                cross_lock_doc["provenance"] = "rebuilt-cross-arch"
+                cross_lock_doc["origin_lock_sha256"] = lock_sha256
+                Path(built["lockfile"]).write_text(
+                    json.dumps(cross_lock_doc, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                promote_plan.append((Path(built["lockfile"]), final_lock))
+                for s_item in sorted((stage_out / "sources").iterdir()):
+                    dst_s = _resolve_contained_relpath(
+                        target_out, f"sources/{s_item.name}", f"destination source `{s_item.name}`"
+                    )
+                    promote_plan.append((s_item, dst_s))
+
+            if ce_lf_bytes is not None and isinstance(ce_rel, str):
+                dst_ce = _resolve_contained_relpath(target_out, ce_rel, "destination zone1_cases_file")
+                st_ce = promote_stage / "zone1_cases.json"
+                st_ce.write_bytes(ce_lf_bytes)
+                promote_plan.append((st_ce, dst_ce))
+            elif (stage_out / "zone1_cases.json").is_file():
+                dst_ce = _resolve_contained_relpath(target_out, "zone1_cases.json", "destination zone1_cases_file")
+                promote_plan.append((stage_out / "zone1_cases.json", dst_ce))
+
+        _atomic_promote_staged_files(promote_plan, stage_out / "_rollback_backup")
 
     out_res: dict[str, Any] = {
         "static_lib": final_lib,

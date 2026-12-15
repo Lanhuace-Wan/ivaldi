@@ -63,13 +63,66 @@ _MACHO_MAGICS = frozenset(
 def _is_macho_binary(obj_path: Path) -> bool:
     """Detect Mach-O `.o`/`.dylib` or `!<arch>` static archive containing Mach-O objects."""
     try:
-        head = obj_path.read_bytes()[:4096]
+        with obj_path.open("rb") as f:
+            head = f.read(4096)
+            if len(head) < 4:
+                return False
+            if head[:4] in _MACHO_MAGICS:
+                return True
+            if not head.startswith(b"!<arch>\n"):
+                return False
+
+            def _read_at(off: int, n: int) -> bytes:
+                if off + n <= len(head):
+                    return head[off : off + n]
+                f.seek(off)
+                return f.read(n)
+
+            offset = 8
+            for _ in range(32):
+                if offset % 2 == 1:
+                    offset += 1
+                hdr = _read_at(offset, 60)
+                if len(hdr) < 60 or hdr[58:60] != b"`\n":
+                    return False
+                raw_name = hdr[0:16].rstrip(b" ")
+                try:
+                    member_size = int(hdr[48:58].strip())
+                except ValueError:
+                    return False
+                if member_size < 0:
+                    return False
+
+                payload_off = offset + 60
+                payload_len = member_size
+                member_name = raw_name
+
+                if raw_name.startswith(b"#1/"):
+                    try:
+                        ext_len = int(raw_name[3:])
+                    except ValueError:
+                        return False
+                    if ext_len < 0 or ext_len > member_size or ext_len > 4096:
+                        return False
+                    ext_bytes = _read_at(payload_off, ext_len)
+                    if len(ext_bytes) < ext_len:
+                        return False
+                    member_name = ext_bytes.rstrip(b"\x00 ")
+                    payload_off += ext_len
+                    payload_len -= ext_len
+
+                next_offset = offset + 60 + member_size
+                if member_name in (b"/", b"//", b"/SYM64/") or member_name.startswith(b"__.SYMDEF"):
+                    offset = next_offset
+                    continue
+
+                if payload_len < 4:
+                    offset = next_offset
+                    continue
+                magic = _read_at(payload_off, 4)
+                return len(magic) == 4 and magic in _MACHO_MAGICS
     except OSError:
         return False
-    if len(head) >= 4 and head[:4] in _MACHO_MAGICS:
-        return True
-    if head.startswith(b"!<arch>\n"):
-        return any(m in head[8:] for m in _MACHO_MAGICS)
     return False
 
 
@@ -104,7 +157,11 @@ def _host_math_libs() -> list[str]:
     return [] if "msvc" in _CACHED_CLANG_TRIPLE else ["-lm"]
 
 
-def _find_nonempty_writable_sections(readobj_stdout: str) -> list[str]:
+def _find_nonempty_writable_sections(
+    readobj_stdout: str,
+    *,
+    allow_coverage_sections: bool = False,
+) -> list[str]:
     """Parse `llvm-readobj --sections` text output for non-empty COFF/ELF/Mach-O writable sections."""
     found: list[str] = []
     for blk in readobj_stdout.split("Section {")[1:]:
@@ -124,7 +181,9 @@ def _find_nonempty_writable_sections(readobj_stdout: str) -> list[str]:
             continue
         name_m = re.search(r"Name:\s+(\S+)", blk)
         sec_name = name_m.group(1) if name_m else "<unnamed>"
-        if sec_name in _COVERAGE_SECTIONS or sec_name.startswith(".debug"):
+        if allow_coverage_sections and sec_name in _COVERAGE_SECTIONS:
+            continue
+        if sec_name.startswith(".debug") and "SHF_ALLOC" not in blk:
             continue
         sizes = [
             int(m.group(1), 0)
@@ -141,6 +200,7 @@ def find_writable_globals(
     *,
     nm_executable: str = "llvm-nm",
     readobj_executable: str | None = "llvm-readobj",
+    allow_coverage_sections: bool = False,
 ) -> list[str]:
     """Inspect a compiled `.o` object via `llvm-nm` (+ `llvm-readobj --sections`) for mutable global/static state.
 
@@ -179,7 +239,9 @@ def find_writable_globals(
             if not mm:
                 continue
             sym = mm.group(1).strip()
-            if sym == "ltmp0" or sym.startswith(("ltmp", "Ltmp")) or sym.startswith(_COVERAGE_PREFIXES):
+            if sym == "ltmp0" or sym.startswith(("ltmp", "Ltmp")):
+                continue
+            if allow_coverage_sections and sym.startswith(_COVERAGE_PREFIXES):
                 continue
             bad.append(sym)
     else:
@@ -188,7 +250,9 @@ def find_writable_globals(
             if not m:
                 continue
             sym = m.group(2).strip()
-            if sym in _NM_SECTION_HEADERS or sym.startswith(_COVERAGE_PREFIXES):
+            if sym in _NM_SECTION_HEADERS:
+                continue
+            if allow_coverage_sections and sym.startswith(_COVERAGE_PREFIXES):
                 continue
             bad.append(sym)
 
@@ -212,9 +276,13 @@ def find_writable_globals(
             raise RuntimeError(
                 f"llvm-readobj exited with status {ro_proc.returncode} on {obj_path} (fail-closed reentrancy check): {detail}"
             )
-        if not bad:
-            for sec_desc in _find_nonempty_writable_sections(ro_proc.stdout):
-                bad.append(f"<writable_section:{sec_desc}>")
+        for sec_desc in _find_nonempty_writable_sections(
+            ro_proc.stdout,
+            allow_coverage_sections=allow_coverage_sections,
+        ):
+            sec_tag = f"<writable_section:{sec_desc}>"
+            if sec_tag not in bad:
+                bad.append(sec_tag)
 
     return bad
 
