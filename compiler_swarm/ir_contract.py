@@ -16,9 +16,11 @@ from pathlib import Path
 from typing import Any
 
 from .domain_constraints import (
+    EXPR_EVAL_ERRORS,
     VALID_ENFORCEMENT_MODES,
     VALID_MONOTONIC_MODES,
     DomainConstraintSpec,
+    _parse_and_validate_expr_ast,
     safe_eval_expr,
 )
 
@@ -77,7 +79,11 @@ class ParamSpec:
         hi = self.effective_elem_max
         if lo is not None and hi is not None and lo > hi:
             raise ValueError(f"Param `{self.name}` elem_min ({lo}) > elem_max ({hi})")
+        if self.len_expr is not None and self.len_expr.strip():
+            _parse_and_validate_expr_ast(self.len_expr)
         if self.min_step is not None:
+            if isinstance(self.min_step, bool) or not isinstance(self.min_step, (int, float)):
+                raise ValueError(f"Param `{self.name}` min_step ({self.min_step!r}) must be numeric")
             if self.kind != "buffer" or self.monotonic is None:
                 raise ValueError(f"Param `{self.name}` specifies min_step={self.min_step} without buffer `monotonic` mode")
             if self.min_step < 0:
@@ -532,7 +538,15 @@ def eval_len_expr(expr: str, scalar_env: dict[str, Any]) -> int:
             allowed_names[k] = v
         elif isinstance(v, float) and math.isfinite(v):
             allowed_names[k] = int(v)
-    return int(safe_eval_expr(expr, allowed_names))
+    try:
+        res = safe_eval_expr(expr, allowed_names)
+    except (TypeError, RecursionError, MemoryError) as exc:
+        raise ValueError(f"Invalid length expression `{expr}`: {exc}") from exc
+    if isinstance(res, bool) or not isinstance(res, (int, float)):
+        raise ValueError(f"Length expression `{expr}` evaluated to non-numeric {res!r}")
+    if isinstance(res, float) and not math.isfinite(res):
+        raise OverflowError(f"Length expression `{expr}` evaluated to non-finite {res!r}")
+    return int(res)
 
 
 def export_static_library(
@@ -622,7 +636,9 @@ def export_static_library(
         ubsan_dll = built.get("ubsan_dll")
         retry_tier = False
         try:
-            if should_verify and test_dll is not None:
+            if should_verify:
+                if test_dll is None or not Path(test_dll).is_file():
+                    raise RuntimeError("Portable tier verification requested, but `test_dll` was not built")
                 ce_dicts = [
                     (c if isinstance(c, dict) else asdict(c))
                     for c in (counterexamples or [])

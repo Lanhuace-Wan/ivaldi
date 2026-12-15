@@ -8,7 +8,7 @@ import math
 import random
 from typing import Any
 
-from .domain_constraints import constrain_buffer_values, nextafter_f32, safe_eval_expr
+from .domain_constraints import EXPR_EVAL_ERRORS, constrain_buffer_values, nextafter_f32, safe_eval_expr
 from .float_metrics import decode_typed_array, encode_typed_array
 from .ir_contract import DTYPE_INFO, GenericKernelSpec, ParamSpec, eval_len_expr
 
@@ -205,7 +205,7 @@ def _satisfies_all_scalar_constraints(spec: GenericKernelSpec, scalars: dict[str
         try:
             if not bool(safe_eval_expr(dc.expr, scalars)):
                 return False
-        except (ZeroDivisionError, OverflowError, ValueError):
+        except EXPR_EVAL_ERRORS:
             return False
     return True
 
@@ -492,7 +492,7 @@ def build_auto_guard_cases(spec: GenericKernelSpec) -> list[tuple[str, dict[str,
                         for bp in spec.params
                         if bp.kind == "buffer"
                     )
-                except (ZeroDivisionError, OverflowError, ValueError):
+                except EXPR_EVAL_ERRORS:
                     continue
                 if not dc_ok and lens_ok:
                     rec_auto = dict(spec.primary_workload)
@@ -636,7 +636,7 @@ class CanaryBufferPool:
 
             try:
                 raw_blen = eval_len_expr(p.len_expr or "0", self.scalars)
-            except (ZeroDivisionError, OverflowError, ValueError):
+            except EXPR_EVAL_ERRORS:
                 raw_blen = 0
             # Cap physical buffer allocation on out-of-range scalar guard tests (e.g. n = INT32_MAX) to avoid OOM
             if has_scalar_guard_violation and raw_blen > 65536:

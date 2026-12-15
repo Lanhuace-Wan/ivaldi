@@ -20,6 +20,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -303,26 +304,43 @@ _C_BLOCK_RE = re.compile(r"```(?:c|cpp|c\+\+)?\s*\n(.*?)```", re.DOTALL | re.IGN
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 _SUMMARY_RE = re.compile(r"DESIGN_SUMMARY\s*:\s*(.+)", re.IGNORECASE)
 _SEARCH_REPLACE_RE = re.compile(
-    r"<{5,9}[ \t]*SEARCH[ \t]*\r?\n(.*?)\r?\n={5,9}[ \t]*\r?\n(?:(.*?)\r?\n)?>{5,9}[ \t]*REPLACE[ \t]*",
-    re.DOTALL,
+    r"^[ \t]*<{5,9}[ \t]*SEARCH[ \t]*\r?\n(.*?)\r?\n[ \t]*={5,9}[ \t]*\r?\n(?:(.*?)\r?\n)??[ \t]*>{5,9}[ \t]*REPLACE[ \t]*(?=\r?\n|$)",
+    re.DOTALL | re.MULTILINE,
+)
+_SEARCH_REPLACE_HEADER_RE = re.compile(
+    r"^[ \t]*<{5,9}[ \t]*SEARCH\b|^[ \t]*>{5,9}[ \t]*REPLACE\b",
+    re.MULTILINE,
 )
 _CONFLICT_MARKER_RE = re.compile(
-    r"^[ \t]*<{5,9}[ \t]*SEARCH\b|^[ \t]*={7,9}[ \t]*$|^[ \t]*>{5,9}[ \t]*REPLACE\b",
+    r"^[ \t]*<{5,9}[ \t]*SEARCH\b|^[ \t]*={5,9}[ \t]*$|^[ \t]*>{5,9}[ \t]*REPLACE\b",
     re.MULTILINE,
 )
 
 
+def _contains_symbol(code: str, symbol_name: str) -> bool:
+    if not symbol_name:
+        return True
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", symbol_name):
+        return bool(re.search(rf"\b{re.escape(symbol_name)}\b", code))
+    return symbol_name in code
+
+
+def _conflict_marker_counts(text: str) -> Counter[str]:
+    return Counter(m.group(0).strip() for m in _CONFLICT_MARKER_RE.finditer(text))
+
+
 def extract_c_and_summary(raw_text: str, symbol_name: str = "") -> tuple[str | None, str]:
-    """Extract the largest ```c ... ``` code block (excluding `SEARCH/REPLACE` diff blocks, preferring `symbol_name`)."""
+    """Extract the largest ```c ... ``` code block (excluding `SEARCH/REPLACE` diff blocks, requiring `symbol_name` when specified)."""
     summary_m = _SUMMARY_RE.search(raw_text)
     summary = summary_m.group(1).strip() if summary_m else "No summary provided"
-    blocks = [b.strip() for b in _C_BLOCK_RE.findall(raw_text) if not _CONFLICT_MARKER_RE.search(b)]
+    blocks = [b.strip() for b in _C_BLOCK_RE.findall(raw_text) if not _SEARCH_REPLACE_HEADER_RE.search(b)]
     if not blocks:
         return None, summary
     if symbol_name:
-        matching = [b for b in blocks if symbol_name in b]
-        if matching:
-            return max(matching, key=len), summary
+        matching = [b for b in blocks if _contains_symbol(b, symbol_name)]
+        if not matching:
+            return None, summary
+        return max(matching, key=len), summary
     return max(blocks, key=len), summary
 
 
@@ -330,50 +348,94 @@ def apply_search_replace_blocks(
     original_code: str,
     raw_response: str,
 ) -> tuple[str | None, str]:
-    """Apply `<<<<<<< SEARCH ... ======= ... >>>>>>> REPLACE` blocks with CRLF normalization & unique-match safety.
+    """Apply `<<<<<<< SEARCH ... ======= ... >>>>>>> REPLACE` blocks with full-line anchoring & non-overlapping multi-block safety.
 
-    Fail-closed on ambiguity: EVERY `SEARCH` block must match **uniquely (`count == 1`)** in the current text
-    (first tried via exact LF-normalized substring, then via trailing-whitespace-normalized line sequence).
+    Fail-closed on ambiguity or overlap:
+    - Every `SEARCH` block is anchored strictly to full line boundaries against `original_code` (never mid-line substring).
+    - Every `SEARCH` block must match uniquely (`count == 1`), first tried via exact full lines, then via trailing-whitespace-normalized lines.
+    - All blocks are located against the original lines upfront and verified to have zero line-span overlap before applying.
     Returns `(patched_code, error_reason)` where `patched_code` is `None` if no blocks exist or any block fails.
     """
     matches = list(_SEARCH_REPLACE_RE.finditer(raw_response))
     if not matches:
         return None, "no_search_replace_blocks"
 
-    cur = original_code.replace("\r\n", "\n")
+    remainder = _SEARCH_REPLACE_RE.sub("", raw_response)
+    if _SEARCH_REPLACE_HEADER_RE.search(remainder):
+        return None, "malformed_or_unclosed_search_replace_block"
+
+    orig_norm = original_code.replace("\r\n", "\n").replace("\r", "\n")
+    had_trailing_nl = orig_norm.endswith("\n")
+    if not orig_norm:
+        orig_lines: list[str] = []
+    elif had_trailing_nl:
+        orig_lines = orig_norm[:-1].split("\n")
+    else:
+        orig_lines = orig_norm.split("\n")
+
+    orig_rstrip = [ln.rstrip() for ln in orig_lines]
+    # Collect `(start_line, end_line, replacement_lines, block_idx)` against `orig_lines`
+    edits: list[tuple[int, int, list[str], int]] = []
+
     for idx, m in enumerate(matches):
-        search_txt = m.group(1).replace("\r\n", "\n")
+        search_txt = m.group(1).replace("\r\n", "\n").replace("\r", "\n")
         raw_rep = m.group(2)
-        replace_txt = raw_rep.replace("\r\n", "\n") if raw_rep is not None else ""
+        replace_txt = raw_rep.replace("\r\n", "\n").replace("\r", "\n") if raw_rep is not None else None
         if not search_txt.strip():
             return None, f"block_{idx}_empty_search"
 
-        exact_cnt = cur.count(search_txt)
-        if exact_cnt == 1:
-            cur = cur.replace(search_txt, replace_txt, 1)
-            continue
-        if exact_cnt > 1:
-            return None, f"block_{idx}_ambiguous_exact_matches({exact_cnt})"
+        s_exact = search_txt.split("\n")
+        n_s = len(s_exact)
+        if n_s > len(orig_lines):
+            return None, f"block_{idx}_search_not_found"
 
-        # Secondary fallback: line-by-line trailing-whitespace-stripped unique match
-        cur_lines = cur.split("\n")
-        s_lines = [ln.rstrip() for ln in search_txt.split("\n")]
-        n_s = len(s_lines)
-        hit_indices: list[int] = []
-        for i in range(len(cur_lines) - n_s + 1):
-            if [cur_lines[i + k].rstrip() for k in range(n_s)] == s_lines:
-                hit_indices.append(i)
-        if len(hit_indices) == 1:
-            h = hit_indices[0]
-            r_lines = replace_txt.split("\n") if raw_rep is not None else []
-            cur_lines = cur_lines[:h] + r_lines + cur_lines[h + n_s :]
-            cur = "\n".join(cur_lines)
-            continue
-        if len(hit_indices) > 1:
-            return None, f"block_{idx}_ambiguous_line_matches({len(hit_indices)})"
-        return None, f"block_{idx}_search_not_found"
+        exact_hits = [
+            i for i in range(len(orig_lines) - n_s + 1)
+            if orig_lines[i : i + n_s] == s_exact
+        ]
+        if len(exact_hits) > 1:
+            return None, f"block_{idx}_ambiguous_exact_matches({len(exact_hits)})"
+        if len(exact_hits) == 1:
+            start_line = exact_hits[0]
+        else:
+            s_rstrip = [ln.rstrip() for ln in s_exact]
+            rstrip_hits = [
+                i for i in range(len(orig_rstrip) - n_s + 1)
+                if orig_rstrip[i : i + n_s] == s_rstrip
+            ]
+            if len(rstrip_hits) > 1:
+                return None, f"block_{idx}_ambiguous_line_matches({len(rstrip_hits)})"
+            if not rstrip_hits:
+                return None, f"block_{idx}_search_not_found"
+            start_line = rstrip_hits[0]
 
-    if _CONFLICT_MARKER_RE.search(cur):
+        r_lines = replace_txt.split("\n") if replace_txt is not None else []
+        edits.append((start_line, start_line + n_s, r_lines, idx))
+
+    edits.sort(key=lambda e: (e[0], e[1], e[3]))
+    for k in range(1, len(edits)):
+        prev_s, prev_e, _, prev_idx = edits[k - 1]
+        cur_s, _, _, cur_idx = edits[k]
+        if cur_s < prev_e:
+            return None, f"overlapping_search_blocks({prev_idx},{cur_idx})"
+
+    out_lines: list[str] = []
+    cursor = 0
+    for s_i, e_i, r_l, _ in edits:
+        out_lines.extend(orig_lines[cursor:s_i])
+        out_lines.extend(r_l)
+        cursor = e_i
+    out_lines.extend(orig_lines[cursor:])
+
+    if out_lines:
+        cur = "\n".join(out_lines) + ("\n" if had_trailing_nl else "")
+    else:
+        cur = ""
+
+    # Reject any newly introduced conflict/divider markers that were not already present in `original_code`
+    orig_counts = _conflict_marker_counts(orig_norm)
+    cur_counts = _conflict_marker_counts(cur)
+    if any(cnt > orig_counts[mk] for mk, cnt in cur_counts.items()):
         return None, "residual_conflict_markers"
     return cur, ""
 
@@ -391,18 +453,24 @@ def extract_c_or_apply_patch(
     summary_m = _SUMMARY_RE.search(raw_text)
     summary = summary_m.group(1).strip() if summary_m else "Localized repair"
 
-    if _CONFLICT_MARKER_RE.search(raw_text):
+    if _SEARCH_REPLACE_HEADER_RE.search(raw_text):
         patched, err = apply_search_replace_blocks(original_code, raw_text)
-        if patched is not None and (not symbol_name or symbol_name in patched):
-            return patched, summary, "patch"
+        if patched is not None:
+            if not symbol_name or _contains_symbol(patched, symbol_name):
+                return patched, summary, "patch"
+            err = "missing_symbol"
         full_c, full_sum = extract_c_and_summary(raw_text, symbol_name=symbol_name)
         if full_c:
             return full_c, full_sum, "full_c"
-        return None, summary, f"failed:{err}"
+        return None, summary, f"failed:{err or 'patch_failed'}"
 
     full_c, full_sum = extract_c_and_summary(raw_text, symbol_name=symbol_name)
     if full_c:
         return full_c, full_sum, "full_c"
+    if symbol_name:
+        any_blocks = [b.strip() for b in _C_BLOCK_RE.findall(raw_text) if b.strip() and not _SEARCH_REPLACE_HEADER_RE.search(b)]
+        if any_blocks:
+            return None, summary, "failed:missing_symbol"
     return None, summary, "failed:no_code_block"
 
 

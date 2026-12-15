@@ -64,6 +64,27 @@ _SAFE_FUNCS: dict[str, Any] = {
 VALID_MONOTONIC_MODES = frozenset({"inc", "nondec", "dec", "noninc"})
 VALID_ENFORCEMENT_MODES = frozenset({"precondition", "deopt"})
 
+MAX_EXPR_CHARS = 512
+MAX_AST_NODES = 64
+MAX_AST_DEPTH = 16
+MAX_INT_MAGNITUDE = 1 << 128
+
+EXPR_EVAL_ERRORS = (
+    ZeroDivisionError,
+    OverflowError,
+    ValueError,
+    TypeError,
+    RecursionError,
+    MemoryError,
+)
+
+_ALLOWED_OPERATOR_NODES = (
+    tuple(_ALLOWED_BINOPS.keys())
+    + tuple(_ALLOWED_UNARYOPS.keys())
+    + tuple(_ALLOWED_CMPOPS.keys())
+    + (ast.And, ast.Or, ast.Load)
+)
+
 _STD_INT_RANGES: dict[str, tuple[int, int]] = {
     "i8": (-128, 127),
     "u8": (0, 255),
@@ -76,39 +97,120 @@ _STD_INT_RANGES: dict[str, tuple[int, int]] = {
 }
 
 
+def _check_numeric_bound(val: Any, expr: str) -> int | float | bool:
+    if not isinstance(val, (int, float, bool)):
+        raise TypeError(f"Unsupported non-numeric value ({type(val).__name__}) in expression `{expr}`")
+    if isinstance(val, int) and not isinstance(val, bool) and abs(val) > MAX_INT_MAGNITUDE:
+        raise ValueError(f"Integer magnitude exceeds 2^128 bound in expression `{expr}`")
+    return val
+
+
+def _parse_and_validate_expr_ast(expr: str) -> tuple[ast.Expression, set[str]]:
+    """Parse `expr` and enforce strict character-length, AST node-count, depth, and node-type whitelist limits."""
+    if not isinstance(expr, str):
+        raise TypeError(f"Expression must be str, got {type(expr).__name__}")
+    if len(expr) > MAX_EXPR_CHARS:
+        raise ValueError(f"Expression length {len(expr)} exceeds maximum {MAX_EXPR_CHARS} chars")
+    stripped = expr.strip()
+    if not stripped:
+        raise ValueError("Expression cannot be empty")
+    paren_depth = 0
+    for ch in stripped:
+        if ch in "([{":
+            paren_depth += 1
+            if paren_depth > MAX_AST_DEPTH:
+                raise ValueError(f"Expression `{stripped[:80]}` exceeds max nesting depth ({MAX_AST_DEPTH})")
+        elif ch in ")]}":
+            paren_depth = max(0, paren_depth - 1)
+    try:
+        tree = ast.parse(stripped, mode="eval")
+    except (SyntaxError, RecursionError, MemoryError, ValueError) as exc:
+        raise ValueError(f"Failed to parse expression `{stripped[:80]}`: {exc}") from exc
+
+    node_count = 0
+    referenced_vars: set[str] = set()
+    stack: list[tuple[ast.AST, int]] = [(tree, 1)]
+    while stack:
+        node, depth = stack.pop()
+        node_count += 1
+        if node_count > MAX_AST_NODES:
+            raise ValueError(f"Expression `{stripped[:80]}` exceeds max AST node count ({MAX_AST_NODES})")
+        if depth > MAX_AST_DEPTH:
+            raise ValueError(f"Expression `{stripped[:80]}` exceeds max AST depth ({MAX_AST_DEPTH})")
+
+        if isinstance(node, ast.Expression):
+            pass
+        elif isinstance(node, ast.Constant):
+            if not isinstance(node.value, (int, float, bool)):
+                raise ValueError(f"Unsupported constant literal in expression `{stripped}`: {node.value!r}")
+            if isinstance(node.value, int) and not isinstance(node.value, bool) and abs(node.value) > MAX_INT_MAGNITUDE:
+                raise ValueError(f"Constant literal exceeds 2^128 bound in expression `{stripped}`")
+        elif isinstance(node, ast.Name):
+            if node.id not in _SAFE_FUNCS and node.id not in ("True", "False", "true", "false"):
+                referenced_vars.add(node.id)
+        elif isinstance(node, ast.UnaryOp):
+            if type(node.op) not in _ALLOWED_UNARYOPS:
+                raise ValueError(f"Unsupported unary operator in `{stripped}`")
+        elif isinstance(node, ast.BinOp):
+            if type(node.op) not in _ALLOWED_BINOPS:
+                raise ValueError(f"Unsupported binary operator in `{stripped}`")
+        elif isinstance(node, ast.BoolOp):
+            if not isinstance(node.op, (ast.And, ast.Or)):
+                raise ValueError(f"Unsupported boolean operator in `{stripped}`")
+        elif isinstance(node, ast.Compare):
+            for op_n in node.ops:
+                if type(op_n) not in _ALLOWED_CMPOPS:
+                    raise ValueError(f"Unsupported comparison operator in `{stripped}`")
+        elif isinstance(node, ast.IfExp):
+            pass
+        elif isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.func.id not in _SAFE_FUNCS or node.keywords:
+                raise ValueError(f"Unsupported function call in `{stripped}`")
+        elif isinstance(node, _ALLOWED_OPERATOR_NODES):
+            pass
+        else:
+            raise ValueError(f"Disallowed AST construct `{type(node).__name__}` in expression `{stripped}`")
+
+        for child in ast.iter_child_nodes(node):
+            stack.append((child, depth + 1))
+
+    return tree, referenced_vars
+
+
 def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
     """Evaluate an arithmetic or boolean constraint expression over scalar variables using a strict AST whitelist."""
-    tree = ast.parse(expr.strip(), mode="eval")
+    tree, _ = _parse_and_validate_expr_ast(expr)
 
     def _eval(node: ast.AST) -> Any:
         if isinstance(node, ast.Expression):
             return _eval(node.body)
         if isinstance(node, ast.Constant):
-            if isinstance(node.value, (int, float, bool)):
-                return node.value
-            raise ValueError(f"Unsupported constant literal in expression `{expr}`: {node.value!r}")
+            return _check_numeric_bound(node.value, expr)
         if isinstance(node, ast.Name):
             if node.id in env:
-                return env[node.id]
+                return _check_numeric_bound(env[node.id], expr)
             if node.id in ("True", "true"):
                 return True
             if node.id in ("False", "false"):
                 return False
             raise ValueError(f"Unknown identifier `{node.id}` in expression `{expr}`")
         if isinstance(node, ast.UnaryOp):
-            uop = _ALLOWED_UNARYOPS.get(type(node.op))
-            if uop is None:
-                raise ValueError(f"Unsupported unary operator in `{expr}`")
-            return uop(_eval(node.operand))
+            uop = _ALLOWED_UNARYOPS[type(node.op)]
+            operand = _eval(node.operand)
+            return _check_numeric_bound(uop(operand), expr)
         if isinstance(node, ast.BinOp):
-            bop = _ALLOWED_BINOPS.get(type(node.op))
-            if bop is None:
-                raise ValueError(f"Unsupported binary operator in `{expr}`")
+            bop = _ALLOWED_BINOPS[type(node.op)]
             lhs = _eval(node.left)
             rhs = _eval(node.right)
-            if isinstance(node.op, (ast.LShift, ast.RShift)) and (int(rhs) < 0 or int(rhs) > 63):
-                raise ValueError(f"Shift count out of safe range [0, 63] in `{expr}`: {rhs}")
-            return bop(lhs, rhs)
+            if isinstance(node.op, (ast.LShift, ast.RShift)):
+                if isinstance(lhs, float) or isinstance(rhs, float):
+                    raise TypeError(f"Bitwise shift requires integer operands in `{expr}`")
+                shift_cnt = int(rhs)
+                if shift_cnt < 0 or shift_cnt > 63:
+                    raise ValueError(f"Shift count out of safe range [0, 63] in `{expr}`: {rhs}")
+                if isinstance(node.op, ast.LShift) and abs(int(lhs)) > (MAX_INT_MAGNITUDE >> shift_cnt):
+                    raise ValueError(f"Left shift overflows 2^128 bound in `{expr}`")
+            return _check_numeric_bound(bop(lhs, rhs), expr)
         if isinstance(node, ast.BoolOp):
             if isinstance(node.op, ast.And):
                 for val_node in node.values:
@@ -124,9 +226,7 @@ def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
         if isinstance(node, ast.Compare):
             left = _eval(node.left)
             for op_node, comp_node in zip(node.ops, node.comparators):
-                cop = _ALLOWED_CMPOPS.get(type(op_node))
-                if cop is None:
-                    raise ValueError(f"Unsupported comparison operator in `{expr}`")
+                cop = _ALLOWED_CMPOPS[type(op_node)]
                 right = _eval(comp_node)
                 if not cop(left, right):
                     return False
@@ -135,10 +235,9 @@ def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
         if isinstance(node, ast.IfExp):
             return _eval(node.body) if bool(_eval(node.test)) else _eval(node.orelse)
         if isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name) or node.func.id not in _SAFE_FUNCS or node.keywords:
-                raise ValueError(f"Unsupported function call in `{expr}`")
-            fn = _SAFE_FUNCS[node.func.id]
-            return fn(*(_eval(arg) for arg in node.args))
+            fn = _SAFE_FUNCS[node.func.id]  # type: ignore[attr-defined]
+            args = [_eval(arg) for arg in node.args]
+            return _check_numeric_bound(fn(*args), expr)
         raise ValueError(f"Disallowed AST node `{type(node).__name__}` in expression `{expr}`")
 
     return _eval(tree)
@@ -154,6 +253,10 @@ class DomainConstraintSpec:
     violation_inputs: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.expr, str):
+            raise TypeError(f"DomainConstraintSpec.expr must be str, got {type(self.expr).__name__}")
+        if len(self.expr) > MAX_EXPR_CHARS:
+            raise ValueError(f"DomainConstraintSpec.expr length {len(self.expr)} exceeds maximum {MAX_EXPR_CHARS} chars")
         self.expr = self.expr.strip()
         if not self.expr:
             raise ValueError("DomainConstraintSpec.expr cannot be empty")
@@ -161,11 +264,7 @@ class DomainConstraintSpec:
             raise ValueError(
                 f"Invalid DomainConstraintSpec.enforcement={self.enforcement!r}; expected one of {sorted(VALID_ENFORCEMENT_MODES)}"
             )
-        # Parse-time syntax & AST whitelist check (with dummy lookup test via AST walk)
-        tree = ast.parse(self.expr, mode="eval")
-        for sub in ast.walk(tree):
-            if isinstance(sub, (ast.Attribute, ast.Subscript, ast.Lambda, ast.ListComp, ast.GeneratorExp)):
-                raise ValueError(f"Disallowed AST construct `{type(sub).__name__}` in domain constraint `{self.expr}`")
+        _parse_and_validate_expr_ast(self.expr)
 
     @classmethod
     def from_raw(cls, raw: str | dict[str, Any]) -> DomainConstraintSpec:
@@ -201,18 +300,22 @@ def check_buffer_values_domain(
     mono = param.monotonic
     step = param.min_step
 
-    if not req_fin and lo is None and hi is None and mono is None and step is None:
+    if param.dtype != "f32" and not req_fin and lo is None and hi is None and mono is None and step is None:
         return True, ""
 
     prev: float | int | None = None
     int_rng = _STD_INT_RANGES.get(param.dtype) if not is_float else None
+    min_d: float | int | None = ((float(step) if is_float else int(step)) if step is not None else None)
     for idx, raw_v in enumerate(values):
         if isinstance(raw_v, bool) or not isinstance(raw_v, (int, float)):
             return False, f"buffer `{param.name}[{idx}]` has non-numeric value ({raw_v!r})"
         if is_float:
-            v: float | int = float(raw_v)
-            if param.dtype == "f32" and math.isfinite(v):
-                v = float(ctypes.c_float(v).value)
+            raw_f = float(raw_v)
+            v: float | int = raw_f
+            if param.dtype == "f32" and math.isfinite(raw_f):
+                v = float(ctypes.c_float(raw_f).value)
+                if not math.isfinite(v):
+                    return False, f"buffer `{param.name}[{idx}]` = {raw_f} overflows IEEE-754 f32 to {v}"
         else:
             if isinstance(raw_v, float) and (not math.isfinite(raw_v) or not raw_v.is_integer()):
                 return False, f"integer buffer `{param.name}[{idx}]` has non-integer value ({raw_v!r})"
@@ -230,21 +333,21 @@ def check_buffer_values_domain(
             if mono == "inc":
                 if not (v > prev):
                     return False, f"buffer `{param.name}` violates monotonic='inc' at idx={idx} ({prev} -> {v})"
-                if step is not None and (v - prev) < float(step):
+                if min_d is not None and (v - prev) < min_d:
                     return False, f"buffer `{param.name}[{idx}] - {param.name}[{idx-1}]` = {v - prev} < min_step ({step})"
             elif mono == "nondec":
-                min_d = float(step) if step is not None else 0.0
-                if v < prev or (v - prev) < min_d:
-                    return False, f"buffer `{param.name}` violates monotonic='nondec' (min_step={min_d}) at idx={idx}"
+                req_d = min_d if min_d is not None else (0.0 if is_float else 0)
+                if v < prev or (v - prev) < req_d:
+                    return False, f"buffer `{param.name}` violates monotonic='nondec' (min_step={req_d}) at idx={idx}"
             elif mono == "dec":
                 if not (v < prev):
                     return False, f"buffer `{param.name}` violates monotonic='dec' at idx={idx} ({prev} -> {v})"
-                if step is not None and (prev - v) < float(step):
+                if min_d is not None and (prev - v) < min_d:
                     return False, f"buffer `{param.name}[{idx-1}] - {param.name}[{idx}]` = {prev - v} < min_step ({step})"
             elif mono == "noninc":
-                min_d = float(step) if step is not None else 0.0
-                if v > prev or (prev - v) < min_d:
-                    return False, f"buffer `{param.name}` violates monotonic='noninc' (min_step={min_d}) at idx={idx}"
+                req_d = min_d if min_d is not None else (0.0 if is_float else 0)
+                if v > prev or (prev - v) < req_d:
+                    return False, f"buffer `{param.name}` violates monotonic='noninc' (min_step={req_d}) at idx={idx}"
         prev = v
     return True, ""
 
@@ -262,39 +365,62 @@ def validate_inputs_against_domain(
     runtime DEOPT guard is deterministically classified as `violation_kind="deopt"`.
     """
     scalars: dict[str, Any] = {}
+    unavailable_scalars: set[str] = set()
     precondition_failures: list[str] = []
 
-    # 1. Scalar domain checks
+    # 1. Scalar domain checks (record precondition/missing errors without early-returning before remaining deopt checks)
     for p in spec.params:
         if p.kind != "scalar" or p.direction != "in":
             continue
         if p.name not in inputs:
-            return DomainValidationResult(False, "precondition", f"Missing scalar input `{p.name}`")
+            precondition_failures.append(f"Missing scalar input `{p.name}`")
+            unavailable_scalars.add(p.name)
+            continue
         raw_sv = inputs[p.name]
         if isinstance(raw_sv, bool) or not isinstance(raw_sv, (int, float)):
-            return DomainValidationResult(False, "precondition", f"Scalar `{p.name}` has non-numeric value ({raw_sv!r})")
+            precondition_failures.append(f"Scalar `{p.name}` has non-numeric value ({raw_sv!r})")
+            unavailable_scalars.add(p.name)
+            continue
         is_fp = dtype_info[p.dtype]["is_float"]
+        enf = p.effective_domain_check
+        f32_overflow = False
         if is_fp:
-            val: float | int = float(raw_sv)
-            if p.dtype == "f32" and math.isfinite(val):
-                val = float(ctypes.c_float(val).value)
+            raw_f = float(raw_sv)
+            val: float | int = raw_f
+            if p.dtype == "f32" and math.isfinite(raw_f):
+                val = float(ctypes.c_float(raw_f).value)
+                if not math.isfinite(val):
+                    f32_overflow = True
         else:
             if isinstance(raw_sv, float) and (not math.isfinite(raw_sv) or not raw_sv.is_integer()):
-                return DomainValidationResult(False, "precondition", f"Integer scalar `{p.name}` has non-integer value ({raw_sv!r})")
+                precondition_failures.append(f"Integer scalar `{p.name}` has non-integer value ({raw_sv!r})")
+                unavailable_scalars.add(p.name)
+                continue
             val = int(raw_sv)
             int_rng = _STD_INT_RANGES.get(p.dtype)
             if int_rng is not None and not (int_rng[0] <= val <= int_rng[1]):
-                return DomainValidationResult(
-                    False, "precondition", f"scalar `{p.name}` = {val} outside `{p.dtype}` C ABI range [{int_rng[0]}, {int_rng[1]}]"
+                precondition_failures.append(
+                    f"scalar `{p.name}` = {val} outside `{p.dtype}` C ABI range [{int_rng[0]}, {int_rng[1]}]"
                 )
-        scalars[p.name] = val
-        enf = p.effective_domain_check
-        if is_fp and (p.require_finite or p.min_val is not None or p.max_val is not None) and not math.isfinite(val):
-            msg = f"scalar `{p.name}` is non-finite ({val})"
+                unavailable_scalars.add(p.name)
+                continue
+
+        if is_fp and (
+            f32_overflow
+            or ((p.require_finite or p.min_val is not None or p.max_val is not None) and not math.isfinite(val))
+        ):
+            msg = (
+                f"scalar `{p.name}` = {raw_sv} overflows IEEE-754 f32 to {val}"
+                if f32_overflow
+                else f"scalar `{p.name}` is non-finite ({val})"
+            )
             if enf == "deopt":
                 return DomainValidationResult(False, "deopt", msg)
             precondition_failures.append(msg)
+            unavailable_scalars.add(p.name)
             continue
+
+        scalars[p.name] = val
         if p.min_val is not None and val < p.min_val:
             msg = f"scalar `{p.name}` = {val} < min_val ({p.min_val})"
             if enf == "deopt":
@@ -306,11 +432,23 @@ def validate_inputs_against_domain(
                 return DomainValidationResult(False, "deopt", msg)
             precondition_failures.append(msg)
 
-    # 2. Cross-parameter relational constraints (`deopt` first, then `precondition`)
+    # 2. Cross-parameter relational constraints (`deopt` takes priority; skip if dependent on unavailable precondition scalar)
     for dc in spec.domain_constraints:
         try:
+            _, dc_vars = _parse_and_validate_expr_ast(dc.expr)
+        except EXPR_EVAL_ERRORS as exc:
+            msg = f"domain_constraint `{dc.expr}` invalid: {exc}"
+            if dc.enforcement == "deopt":
+                return DomainValidationResult(False, "deopt", msg)
+            precondition_failures.append(msg)
+            continue
+        if dc_vars & unavailable_scalars:
+            missing_list = ", ".join(sorted(dc_vars & unavailable_scalars))
+            precondition_failures.append(f"domain_constraint `{dc.expr}` skipped due to invalid scalar(s): {missing_list}")
+            continue
+        try:
             sat = bool(safe_eval_expr(dc.expr, scalars))
-        except (ZeroDivisionError, OverflowError, ValueError):
+        except EXPR_EVAL_ERRORS:
             sat = False
         if not sat:
             msg = f"domain_constraint `{dc.expr}` violated" + (f" ({dc.description})" if dc.description else "")
@@ -318,32 +456,79 @@ def validate_inputs_against_domain(
                 return DomainValidationResult(False, "deopt", msg)
             precondition_failures.append(msg)
 
-    # 3. Buffer element domain checks (`deopt` first, then `precondition`)
+    # 3. Buffer length & element domain checks (`deopt` takes priority over `precondition`)
     for p in spec.params:
         if p.kind != "buffer" or p.direction not in ("in", "inout"):
             continue
-        if not p.has_buffer_domain_constraints():
+        len_expr_str = p.len_expr or "0"
+        try:
+            _, len_vars = _parse_and_validate_expr_ast(len_expr_str)
+        except EXPR_EVAL_ERRORS as exc:
+            precondition_failures.append(f"Buffer `{p.name}` invalid len_expr `{len_expr_str}`: {exc}")
             continue
-        if inputs.get(f"__null_{p.name}__"):
-            return DomainValidationResult(False, "deopt", f"NULL buffer `{p.name}`")
-        binfo = inputs.get(p.name)
-        if not isinstance(binfo, dict):
-            precondition_failures.append(f"Missing buffer payload `{p.name}`")
+        if len_vars & unavailable_scalars:
+            precondition_failures.append(
+                f"Buffer `{p.name}` len_expr `{len_expr_str}` depends on invalid scalar(s): {sorted(len_vars & unavailable_scalars)}"
+            )
             continue
         try:
-            expected_blen = max(0, int(safe_eval_expr(p.len_expr or "0", scalars)))
-        except (ZeroDivisionError, OverflowError, ValueError):
-            expected_blen = int(binfo.get("len", 0))
-        blen = int(binfo.get("len", 0))
-        if blen != expected_blen:
-            precondition_failures.append(f"Buffer `{p.name}` length {blen} != len_expr ({expected_blen})")
+            raw_expected = safe_eval_expr(len_expr_str, scalars)
+            if isinstance(raw_expected, bool) or not isinstance(raw_expected, (int, float)):
+                raise TypeError(f"non-numeric len_expr result {raw_expected!r}")
+            if isinstance(raw_expected, float) and (not math.isfinite(raw_expected) or not raw_expected.is_integer()):
+                raise ValueError(f"non-integer len_expr result {raw_expected!r}")
+            expected_blen = int(raw_expected)
+        except EXPR_EVAL_ERRORS as exc:
+            precondition_failures.append(f"Buffer `{p.name}` len_expr `{len_expr_str}` evaluation failed: {exc}")
             continue
-        arr = decode_fn(binfo.get("b64", ""), p.dtype, blen) if blen > 0 else []
-        ok, reason = check_buffer_values_domain(p, arr, is_float=dtype_info[p.dtype]["is_float"])
-        if not ok:
-            if p.effective_domain_check == "deopt":
-                return DomainValidationResult(False, "deopt", reason)
-            precondition_failures.append(reason)
+
+        if expected_blen < 0:
+            precondition_failures.append(f"Buffer `{p.name}` len_expr `{len_expr_str}` evaluated to negative length ({expected_blen})")
+            continue
+
+        if inputs.get(f"__null_{p.name}__"):
+            if expected_blen > 0:
+                return DomainValidationResult(False, "deopt", f"NULL buffer `{p.name}`")
+            continue
+
+        binfo = inputs.get(p.name)
+        if isinstance(binfo, list):
+            blen = len(binfo)
+            if blen != expected_blen:
+                precondition_failures.append(f"Buffer `{p.name}` length {blen} != len_expr ({expected_blen})")
+                continue
+            arr: list[Any] = binfo
+        elif isinstance(binfo, dict):
+            raw_blen = binfo.get("len", -1)
+            if isinstance(raw_blen, bool) or not isinstance(raw_blen, int):
+                precondition_failures.append(f"Buffer `{p.name}` has invalid `len` field ({raw_blen!r})")
+                continue
+            blen = raw_blen
+            if blen != expected_blen:
+                precondition_failures.append(f"Buffer `{p.name}` length {blen} != len_expr ({expected_blen})")
+                continue
+            if not (p.has_buffer_domain_constraints() or p.dtype == "f32") or blen == 0:
+                continue
+            if isinstance(binfo.get("raw_values"), list):
+                arr = binfo["raw_values"]
+            else:
+                try:
+                    arr = decode_fn(binfo.get("b64", ""), p.dtype, blen)
+                except Exception as exc:
+                    precondition_failures.append(f"Buffer `{p.name}` decode failed: {exc}")
+                    continue
+        else:
+            if expected_blen == 0 and p.name not in inputs:
+                continue
+            precondition_failures.append(f"Missing buffer payload `{p.name}`")
+            continue
+
+        if blen > 0 and (p.has_buffer_domain_constraints() or p.dtype == "f32"):
+            ok, reason = check_buffer_values_domain(p, arr, is_float=dtype_info[p.dtype]["is_float"])
+            if not ok:
+                if p.effective_domain_check == "deopt":
+                    return DomainValidationResult(False, "deopt", reason)
+                precondition_failures.append(reason)
 
     if precondition_failures:
         return DomainValidationResult(False, "precondition", precondition_failures[0])
@@ -402,23 +587,34 @@ def constrain_buffer_values(
         default_step = (1e-3 if is_float else 1) if mono in ("inc", "dec") else 0
         min_d = (float(step) if is_float else int(step)) if step is not None else default_step
         req_span = min_d * max(0, n - 1)
-        if lo is not None and hi is not None and (float(hi) - float(lo)) < float(req_span):
-            raise ValueError(
-                f"Buffer `{param.name}` length {n} with monotonic={mono!r} (min_step={min_d}) cannot fit in [{lo}, {hi}]"
-            )
+        if lo is not None and hi is not None:
+            too_narrow = ((float(hi) - float(lo)) < float(req_span)) if is_float else ((int(hi) - int(lo)) < int(req_span))
+            if too_narrow:
+                raise ValueError(
+                    f"Buffer `{param.name}` length {n} with monotonic={mono!r} (min_step={min_d}) cannot fit in [{lo}, {hi}]"
+                )
         if mono in ("inc", "nondec"):
             start = (float(lo) if is_float else int(lo)) if lo is not None else (0.0 if is_float else 0)
             if hi is not None and n > 1:
-                avail = float(hi) - float(start)
-                max_step = avail / (n - 1)
-                eff_min = float(min_d)
-                if max_step < eff_min:
-                    start = (float(hi) - eff_min * (n - 1)) if is_float else int(hi - int(min_d) * (n - 1))
-                    max_step = eff_min
-                jitter_hi = max(eff_min, min(max_step, eff_min * 4.0 if eff_min > 0 else max_step))
+                if is_float:
+                    avail = float(hi) - float(start)
+                    max_step: float | int = avail / (n - 1)
+                    eff_min: float | int = float(min_d)
+                    if max_step < eff_min:
+                        start = float(hi) - float(eff_min) * (n - 1)
+                        max_step = eff_min
+                    jitter_hi: float | int = max(float(eff_min), min(float(max_step), float(eff_min) * 4.0 if eff_min > 0 else float(max_step)))
+                else:
+                    avail_i = int(hi) - int(start)
+                    max_step = avail_i // (n - 1)
+                    eff_min = int(min_d)
+                    if max_step < eff_min:
+                        start = int(hi) - eff_min * (n - 1)
+                        max_step = eff_min
+                    jitter_hi = max(eff_min, min(int(max_step), eff_min * 4 if eff_min > 0 else int(max_step)))
             else:
-                eff_min = float(min_d)
-                jitter_hi = max(eff_min, (eff_min * 3.0) if eff_min > 0 else (1.0 if is_float else 4))
+                eff_min = float(min_d) if is_float else int(min_d)
+                jitter_hi = max(eff_min, (eff_min * 3.0 if is_float else eff_min * 3) if eff_min > 0 else (1.0 if is_float else 4))
 
             out_m: list[int | float] = []
             cur = start

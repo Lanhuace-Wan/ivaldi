@@ -15,6 +15,7 @@ import ctypes
 import importlib.util
 import inspect
 import json
+import math
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -28,7 +29,7 @@ from .auto_fuzzer import (
 )
 from .benchmarks.base import BenchmarkSpec, IslandSpec
 from .blackboard import Counterexample
-from .domain_constraints import safe_eval_expr, validate_inputs_against_domain
+from .domain_constraints import EXPR_EVAL_ERRORS, safe_eval_expr, validate_inputs_against_domain
 from .float_metrics import (
     compare_kernel_outputs,
     decode_typed_array,
@@ -284,9 +285,14 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
                     return None
                 is_fp = DTYPE_INFO[p.dtype]["is_float"]
                 if is_fp:
-                    val: float | int = float(raw_sv)
+                    raw_f = float(raw_sv)
+                    val: float | int = raw_f
                     if p.dtype == "f32":
-                        val = float(ctypes.c_float(val).value)
+                        val_f32 = float(ctypes.c_float(raw_f).value)
+                        if math.isfinite(raw_f) and not math.isfinite(val_f32):
+                            if not (p.effective_domain_check == "deopt" and p.require_finite):
+                                return None
+                        val = val_f32
                 else:
                     if isinstance(raw_sv, float) and (not (raw_sv == raw_sv and abs(raw_sv) != float("inf")) or not raw_sv.is_integer()):
                         return None
@@ -304,7 +310,10 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
 
         for p in self.kspec.params:
             if p.kind == "buffer" and p.direction in ("in", "inout"):
-                expected_len = eval_len_expr(p.len_expr or "0", scalars)
+                try:
+                    expected_len = eval_len_expr(p.len_expr or "0", scalars)
+                except EXPR_EVAL_ERRORS:
+                    return None
                 if expected_len < 0 or expected_len > 32768:
                     return None
                 raw_arr = item.get(p.name)
@@ -318,9 +327,13 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
                     if isinstance(v, bool) or not isinstance(v, (int, float)):
                         return None
                     if is_fp:
-                        fv = float(v)
+                        raw_fv = float(v)
+                        fv = raw_fv
                         if p.dtype == "f32":
-                            fv = float(ctypes.c_float(fv).value)
+                            fv = float(ctypes.c_float(raw_fv).value)
+                            if math.isfinite(raw_fv) and not math.isfinite(fv):
+                                if not (p.effective_domain_check == "deopt" and p.require_finite):
+                                    return None
                         vals.append(fv)
                     else:
                         if isinstance(v, float) and (not (v == v and abs(v) != float("inf")) or not v.is_integer()):
