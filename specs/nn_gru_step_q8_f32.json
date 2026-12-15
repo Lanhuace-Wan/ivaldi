@@ -1,0 +1,37 @@
+{
+  "id": "nn_gru_step_q8_f32",
+  "title": "Fused Quantized INT8 GRU Step (linear_before_reset=1)",
+  "symbol_name": "ivaldi_gru_step_q8_f32",
+  "quadrant": "NN_RNN",
+  "domain_tags": ["nn", "gru", "rnn", "int8", "simd", "arm64", "x86_64"],
+  "params": [
+    {"name": "x_proj", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "3 * H", "min_val": -2.0, "max_val": 2.0},
+    {"name": "h_prev", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "H", "min_val": -1.0, "max_val": 1.0},
+    {"name": "r_q", "kind": "buffer", "dtype": "i8", "direction": "in", "len_expr": "3 * H * H", "min_val": -127, "max_val": 127},
+    {"name": "r_scale", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "3 * H", "min_val": 0.001, "max_val": 0.05},
+    {"name": "b_h", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "3 * H", "min_val": -0.5, "max_val": 0.5},
+    {"name": "h_out", "kind": "buffer", "dtype": "f32", "direction": "out", "len_expr": "H"},
+    {"name": "H", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 2048, "role": "length"}
+  ],
+  "oracle_file": "../oracles/nn_oracles.py",
+  "oracle_func": "oracle_gru_step_q8_f32",
+  "semantics_doc": "Fused quantized GRU step (ONNX linear_before_reset=1, gate order [z,r,n]): dynamically quantize h_prev to int8, compute r_proj = R_q @ h_q * (h_scale * r_scale) + b_h, then z=sigmoid(x_z+r_z), r=sigmoid(x_r+r_r), n=tanh(x_n+r*r_n), h_out=(1-z)*n+z*h_prev.",
+  "verification": {
+    "mode": "float_tol",
+    "max_abs_err": 2e-3,
+    "max_rel_err": 2e-3,
+    "max_rmse": 5e-4,
+    "min_pearson_corr": 0.9999
+  },
+  "primary_workload": {"H": 192},
+  "scale_workload": {"H": 384},
+  "primary_label": "H=192",
+  "scale_label": "H=384",
+  "scale_ratio_name": "4x",
+  "throughput_unit": "GMAC/s",
+  "throughput_work_expr": "(3 * H * H) / 1e9",
+  "compile_profile": {
+    "math_mode": "fma_fast",
+    "extra_flags": ["-fno-math-errno"]
+  }
+}
