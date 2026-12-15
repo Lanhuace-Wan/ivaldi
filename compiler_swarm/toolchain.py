@@ -32,6 +32,12 @@ _BRANCH_RE = re.compile(
     r"(j[a-z]{1,4}|l?callq?|l?ret[qf]?|loop(?:ne|nz|e|z)?)\b",
     re.IGNORECASE,
 )
+_BACKEDGE_JMP_RE = re.compile(
+    r"^\s*([0-9a-fA-F]+):\s+(?:(?:bnd|notrack)\s+)*(j[a-z]{1,4}|loop(?:ne|nz|e|z)?)\s+(?:0x)?([0-9a-fA-F]+)\b",
+    re.IGNORECASE,
+)
+_INSN_ADDR_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s+")
+_FMA_INSN_RE = re.compile(r"\bvf(?:n?madd|n?msub)[0-9a-z]*\b|\bfmla\b", re.IGNORECASE)
 _XMM_RE = re.compile(r"\bxmm\d+\b", re.IGNORECASE)
 _YMM_RE = re.compile(r"\bymm\d+\b", re.IGNORECASE)
 _ZMM_RE = re.compile(r"\bzmm\d+\b", re.IGNORECASE)
@@ -42,7 +48,7 @@ _COVERAGE_SECTIONS = frozenset({".lprfc", ".lprfd", ".lcovmap", "__llvm_prf_cnts
 
 
 def _find_nonempty_writable_sections(readobj_stdout: str) -> list[str]:
-    """Parse `llvm-readobj --sections` text output for non-empty COFF/ELF writable sections."""
+    """Parse `llvm-readobj --sections` text output for non-empty COFF/ELF/Mach-O writable sections."""
     found: list[str] = []
     for blk in readobj_stdout.split("Section {")[1:]:
         is_coff_rw = (
@@ -52,7 +58,12 @@ def _find_nonempty_writable_sections(readobj_stdout: str) -> list[str]:
             and "IMAGE_SCN_LNK_REMOVE" not in blk
         )
         is_elf_rw = "SHF_WRITE" in blk
-        if not (is_coff_rw or is_elf_rw):
+        is_macho_rw = bool(
+            re.search(r"Segment:\s+__DATA\b", blk)
+            and not re.search(r"Segment:\s+__DATA_CONST\b", blk)
+            and not re.search(r"Name:\s+__(?:const|cfstring|objc_)", blk)
+        )
+        if not (is_coff_rw or is_elf_rw or is_macho_rw):
             continue
         name_m = re.search(r"Name:\s+(\S+)", blk)
         sec_name = name_m.group(1) if name_m else "<unnamed>"
@@ -139,25 +150,86 @@ def find_writable_globals(
     return bad
 
 
+def _resolve_search_isa_flags(target_isa: str) -> list[str]:
+    """Resolve ISA flags for search-time candidate evaluation without leaking non-portable post-v4 instructions."""
+    if target_isa == "native":
+        return ["-march=native"]
+    from .portability import default_tiers_for_arch, detect_host_arch_family, get_tier_spec
+
+    arch = detect_host_arch_family()
+    if target_isa in ("generic", "x86-64-v3", "x86-64-v4"):
+        return list(get_tier_spec(target_isa, arch).clang_flags)
+    # "auto": pick highest standard portable ISA tier supported by host CPU (never unguarded post-v4 Tiger Lake extensions)
+    if arch == "x86_64":
+        # Probe whether host executes x86-64-v4 or x86-64-v3 safely via compiler/host capabilities; default `-march=native` only if needed
+        # Actually check CPU features via our lightweight host check if cached, or use x86-64-v4 / x86-64-v3 based on host support!
+        tier_lvl = _detect_local_x86_tier_cached()
+        if tier_lvl >= 4:
+            return list(get_tier_spec("x86-64-v4", arch).clang_flags)
+        if tier_lvl >= 3:
+            return list(get_tier_spec("x86-64-v3", arch).clang_flags)
+        return list(get_tier_spec("generic", arch).clang_flags)
+    tiers = default_tiers_for_arch(arch)
+    return list(tiers[-1].clang_flags)
+
+
+_CACHED_LOCAL_X86_TIER: int | None = None
+
+
+def _detect_local_x86_tier_cached() -> int:
+    global _CACHED_LOCAL_X86_TIER
+    if _CACHED_LOCAL_X86_TIER is not None:
+        return _CACHED_LOCAL_X86_TIER
+    try:
+        proc = subprocess.run(
+            ["clang", "-O0", "-march=native", "-dM", "-E", "-x", "c", "-"],
+            input="",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+            creationflags=_LOW_PRIO_FLAGS,
+        )
+        defs = proc.stdout or ""
+        has_v4 = all(
+            f"#define {m} 1" in defs
+            for m in ("__AVX512F__", "__AVX512BW__", "__AVX512CD__", "__AVX512DQ__", "__AVX512VL__")
+        )
+        if has_v4:
+            _CACHED_LOCAL_X86_TIER = 4
+            return 4
+        has_v3 = all(f"#define {m} 1" in defs for m in ("__AVX2__", "__FMA__", "__BMI__", "__BMI2__"))
+        if has_v3:
+            _CACHED_LOCAL_X86_TIER = 3
+            return 3
+    except (OSError, subprocess.SubprocessError):
+        pass
+    _CACHED_LOCAL_X86_TIER = 1
+    return 1
+
+
 def compile_and_analyze(
     c_source_path: Path,
     build_dir: Path,
     candidate_id: str,
     symbol_name: str = "approx_match_kernel",
     extra_release_flags: list[str] | None = None,
+    target_isa: str = "auto",
 ) -> BuildArtifacts:
-    """Compile candidate into Release (-O3 -march=native) and UBSan DLLs, plus ASM & reentrancy telemetry."""
+    """Compile candidate into Release (-O3 + standard portable ISA tier) and UBSan DLLs, plus hot-loop ASM & reentrancy telemetry."""
     build_dir.mkdir(parents=True, exist_ok=True)
     release_obj = build_dir / f"{candidate_id}_rel.o"
     release_dll = build_dir / f"{candidate_id}_rel.dll"
     ubsan_dll = build_dir / f"{candidate_id}_ub.dll"
+    isa_flags = _resolve_search_isa_flags(target_isa)
 
     # 1a. Compile Release object (.o) with Clang vectorization remarks & check for forbidden mutable globals
     obj_cmd = [
         "clang",
         "-c",
         "-O3",
-        "-march=native",
+        *isa_flags,
         *(extra_release_flags or []),
         "-Wall",
         "-Wextra",
@@ -299,13 +371,13 @@ def compile_and_analyze(
         elif "[-Rpass-missed=loop-vectorize]" in line:
             rpass_missed.append(line.strip())
 
-    # 2. UBSan build (-fsanitize=undefined -fno-sanitize-recover=all, with Release math/profile flag parity)
+    # 2. UBSan build (-fsanitize=undefined -fno-sanitize-recover=all, with Release ISA & math/profile flag parity)
     ub_cmd = [
         "clang",
         "-shared",
         "-O1",
         "-g",
-        "-march=native",
+        *isa_flags,
         *(extra_release_flags or []),
         "-fsanitize=undefined",
         "-fno-sanitize-recover=all",
@@ -370,10 +442,95 @@ def compile_and_analyze(
     )
 
 
+def _score_asm_line(line: str) -> int:
+    s = 0
+    if _ZMM_RE.search(line):
+        s += 4
+    elif _YMM_RE.search(line):
+        s += 3
+    elif _XMM_RE.search(line):
+        s += 1
+    if _FMA_INSN_RE.search(line):
+        s += 3
+    return s
+
+
+def _extract_hot_asm_snippet(sym_insns: list[str], max_lines: int = 38) -> str:
+    """Extract highest-SIMD-density inner backward-branch loop(s) instead of 70 lines of function prologue."""
+    total = len(sym_insns)
+    if total == 0:
+        return ""
+    if total <= max_lines:
+        return "\n".join(sym_insns)
+
+    addr_to_idx: dict[int, int] = {}
+    for idx, ln in enumerate(sym_insns):
+        m = _INSN_ADDR_RE.match(ln)
+        if m:
+            addr_to_idx[int(m.group(1), 16)] = idx
+
+    loops: list[tuple[float, int, int]] = []  # (score, start_idx, end_idx)
+    for end_idx, ln in enumerate(sym_insns):
+        bm = _BACKEDGE_JMP_RE.match(ln)
+        if not bm:
+            continue
+        cur_addr = int(bm.group(1), 16)
+        tgt_addr = int(bm.group(3), 16)
+        if tgt_addr >= cur_addr or tgt_addr not in addr_to_idx:
+            continue
+        start_idx = addr_to_idx[tgt_addr]
+        span = end_idx - start_idx + 1
+        if 2 <= span <= 96:
+            simd_score = sum(_score_asm_line(sym_insns[k]) for k in range(start_idx, end_idx + 1))
+            # Favor dense inner loops over outer wrapper loops
+            density = (simd_score + 2.0) / (span ** 0.35)
+            loops.append((density, start_idx, end_idx))
+
+    if loops:
+        loops.sort(key=lambda x: -x[0])
+        chosen: list[tuple[int, int]] = []
+        used_lines = 0
+        for _, s_i, e_i in loops:
+            if any(not (e_i < cs or s_i > ce) for cs, ce in chosen):
+                continue
+            win_len = min(e_i - s_i + 1, max_lines - used_lines)
+            if win_len < 4:
+                continue
+            chosen.append((s_i, s_i + win_len - 1))
+            used_lines += win_len + 1
+            if used_lines >= max_lines or len(chosen) >= 2:
+                break
+        if chosen:
+            chosen.sort()
+            out_parts: list[str] = []
+            for s_i, e_i in chosen:
+                out_parts.append(f"; [Hot inner loop insns #{s_i + 1}..#{e_i + 1} of {total}]")
+                out_parts.extend(sym_insns[s_i : e_i + 1])
+            return "\n".join(out_parts)
+
+    # Fallback: highest SIMD-density sliding window of length `win`
+    win = min(max_lines, total)
+    best_start = 0
+    cur_score = sum(_score_asm_line(sym_insns[k]) for k in range(win))
+    best_score = cur_score
+    for i in range(1, total - win + 1):
+        cur_score += _score_asm_line(sym_insns[i + win - 1]) - _score_asm_line(sym_insns[i - 1])
+        if cur_score > best_score:
+            best_score = cur_score
+            best_start = i
+    header = f"; [Densest ASM window insns #{best_start + 1}..#{best_start + win} of {total}]"
+    return header + "\n" + "\n".join(sym_insns[best_start : best_start + win])
+
+
 def _disassemble_symbol(dll_path: Path, symbol_name: str) -> tuple[int, int, int, int, int, str]:
+    from .portability import detect_host_arch_family
+
+    cmd = ["llvm-objdump", "-d", "--no-show-raw-insn", str(dll_path)]
+    if detect_host_arch_family() == "x86_64":
+        cmd.insert(2, "--x86-asm-syntax=intel")
     try:
         proc = subprocess.run(
-            ["llvm-objdump", "-d", "--x86-asm-syntax=intel", "--no-show-raw-insn", str(dll_path)],
+            cmd,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -387,13 +544,12 @@ def _disassemble_symbol(dll_path: Path, symbol_name: str) -> tuple[int, int, int
         return 0, 0, 0, 0, 0, ""
 
     lines = proc.stdout.splitlines()
-    # Collect instructions across the exported symbol AND any local helper symbols in .text
-    # (in case Clang doesn't inline a helper). We focus specifically on <symbol_name> first.
-    sym_header = f"<{symbol_name}>:"
+    # Match both COFF/ELF `<symbol_name>:` and Mach-O `_<symbol_name>:`
+    sym_headers = (f"<{symbol_name}>:", f"<_{symbol_name}>:")
     in_sym = False
     sym_insns: list[str] = []
     for line in lines:
-        if sym_header in line:
+        if any(h in line for h in sym_headers):
             in_sym = True
             continue
         if in_sym:
@@ -409,7 +565,5 @@ def _disassemble_symbol(dll_path: Path, symbol_name: str) -> tuple[int, int, int
     ymm = sum(1 for l in sym_insns if _YMM_RE.search(l))
     zmm = sum(1 for l in sym_insns if _ZMM_RE.search(l))
     branches = sum(1 for l in sym_insns if _BRANCH_RE.search(l))
-    snippet = "\n".join(sym_insns[:70])
-    if total > 70:
-        snippet += f"\n... ({total - 70} more instructions omitted)"
+    snippet = _extract_hot_asm_snippet(sym_insns, max_lines=38)
     return total, xmm, ymm, zmm, branches, snippet
