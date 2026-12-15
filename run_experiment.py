@@ -17,10 +17,11 @@ from pathlib import Path
 
 from compiler_swarm.benchmarks.base import BenchmarkSpec
 from compiler_swarm.benchmarks.registry import BENCHMARKS, get_benchmark
-from compiler_swarm.blackboard import Blackboard
+from compiler_swarm.blackboard import Blackboard, _summarize_expected
 from compiler_swarm.evaluator import CPU_EVAL_LOCK
 from compiler_swarm.llm_client import LLMClient
 from compiler_swarm.scheduler import SwarmScheduler
+from compiler_swarm.token_telemetry import TokenLedger
 
 
 def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | None, total_wall_s: float) -> Path:
@@ -33,9 +34,41 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
     lines.append(f"- **Title**: {spec.title}")
     lines.append(f"- **Workloads**: primary `{spec.primary_label}` | scaling `{spec.scale_label}`")
     if llm:
-        lines.append(
-            f"- **Backend**: `{llm.backend}` | LLM calls: `{llm.call_count}` ({llm.tier_counts}) | Wall time: `{total_wall_s:.1f}s`"
+        sp_ss = (
+            (ss.telemetry.median_ms / champ.telemetry.median_ms)
+            if (ss and ss.is_valid and champ and champ.is_valid and champ.telemetry.median_ms)
+            else None
         )
+        sp_py = (
+            (bb.python_baseline_ms / champ.telemetry.median_ms)
+            if (bb.python_baseline_ms and champ and champ.is_valid and champ.telemetry.median_ms)
+            else None
+        )
+        lineage: set[str] = set()
+        cur_c = champ
+        while cur_c is not None and cur_c.id not in lineage:
+            lineage.add(cur_c.id)
+            cur_c = bb.candidates.get(cur_c.parent_id) if cur_c.parent_id else None
+        valids_ns = bb.valid_candidates(exclude_single_shot=True)
+        g1_ms = min((c.telemetry.median_ms for c in valids_ns if c.generation == 1 and c.telemetry.median_ms), default=None)
+        g2_ms = min((c.telemetry.median_ms for c in valids_ns if c.generation == 2 and c.telemetry.median_ms), default=None)
+        g3_ms = min((c.telemetry.median_ms for c in valids_ns if c.generation >= 3 and c.telemetry.median_ms), default=None)
+        tok_sum = llm.ledger.summarize(
+            champion_speedup_vs_ss=sp_ss,
+            champion_speedup_vs_py=sp_py,
+            champion_lineage_ids=lineage or None,
+            gen1_best_ms=g1_ms,
+            gen2_best_ms=g2_ms,
+            gen3_best_ms=g3_ms,
+        )
+        bb.set_token_telemetry(tok_sum)
+        lines.append(
+            f"- **Backend**: `{llm.backend}` | LLM calls: `{llm.call_count}` ({llm.tier_counts}) | "
+            f"Tokens: `{tok_sum['total_tokens']:,}` (in `{tok_sum['prompt_tokens']:,}` / out `{tok_sum['completion_tokens']:,}`, "
+            f"source={tok_sum['usage_sources']}) | Wall time: `{total_wall_s:.1f}s`"
+        )
+    else:
+        tok_sum = None
     lines.append(
         f"- **Oracle Test Bank (Zone 1)**: `{len(bb.counterexamples)}` total cases "
         f"(`{sum(1 for c in bb.counterexamples if c.source == 'red_team')}` Red-Team adversarial)\n"
@@ -69,7 +102,11 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
         t = c.telemetry
         vs_ss = f"{ss_prim / t.median_ms:.2f}x" if (ss_prim and t.median_ms) else "—"
         tag = "🏆 " if (champ and c.id == champ.id) else ""
-        rt = c.red_team_notes[:42] if c.red_team_audited else "—"
+        rt = (
+            c.red_team_notes[:42]
+            if c.red_team_audited
+            else (c.red_team_notes[:42] if c.red_team_notes else f"Zone-1 ({t.verified_ce_count} CEs)")
+        )
         lines.append(
             f"| {tag}**{c.island}** (`{c.id}`, G{c.generation}) | {t.median_ms:.3f} | {t.throughput:.1f} | "
             f"{t.scale_median_ms:.3f} | {t.scaling_ratio:.2f}x | {py_prim/t.median_ms:.0f}x | **{vs_ss}** | "
@@ -94,7 +131,49 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
     if red_ces:
         lines.append("\n## 4. Red-Team Adversarial Counterexamples Promoted to Zone 1\n")
         for ce in red_ces:
-            lines.append(f"- **`{ce.id}`**: {ce.description} (`expected={ce.expected}`)")
+            lines.append(f"- **`{ce.id}`**: {ce.description} (`expected={_summarize_expected(ce.expected)}`)")
+
+    if tok_sum and tok_sum["total_calls"] > 0:
+        lines.append("\n## 5. Token Consumption & Efficiency Telemetry\n")
+        sp10k_ss = f"{tok_sum['speedup_vs_ss_per_10k_tokens']:.2f}x" if tok_sum["speedup_vs_ss_per_10k_tokens"] is not None else "—"
+        sp10k_py = f"{tok_sum['speedup_vs_py_per_10k_tokens']:.1f}x" if tok_sum["speedup_vs_py_per_10k_tokens"] is not None else "—"
+        lines.append(
+            f"- **Totals**: `{tok_sum['total_tokens']:,}` tokens (`prompt={tok_sum['prompt_tokens']:,}`, "
+            f"`completion={tok_sum['completion_tokens']:,}`, `reasoning={tok_sum['reasoning_tokens']:,}`) | "
+            f"Prompt/Completion Ratio: `{tok_sum['prompt_to_completion_ratio']:.2f}x` | "
+            f"Raw Chars: `in={tok_sum['prompt_chars']:,} / out={tok_sum['completion_chars']:,}`"
+        )
+        lines.append(
+            f"- **Efficiency & Waste**: `Speedup(vs SS) / 10k tokens = {sp10k_ss}` | "
+            f"`Speedup(vs Py) / 10k tokens = {sp10k_py}` | "
+            f"`First-Pass Valid = {tok_sum.get('first_pass_valid_calls', 0)}/{tok_sum.get('primary_synthesis_calls', 0)} ({tok_sum.get('first_pass_valid_rate_pct', 0.0)}%)` | "
+            f"`Champion Lineage = {tok_sum.get('champion_lineage_tokens', 0):,} ({tok_sum.get('champion_lineage_pct', 0.0)}%)` | "
+            f"`Rework (FastFixer) = {tok_sum['rework_tokens']:,} ({tok_sum['rework_pct']}%)` | "
+            f"`Wasted (Fail/Err) = {tok_sum['wasted_tokens']:,} ({tok_sum['wasted_pct']}%)` | "
+            f"`Red-Team = {tok_sum['redteam_tokens']:,} ({tok_sum['redteam_pct']}%, breaks={tok_sum.get('redteam_break_calls', 0)}/{tok_sum.get('redteam_calls', 0)})`"
+        )
+        lines.append("\n### Breakdown by Role\n")
+        lines.append("| Role | Calls | Prompt Tok | Completion Tok | Total Tok | Share | LLM Time (s) |")
+        lines.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for role_name, g in sorted(tok_sum["by_role"].items(), key=lambda kv: -kv[1]["total_tokens"]):
+            lines.append(
+                f"| `{role_name}` | {g['calls']} | {g['prompt_tokens']:,} | {g['completion_tokens']:,} | "
+                f"**{g['total_tokens']:,}** | {g['share_pct']}% | {g['latency_s']:.1f} |"
+            )
+
+        lines.append("\n### Breakdown by Generation & Tier\n")
+        lines.append("| Bucket | Calls | Prompt Tok | Completion Tok | Total Tok | Share | LLM Time (s) |")
+        lines.append("| :--- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for k, g in sorted(tok_sum["by_generation"].items()):
+            lines.append(
+                f"| Gen `{k}` | {g['calls']} | {g['prompt_tokens']:,} | {g['completion_tokens']:,} | "
+                f"{g['total_tokens']:,} | {g['share_pct']}% | {g['latency_s']:.1f} |"
+            )
+        for k, g in sorted(tok_sum["by_tier"].items()):
+            lines.append(
+                f"| Tier `{k}` | {g['calls']} | {g['prompt_tokens']:,} | {g['completion_tokens']:,} | "
+                f"{g['total_tokens']:,} | {g['share_pct']}% | {g['latency_s']:.1f} |"
+            )
 
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report_path
@@ -141,8 +220,9 @@ def run_single_benchmark(
         print(f"  [Verify-Only OK] Completed in {total_wall:.1f}s -> {report}")
         return report
 
-    llm = LLMClient(backend=backend)
-    print(f"[Setup] LLM backend initialized: {llm.backend}")
+    ledger = TokenLedger(jsonl_path=run_dir / "token_ledger.jsonl")
+    llm = LLMClient(backend=backend, ledger=ledger)
+    print(f"[Setup] LLM backend initialized: {llm.backend} (token ledger: {ledger.jsonl_path.name})")
     sched = SwarmScheduler(spec, bb, llm, bench_path)
 
     # 1. Baseline 1: Single-Shot LLM -> C (-O3)
@@ -159,14 +239,16 @@ def run_single_benchmark(
     # 4. Swarm Gen 2: ASM-Guided Micro-arch Refinement & Cross-Island Crossover
     sched.run_generation_2_evolve_and_crossover()
 
-    # 5. Final White-Box Red-Team Gate on New Champion
-    champ_final = bb.global_champion(exclude_single_shot=True)
+    # 5. Final White-Box Red-Team Gate & Full Zone-1 Monotonic Verification on Champion
+    tried_repair_ids: set[str] = set()
+    champ_final = sched.ensure_champion_verified_on_zone1()
     if champ_final and not champ_final.red_team_audited:
         survived, _ = sched.run_red_team_attack(champ_final)
         if not survived:
+            tried_repair_ids.add(champ_final.id)
             print("\n[Post-RedTeam Recovery] Repairing broken champion against new Zone 1 counterexamples...")
             c_code = Path(champ_final.code_path).read_text(encoding="utf-8")
-            err = champ_final.telemetry.ubsan_error or champ_final.telemetry.failed_case
+            err = champ_final.telemetry.ubsan_error or champ_final.telemetry.failed_case or champ_final.telemetry.compile_error
             repaired = sched._run_with_fast_repair(
                 prefix="rtfix",
                 parent_id=champ_final.id,
@@ -178,6 +260,27 @@ def run_single_benchmark(
             )
             if repaired and repaired.is_valid:
                 sched._print_candidate_line("Recovered", repaired)
+            champ_final = sched.ensure_champion_verified_on_zone1()
+
+    # Fallback Zone-1 recovery on best runner-up if all Swarm candidates were broken by Zone-1 sync
+    if champ_final is None:
+        fallback = sched.best_repairable_broken_candidate(exclude_ids=tried_repair_ids)
+        if fallback is not None:
+            print(f"\n[Zone-1 Fallback Recovery] Repairing fastest broken runner-up `{fallback.id}` against full Zone-1 bank...")
+            c_code = Path(fallback.code_path).read_text(encoding="utf-8")
+            err = fallback.telemetry.ubsan_error or fallback.telemetry.failed_case or fallback.telemetry.compile_error
+            repaired2 = sched._run_with_fast_repair(
+                prefix="z1fix",
+                parent_id=fallback.id,
+                island=fallback.island,
+                role="post_redteam_repair",
+                tier="frontier",
+                generation=3,
+                prompt=sched._build_fixer_prompt(fallback, c_code, err),
+            )
+            if repaired2 and repaired2.is_valid:
+                sched._print_candidate_line("Zone1-Recovered", repaired2)
+            sched.ensure_champion_verified_on_zone1()
 
     total_wall = time.perf_counter() - t_start
     report_path = write_markdown_report(spec, bb, llm, total_wall)

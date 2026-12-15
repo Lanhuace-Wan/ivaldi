@@ -47,6 +47,40 @@ class SwarmScheduler:
             self._cand_seq += 1
             return f"{prefix}_{self._cand_seq:02d}"
 
+    def _sync_token_telemetry(self) -> None:
+        ss = self.bb.candidates.get(self.bb.single_shot_id or "")
+        champ = self.bb.global_champion(exclude_single_shot=True)
+        sp_ss = (
+            (ss.telemetry.median_ms / champ.telemetry.median_ms)
+            if (ss and ss.is_valid and champ and champ.is_valid and champ.telemetry.median_ms)
+            else None
+        )
+        sp_py = (
+            (self.bb.python_baseline_ms / champ.telemetry.median_ms)
+            if (self.bb.python_baseline_ms and champ and champ.is_valid and champ.telemetry.median_ms)
+            else None
+        )
+        lineage: set[str] = set()
+        cur = champ
+        while cur is not None and cur.id not in lineage:
+            lineage.add(cur.id)
+            cur = self.bb.candidates.get(cur.parent_id) if cur.parent_id else None
+
+        valids = self.bb.valid_candidates(exclude_single_shot=True)
+        g1_ms = min((c.telemetry.median_ms for c in valids if c.generation == 1 and c.telemetry.median_ms), default=None)
+        g2_ms = min((c.telemetry.median_ms for c in valids if c.generation == 2 and c.telemetry.median_ms), default=None)
+        g3_ms = min((c.telemetry.median_ms for c in valids if c.generation >= 3 and c.telemetry.median_ms), default=None)
+        self.bb.set_token_telemetry(
+            self.llm.ledger.summarize(
+                champion_speedup_vs_ss=sp_ss,
+                champion_speedup_vs_py=sp_py,
+                champion_lineage_ids=lineage or None,
+                gen1_best_ms=g1_ms,
+                gen2_best_ms=g2_ms,
+                gen3_best_ms=g3_ms,
+            )
+        )
+
     def _register_and_eval(
         self,
         *,
@@ -58,6 +92,10 @@ class SwarmScheduler:
         generation: int,
         design_summary: str,
         c_code: str,
+        prompt_tokens: int = 0,
+        completion_tokens: int = 0,
+        total_tokens: int = 0,
+        llm_latency_s: float = 0.0,
     ) -> Candidate:
         c_path = self.bb.run_dir / "candidates" / f"{cid}.c"
         c_path.write_text(c_code, encoding="utf-8")
@@ -71,6 +109,8 @@ class SwarmScheduler:
             counterexamples=self.bb.counterexamples,
             bench_payload_path=self.bench_payload_path,
         )
+        if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
+            tel.verified_ce_count = len(self.bb.counterexamples)
         cand = Candidate(
             id=cid,
             parent_id=parent_id,
@@ -82,6 +122,10 @@ class SwarmScheduler:
             code_path=str(c_path),
             code_sha256=sha,
             telemetry=tel,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            llm_latency_s=llm_latency_s,
         )
         self.bb.add_candidate(cand)
         self.bb.diagnose_candidate(cand)
@@ -98,7 +142,7 @@ class SwarmScheduler:
         generation: int,
         prompt: str,
     ) -> Candidate | None:
-        resp = self.llm.generate(tier, prompt)
+        resp = self.llm.generate(tier, prompt, role=role, island=island, generation=generation)
         if not resp.ok:
             print(f"    [LLM ERROR] island={island} role={role} tier={tier}: {resp.error[:200]}")
             self.bb.log_event(
@@ -106,16 +150,19 @@ class SwarmScheduler:
                 {"island": island, "role": role, "tier": tier, "error": resp.error[:400]},
                 persist=True,
             )
+            self._sync_token_telemetry()
             return None
 
         c_code, summary = extract_c_and_summary(resp.text, symbol_name=self.spec.symbol_name)
         if not c_code:
             print(f"    [PARSE ERROR] island={island} role={role}: no ```c block found (len={len(resp.text)})")
+            self.llm.ledger.update_call(resp.call_id, outcome="parse_error")
             self.bb.log_event(
                 "parse_error",
                 {"island": island, "role": role, "raw_head": resp.text[:400]},
                 persist=True,
             )
+            self._sync_token_telemetry()
             return None
 
         cand = self._register_and_eval(
@@ -127,7 +174,13 @@ class SwarmScheduler:
             generation=generation,
             design_summary=summary,
             c_code=c_code,
+            prompt_tokens=resp.prompt_tokens,
+            completion_tokens=resp.completion_tokens,
+            total_tokens=resp.total_tokens,
+            llm_latency_s=resp.latency_s,
         )
+        self.llm.ledger.update_call(resp.call_id, candidate_id=cand.id, outcome="pass" if cand.is_valid else "fail")
+        self._sync_token_telemetry()
 
         retries = 0
         while not cand.is_valid and retries < self.max_fix_retries:
@@ -139,11 +192,14 @@ class SwarmScheduler:
             )
             print(f"    [FastFixer #{retries}] repairing {cand.id} ({island}): {err_detail.splitlines()[0][:110]}")
             fix_prompt = self._build_fixer_prompt(cand, c_code, err_detail)
-            fix_resp = self.llm.generate("fast", fix_prompt)
+            fix_resp = self.llm.generate("fast", fix_prompt, role="fast_fixer", island=island, generation=generation)
             if not fix_resp.ok:
+                self._sync_token_telemetry()
                 break
             fixed_code, fixed_sum = extract_c_and_summary(fix_resp.text, symbol_name=self.spec.symbol_name)
             if not fixed_code:
+                self.llm.ledger.update_call(fix_resp.call_id, outcome="parse_error")
+                self._sync_token_telemetry()
                 break
             c_code = fixed_code
             cand = self._register_and_eval(
@@ -155,7 +211,17 @@ class SwarmScheduler:
                 generation=generation,
                 design_summary=f"{summary} [fixed: {fixed_sum[:70]}]",
                 c_code=fixed_code,
+                prompt_tokens=fix_resp.prompt_tokens,
+                completion_tokens=fix_resp.completion_tokens,
+                total_tokens=fix_resp.total_tokens,
+                llm_latency_s=fix_resp.latency_s,
             )
+            self.llm.ledger.update_call(
+                fix_resp.call_id,
+                candidate_id=cand.id,
+                outcome="repaired" if cand.is_valid else "fail",
+            )
+            self._sync_token_telemetry()
 
         if not cand.is_valid:
             reason = (
@@ -269,14 +335,24 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
 ```
 """.strip()
 
-        resp = self.llm.generate("redteam", prompt, timeout=240)
+        resp = self.llm.generate(
+            "redteam",
+            prompt,
+            timeout=240,
+            role="red_team_breaker",
+            island=f"red_team:{champion.island}",
+            generation=champion.generation,
+        )
         if not resp.ok:
             print(f"    [Red-Team] Warning: invocation failed ({resp.error})")
+            self._sync_token_telemetry()
             return True, 0
 
         parsed = extract_json_payload(resp.text)
         if not isinstance(parsed, list):
             print("    [Red-Team] Could not parse JSON attack cases; skipping.")
+            self.llm.ledger.update_call(resp.call_id, candidate_id=champion.id, outcome="parse_error")
+            self._sync_token_telemetry()
             return True, 0
 
         added = 0
@@ -324,23 +400,86 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
                 )
             )
             self.bb.diagnose_candidate(champion)
+            self.llm.ledger.update_call(resp.call_id, candidate_id=champion.id, outcome="red_team_break")
+            self.ensure_champion_verified_on_zone1()
+            self._sync_token_telemetry()
             self.bb.save()
             print(f"    [Red-Team HIT!!] Champion {champion.id} BROKEN: {champion.red_team_notes[:160]}")
             return False, added
 
+        tel.verified_ce_count = len(self.bb.counterexamples)
+        champion.telemetry.verified_ce_count = len(self.bb.counterexamples)
         champion.red_team_notes = f"SURVIVED {added} adversarial Red-Team attacks."
+        self.llm.ledger.update_call(resp.call_id, candidate_id=champion.id, outcome="red_team_pass")
+        self._sync_token_telemetry()
         self.bb.save()
         print(f"    [Red-Team PASS] Champion {champion.id} survived all {len(self.bb.counterexamples)} oracle tests!")
         return True, added
+
+    def ensure_champion_verified_on_zone1(self) -> Candidate | None:
+        """Lazily re-verify surviving candidates in speed order against the full current Zone-1 bank.
+
+        Prevents a previously-evaluated runner-up from inheriting the crown if a later Red-Team pass
+        promoted new counterexamples that also break the runner-up.
+        """
+        total_ces = len(self.bb.counterexamples)
+        for cand in self.bb.valid_candidates(exclude_single_shot=True):
+            if cand.telemetry.verified_ce_count >= total_ces:
+                return cand
+            tel = evaluate_candidate(
+                spec=self.spec,
+                c_source_path=Path(cand.code_path),
+                build_dir=self.bb.run_dir / "build",
+                candidate_id=f"{cand.id}_z1sync",
+                counterexamples=self.bb.counterexamples,
+                bench_payload_path=self.bench_payload_path,
+            )
+            if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
+                cand.telemetry.verified_ce_count = total_ces
+                self.bb.save()
+                return cand
+            cand.telemetry = tel
+            cand.red_team_notes = f"BROKEN by Zone-1 sync: {tel.ubsan_error or tel.failed_case}"
+            self.bb.add_dead_end(
+                DeadEnd(
+                    candidate_id=cand.id,
+                    island=cand.island,
+                    role=cand.role,
+                    summary=cand.design_summary,
+                    failure_reason=cand.red_team_notes[:300],
+                )
+            )
+            self.bb.diagnose_candidate(cand)
+            self.bb.save()
+            print(f"    [Zone-1 Sync] Runner-up {cand.id} also broken by new Zone-1 cases: {cand.red_team_notes[:120]}")
+        return None
+
+    def best_repairable_broken_candidate(self, exclude_ids: set[str] | None = None) -> Candidate | None:
+        """Select the most promising invalid Swarm candidate for recovery (fastest compiled+UBSan-clean first)."""
+        excluded = exclude_ids or set()
+        broken = [
+            c
+            for c in self.bb.candidates.values()
+            if c.island != "single_shot" and not c.is_valid and c.id not in excluded
+        ]
+        if not broken:
+            return None
+        broken.sort(
+            key=lambda c: (
+                0 if (c.telemetry.compiled and c.telemetry.ubsan_passed) else (1 if c.telemetry.compiled else 2),
+                c.telemetry.median_ms if c.telemetry.median_ms is not None else 1e18,
+                -c.generation,
+            )
+        )
+        return broken[0]
 
     def run_generation_2_evolve_and_crossover(self) -> list[Candidate]:
         print("\n[Swarm Gen 2] Running Telemetry-Driven Refinement & Cross-Island Crossover...")
         valids = self.bb.valid_candidates(exclude_single_shot=True)
         if not valids:
-            broken = [c for c in self.bb.candidates.values() if c.island != "single_shot" and not c.is_valid]
-            if not broken:
+            target = self.best_repairable_broken_candidate()
+            if target is None:
                 return []
-            target = broken[-1]
             c_code = Path(target.code_path).read_text(encoding="utf-8")
             err = target.telemetry.ubsan_error or target.telemetry.failed_case or target.telemetry.compile_error
             fixed = self._run_with_fast_repair(

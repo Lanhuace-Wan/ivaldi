@@ -19,6 +19,31 @@ if TYPE_CHECKING:
     from .benchmarks.base import BenchmarkSpec
 
 
+def _atomic_replace_with_retry(tmp: Path, dst: Path, retries: int = 6, base_delay_s: float = 0.025) -> None:
+    """Atomically replace `dst` with `tmp`, retrying transient Windows file-lock WinError 5/32."""
+    last_exc: OSError | None = None
+    for attempt in range(retries):
+        try:
+            tmp.replace(dst)
+            return
+        except PermissionError as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(base_delay_s * (2 ** attempt))
+    if last_exc is not None:
+        raise last_exc
+
+
+def _summarize_expected(exp: dict[str, Any]) -> str:
+    parts: list[str] = []
+    for k, v in exp.items():
+        if isinstance(v, dict) and "b64" in v and "len" in v:
+            parts.append(f"{k}=<buf len={v['len']}>")
+        else:
+            parts.append(f"{k}={v}")
+    return "{" + ", ".join(parts) + "}"
+
+
 @dataclass
 class Counterexample:
     id: str
@@ -37,6 +62,7 @@ class Telemetry:
     guard_passed: bool = False
     correctness_passed: bool = False
     failed_case: str = ""
+    verified_ce_count: int = 0
     # Primary benchmark metrics
     median_ms: float | None = None
     iqr_ms: float | None = None
@@ -70,6 +96,10 @@ class Candidate:
     telemetry: Telemetry = field(default_factory=Telemetry)
     red_team_audited: bool = False
     red_team_notes: str = ""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    total_tokens: int = 0
+    llm_latency_s: float = 0.0
     created_at: float = field(default_factory=time.time)
 
     @property
@@ -136,8 +166,14 @@ class Blackboard:
         # Zone 4: Dead-End Ledger
         self.dead_ends: list[DeadEnd] = []
 
-        # Event log
+        # Event log & Token telemetry summary
         self.events: list[dict[str, Any]] = []
+        self.token_telemetry: dict[str, Any] = {}
+
+    def set_token_telemetry(self, summary: dict[str, Any]) -> None:
+        with self._lock:
+            self.token_telemetry = summary
+        self.save()
 
     def add_counterexample(self, ce: Counterexample) -> bool:
         key = json.dumps(ce.inputs, sort_keys=True)
@@ -295,7 +331,7 @@ class Blackboard:
         if red_ces:
             lines.append("Recent Red-Team traps that MUST pass:")
             for ce in red_ces[-6:]:
-                lines.append(f"  - [{ce.id}] {ce.description} (expected={ce.expected})")
+                lines.append(f"  - [{ce.id}] {ce.description} (expected={_summarize_expected(ce.expected)})")
 
         lines.append("\n=== ZONE 2: LEADERBOARD & CANDIDATE TELEMETRY ===")
         if self.python_baseline_ms is not None:
@@ -354,7 +390,8 @@ class Blackboard:
                 "diagnostics": {k: asdict(v) for k, v in self.diagnostics.items()},
                 "dead_ends": [asdict(de) for de in self.dead_ends],
                 "events": self.events,
+                "token_telemetry": self.token_telemetry,
             }
             tmp = self.state_path.with_suffix(".json.tmp")
             tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-            tmp.replace(self.state_path)
+            _atomic_replace_with_retry(tmp, self.state_path)

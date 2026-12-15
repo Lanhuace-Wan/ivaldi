@@ -1,11 +1,12 @@
-"""Pluggable Multi-Tier LLM Client for the Blackboard Swarm Compiler.
+"""Pluggable Multi-Tier LLM Client with Fine-Grained Token Consumption Telemetry.
 
-Supports two backends out of the box:
-1. `agy_bridge` (auto-selected when Antigravity local skill bridge scripts + CSRF token are present):
-   - fast tier:     Gemini 4 Neon (Low)  via invoke_neon_low.ps1 -Tier Low
-   - frontier tier: Gemini 4 Neon (High) via invoke_neon_low.ps1 -Tier High
-   - redteam tier:  Claude Opus (High)   via invoke_opus.ps1 -Tier High
-2. `openai_compat` (when OPENAI_API_KEY is set) or `gemini_http` (when GEMINI_API_KEY is set).
+Supports:
+1. `agy_bridge` (Antigravity local skill bridge scripts + CSRF token):
+   - fast tier:     Gemini 4 Neon (Low)
+   - frontier tier: Gemini 4 Neon (Medium)
+   - redteam tier:  Claude Opus 5.5 (Medium)
+2. `openai_compat` (OPENAI_API_KEY) — captures exact API `usage` tokens!
+3. `gemini_http`   (GEMINI_API_KEY) — captures exact API `usageMetadata` tokens!
 """
 
 from __future__ import annotations
@@ -16,10 +17,29 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+
+from .token_telemetry import TokenLedger, estimate_tokens
+
+_BRIDGE_HEADER_RE = re.compile(
+    r"^===\s*\[Stateless\s+(?:Worker\s+Result|Adversarial\s+Review)\s+by\s+(.+?)\s*\((MODEL_[^|\s)]+|[^|\s)]+)\s*\|.*?\]\s*===\s*\n*",
+    re.IGNORECASE,
+)
+
+
+def _strip_bridge_banner(raw_text: str, fallback_label: str) -> tuple[str, str]:
+    """Strip the 1-line Antigravity stateless bridge wrapper banner and extract exact model label."""
+    m = _BRIDGE_HEADER_RE.match(raw_text)
+    if not m:
+        return raw_text, fallback_label
+    actual_label = m.group(1).strip() or fallback_label
+    cleaned = raw_text[m.end() :].lstrip()
+    return cleaned, actual_label
+
 
 _LOW_PRIO_FLAGS = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) if sys.platform == "win32" else 0
 
@@ -31,10 +51,18 @@ class LLMResponse:
     latency_s: float
     ok: bool
     error: str = ""
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    reasoning_tokens: int = 0
+    total_tokens: int = 0
+    prompt_chars: int = 0
+    completion_chars: int = 0
+    usage_source: str = "estimated"  # "api_exact" | "estimated"
+    call_id: int = 0
 
 
 class LLMClient:
-    def __init__(self, backend: str = "auto"):
+    def __init__(self, backend: str = "auto", ledger: TokenLedger | None = None):
         self.home = Path.home()
         self.neon_script = self.home / ".gemini/config/skills/flash-subagent-offload/scripts/invoke_neon_low.ps1"
         self.opus_script = self.home / ".gemini/config/skills/opus-adversarial-review/scripts/invoke_opus.ps1"
@@ -57,12 +85,23 @@ class LLMClient:
         else:
             self.backend = backend
 
+        self._stats_lock = threading.Lock()
         self.call_count = 0
         self.total_latency_s = 0.0
         self.tier_counts: dict[str, int] = {}
+        self.ledger = ledger if ledger is not None else TokenLedger()
 
-    def generate(self, tier: str, prompt: str, timeout: int = 240) -> LLMResponse:
-        """Invoke an LLM at the requested tier: 'fast' | 'frontier' | 'redteam'."""
+    def generate(
+        self,
+        tier: str,
+        prompt: str,
+        timeout: int = 360,
+        *,
+        role: str = "unknown",
+        island: str = "unknown",
+        generation: int = 0,
+    ) -> LLMResponse:
+        """Invoke an LLM at tier ('fast' | 'frontier' | 'redteam') and log token telemetry."""
         t0 = time.perf_counter()
         if self.backend == "agy_bridge":
             resp = self._call_agy_bridge(tier, prompt, timeout)
@@ -73,25 +112,56 @@ class LLMClient:
         else:
             raise ValueError(f"Unsupported backend: {self.backend}")
 
-        resp.latency_s = round(time.perf_counter() - t0, 2)
-        self.call_count += 1
-        self.total_latency_s += resp.latency_s
-        self.tier_counts[tier] = self.tier_counts.get(tier, 0) + 1
+        resp.latency_s = round(time.perf_counter() - t0, 3)
+        resp.prompt_chars = len(prompt)
+        resp.completion_chars = len(resp.text)
+
+        # Fill heuristic token estimates whenever exact API usage was not supplied
+        if resp.usage_source != "api_exact" or resp.total_tokens == 0:
+            resp.prompt_tokens = estimate_tokens(prompt)
+            resp.completion_tokens = estimate_tokens(resp.text) if resp.text else 0
+            resp.reasoning_tokens = 0
+            resp.total_tokens = resp.prompt_tokens + resp.completion_tokens
+            resp.usage_source = "estimated"
+
+        with self._stats_lock:
+            self.call_count += 1
+            self.total_latency_s += resp.latency_s
+            self.tier_counts[tier] = self.tier_counts.get(tier, 0) + 1
+
+        rec = self.ledger.record(
+            tier=tier,
+            model_label=resp.model_label,
+            role=role,
+            island=island,
+            generation=generation,
+            ok=resp.ok,
+            latency_s=resp.latency_s,
+            prompt_tokens=resp.prompt_tokens,
+            completion_tokens=resp.completion_tokens,
+            reasoning_tokens=resp.reasoning_tokens,
+            total_tokens=resp.total_tokens,
+            prompt_chars=resp.prompt_chars,
+            completion_chars=resp.completion_chars,
+            usage_source=resp.usage_source,
+            outcome="pending" if resp.ok else "llm_error",
+        )
+        resp.call_id = rec.call_id
         return resp
 
     def _call_agy_bridge(self, tier: str, prompt: str, timeout: int) -> LLMResponse:
         if tier == "fast":
             script = self.neon_script
             ps_tier = "Low"
-            label = "Gemini-4-Neon-Low"
+            label = "Gemini 4 Neon (Low)"
         elif tier == "frontier":
             script = self.neon_script
             ps_tier = "Medium"
-            label = "Gemini-4-Neon-Medium"
+            label = "Gemini 4 Neon (Medium)"
         elif tier == "redteam":
             script = self.opus_script
             ps_tier = "Medium"
-            label = "Claude-Opus-5.5-Medium"
+            label = "Claude Opus 5.5 (Medium)"
         else:
             raise ValueError(f"Unknown tier: {tier}")
 
@@ -132,12 +202,14 @@ class LLMClient:
             if ofile.exists():
                 content = ofile.read_text(encoding="utf-8", errors="replace").strip()
                 if content:
-                    return LLMResponse(text=content, model_label=label, latency_s=0.0, ok=True)
+                    cleaned, actual_lbl = _strip_bridge_banner(content, label)
+                    return LLMResponse(text=cleaned, model_label=actual_lbl, latency_s=0.0, ok=True)
 
             out = (proc.stdout or "").strip()
             err = (proc.stderr or "").strip()
             if proc.returncode == 0 and out:
-                return LLMResponse(text=out, model_label=label, latency_s=0.0, ok=True)
+                cleaned, actual_lbl = _strip_bridge_banner(out, label)
+                return LLMResponse(text=cleaned, model_label=actual_lbl, latency_s=0.0, ok=True)
             return LLMResponse(
                 text="",
                 model_label=label,
@@ -169,7 +241,23 @@ class LLMClient:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 txt = data["choices"][0]["message"]["content"]
-                return LLMResponse(text=txt, model_label=model, latency_s=0.0, ok=True)
+                usage = data.get("usage") or {}
+                p_tok = int(usage.get("prompt_tokens", 0) or 0)
+                c_tok = int(usage.get("completion_tokens", 0) or 0)
+                r_tok = int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0)
+                t_tok = int(usage.get("total_tokens", p_tok + c_tok) or 0)
+                src = "api_exact" if t_tok > 0 else "estimated"
+                return LLMResponse(
+                    text=txt,
+                    model_label=model,
+                    latency_s=0.0,
+                    ok=True,
+                    prompt_tokens=p_tok,
+                    completion_tokens=c_tok,
+                    reasoning_tokens=r_tok,
+                    total_tokens=t_tok,
+                    usage_source=src,
+                )
         except Exception as exc:
             return LLMResponse(text="", model_label=model, latency_s=0.0, ok=False, error=str(exc))
 
@@ -186,7 +274,23 @@ class LLMClient:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 txt = data["candidates"][0]["content"]["parts"][0]["text"]
-                return LLMResponse(text=txt, model_label=model, latency_s=0.0, ok=True)
+                um = data.get("usageMetadata") or {}
+                p_tok = int(um.get("promptTokenCount", 0) or 0)
+                c_tok = int(um.get("candidatesTokenCount", 0) or 0)
+                r_tok = int(um.get("thoughtsTokenCount", 0) or 0)
+                t_tok = int(um.get("totalTokenCount", p_tok + c_tok + r_tok) or 0)
+                src = "api_exact" if t_tok > 0 else "estimated"
+                return LLMResponse(
+                    text=txt,
+                    model_label=model,
+                    latency_s=0.0,
+                    ok=True,
+                    prompt_tokens=p_tok,
+                    completion_tokens=c_tok,
+                    reasoning_tokens=r_tok,
+                    total_tokens=t_tok,
+                    usage_source=src,
+                )
         except Exception as exc:
             return LLMResponse(text="", model_label=model, latency_s=0.0, ok=False, error=str(exc))
 
@@ -218,7 +322,6 @@ def extract_json_payload(raw_text: str) -> list | dict | None:
         try:
             return json.loads(cand)
         except Exception:
-            # Try finding outermost [...] or {...}
             for open_ch, close_ch in (("[", "]"), ("{", "}")):
                 i = cand.find(open_ch)
                 j = cand.rfind(close_ch)
