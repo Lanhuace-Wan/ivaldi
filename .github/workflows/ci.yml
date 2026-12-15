@@ -1,0 +1,189 @@
+name: Ivaldi Cross-OS & Multi-ISA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivaldi-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-ivaldi-build-matrix:
+    name: Rust ivaldi-build + 5-Kernel FFI Smoke (${{ matrix.id }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: linux-x64
+            runner: ubuntu-latest
+            cc: clang
+            ar: llvm-ar
+            install_llvm: true
+          - id: linux-arm64
+            runner: ubuntu-24.04-arm
+            cc: clang
+            ar: llvm-ar
+            install_llvm: true
+          - id: macos-arm64-apple-clang
+            runner: macos-15
+            cc: /usr/bin/clang
+            ar: ""
+            install_llvm: false
+          - id: macos-x64-apple-clang
+            runner: macos-15-intel
+            cc: /usr/bin/clang
+            ar: ""
+            install_llvm: false
+          - id: windows-x64-msvc
+            runner: windows-latest
+            cc: ""
+            ar: ""
+            install_llvm: false
+    steps:
+      - name: Checkout Ivaldi
+        uses: actions/checkout@v4
+
+      - name: Install Clang + LLVM tools (Linux)
+        if: matrix.install_llvm
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang llvm
+
+      - name: Verify Clang availability (Windows MSVC)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $llvmBin = "C:\Program Files\LLVM\bin"
+          if (Test-Path $llvmBin) {
+            "$llvmBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            $env:PATH = "$llvmBin;$env:PATH"
+          }
+          clang --version
+          llvm-ar --version
+
+      - name: Install Rust stable + clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Test & Clippy crates/ivaldi-build
+        env:
+          IVALDI_CC: ${{ matrix.cc }}
+          IVALDI_AR: ${{ matrix.ar }}
+        shell: bash
+        run: |
+          set -e
+          cargo test --manifest-path crates/ivaldi-build/Cargo.toml -- --nocapture
+          cargo clippy --manifest-path crates/ivaldi-build/Cargo.toml --all-targets -- -D warnings
+
+      - name: Live 5-Kernel FFI Static Link & Multi-ISA Execution (ivaldi-smoke-test)
+        env:
+          IVALDI_CC: ${{ matrix.cc }}
+          IVALDI_AR: ${{ matrix.ar }}
+        shell: bash
+        run: |
+          set -e
+          cargo test --manifest-path crates/ivaldi-smoke-test/Cargo.toml --release -- --nocapture
+          cargo clippy --manifest-path crates/ivaldi-smoke-test/Cargo.toml --release --all-targets -- -D warnings
+
+  python-lockfile-proof-matrix:
+    name: Zero-LLM Lockfile Build & Zone-1 Proof (${{ matrix.id }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: linux-x64
+            runner: ubuntu-latest
+            run_unittest: true
+            verify_runtime: true
+          - id: linux-arm64
+            runner: ubuntu-24.04-arm
+            run_unittest: false
+            verify_runtime: true
+          - id: macos-arm64
+            runner: macos-15
+            run_unittest: false
+            verify_runtime: true
+          - id: windows-x64-msvc-compile
+            runner: windows-latest
+            run_unittest: false
+            verify_runtime: false
+    steps:
+      - name: Checkout Ivaldi
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Clang + LLVM tools (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang llvm
+          clang --version
+
+      - name: Install LLVM tools (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -e
+          brew install llvm
+          LLVM_BIN="$(brew --prefix llvm)/bin"
+          echo "$LLVM_BIN" >> "$GITHUB_PATH"
+          SDK_PATH="$(xcrun --show-sdk-path)"
+          echo "SDKROOT=$SDK_PATH" >> "$GITHUB_ENV"
+          export PATH="$LLVM_BIN:$PATH"
+          export SDKROOT="$SDK_PATH"
+          clang --version
+          llvm-ar --version
+          llvm-nm --version
+          llvm-objdump --version
+
+      - name: Configure LLVM on PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $llvmBin = "C:\Program Files\LLVM\bin"
+          if (Test-Path $llvmBin) {
+            "$llvmBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            $env:PATH = "$llvmBin;$env:PATH"
+          }
+          clang --version
+          llvm-ar --version
+
+      - name: Syntax check & Python unit tests
+        shell: bash
+        run: |
+          set -e
+          python -m compileall -q compile_kernel.py run_experiment.py compiler_swarm tests scripts benchmarks
+          if [ "${{ matrix.run_unittest }}" = "true" ]; then
+            python -m unittest discover -s tests -v
+          fi
+
+      - name: Zero-LLM Offline Rebuild & Multi-Tier Verification of 5 Melos Lock Bundles
+        shell: bash
+        run: |
+          set -e
+          EXTRA_FLAGS="--allow-toolchain-drift"
+          if [ "${{ matrix.verify_runtime }}" != "true" ]; then
+            EXTRA_FLAGS="$EXTRA_FLAGS --no-verify-lock"
+          fi
+          for k in melos_lufs_kweight melos_polyphase_resample melos_mel_drc melos_akima_pitch melos_growl_wave_mod; do
+            echo "=== Building & Verifying $k ==="
+            python compile_kernel.py --build-lock "bundles/melos_portable/$k/ivaldi.lock.json" $EXTRA_FLAGS
+          done

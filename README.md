@@ -48,7 +48,27 @@ python run_experiment.py --list
 
 # 4. Run multiple benchmarks with parallel LLM calls & serialized low-priority local CPU evaluation
 python run_experiment.py --benchmark q2_stencil_fusion,q3_rule_pipeline,q4_morton_box --parallel --token-budget balanced
+
+# 5. Build & live-link all 5 Melos lockfile bundles from Rust via zero-dependency `crates/ivaldi-build`
+cargo test --manifest-path crates/ivaldi-build/Cargo.toml
+cargo test --manifest-path crates/ivaldi-smoke-test/Cargo.toml --release
 ```
+
+## Zero-Binary Rust Integration (`crates/ivaldi-build`)
+
+Downstream Rust workspaces can vendor **only plain-text `ivaldi.lock.json` bundles** (zero `.a`/`.lib` binaries committed, zero Python or LLM API keys required during `cargo build`) and compile target-matched multi-ISA archives directly in `build.rs`:
+
+```rust
+fn main() {
+    ivaldi_build::build_lock_bundle(
+        std::path::Path::new("bundles/melos_akima_pitch/ivaldi.lock.json"),
+        ivaldi_build::BuildOptions::default(),
+    )
+    .expect("failed to build Ivaldi lockfile bundle");
+}
+```
+
+Verified across Linux (`x86_64`, `aarch64`), macOS (`arm64` Apple Silicon, `x86_64` via Apple Clang + deterministic `libtool -static -D`), and Windows (`msvc` & `gnu`) in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## LLM Backend Configuration
 
