@@ -1925,14 +1925,24 @@ int32_t portable_vec_add_k(const float* a, const float* b, int32_t n, float* out
             fl_arm = profile_flags_for_isa_tier(
                 CompileProfile(math_mode="ieee_strict", extra_flags=["-msse2 -mmmx -mno-avx -Wa,-mavx512f -Wa,-mbig-obj"]),
                 arm_t,
+                target_triple="aarch64-pc-windows-msvc",
             )
             for x86_fl in ("-msse2", "-mmmx", "-mno-avx", "-Wa,-mavx512f"):
                 self.assertNotIn(x86_fl, fl_arm)
             self.assertIn("-Wa,-mbig-obj", fl_arm)
 
+            fl_arm_elf = profile_flags_for_isa_tier(
+                CompileProfile(math_mode="ieee_strict", extra_flags=["-Wa,-mbig-obj -mno-incremental-linker-compatible"]),
+                arm_t,
+                target_triple="aarch64-linux-android23",
+            )
+            self.assertNotIn("-Wa,-mbig-obj", fl_arm_elf)
+            self.assertNotIn("-mno-incremental-linker-compatible", fl_arm_elf)
+
             fl_gen_x86 = profile_flags_for_isa_tier(
                 CompileProfile(math_mode="ieee_strict", extra_flags=["-mno-sse -Wa,-mbig-obj -Wa,-mavx512f"]),
                 gen_t,
+                target_triple="x86_64-pc-windows-msvc",
             )
             self.assertIn("-mno-sse", fl_gen_x86)
             self.assertIn("-Wa,-mbig-obj", fl_gen_x86)
