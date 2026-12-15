@@ -279,7 +279,22 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
             if p.kind == "scalar" and p.direction == "in":
                 if p.name not in item:
                     return None
-                val = float(item[p.name]) if DTYPE_INFO[p.dtype]["is_float"] else int(item[p.name])
+                raw_sv = item[p.name]
+                if isinstance(raw_sv, bool) or not isinstance(raw_sv, (int, float)):
+                    return None
+                is_fp = DTYPE_INFO[p.dtype]["is_float"]
+                if is_fp:
+                    val: float | int = float(raw_sv)
+                    if p.dtype == "f32":
+                        val = float(ctypes.c_float(val).value)
+                else:
+                    if isinstance(raw_sv, float) and (not (raw_sv == raw_sv and abs(raw_sv) != float("inf")) or not raw_sv.is_integer()):
+                        return None
+                    val = int(raw_sv)
+                    bits = DTYPE_INFO[p.dtype]["size"] * 8
+                    lo_i, hi_i = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if DTYPE_INFO[p.dtype]["is_signed"] else (0, (1 << bits) - 1)
+                    if not (lo_i <= val <= hi_i):
+                        return None
                 if p.min_val is not None and val < p.min_val:
                     return None
                 if p.max_val is not None and val > p.max_val:
@@ -295,8 +310,29 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
                 raw_arr = item.get(p.name)
                 if not isinstance(raw_arr, list) or len(raw_arr) != expected_len:
                     return None
-                vals = [float(v) if DTYPE_INFO[p.dtype]["is_float"] else int(v) for v in raw_arr]
-                inputs[p.name] = {"len": expected_len, "b64": encode_typed_array(vals, p.dtype)}
+                is_fp = DTYPE_INFO[p.dtype]["is_float"]
+                vals: list[float | int] = []
+                bits = DTYPE_INFO[p.dtype]["size"] * 8
+                lo_i, hi_i = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if DTYPE_INFO[p.dtype]["is_signed"] else (0, (1 << bits) - 1)
+                for v in raw_arr:
+                    if isinstance(v, bool) or not isinstance(v, (int, float)):
+                        return None
+                    if is_fp:
+                        fv = float(v)
+                        if p.dtype == "f32":
+                            fv = float(ctypes.c_float(fv).value)
+                        vals.append(fv)
+                    else:
+                        if isinstance(v, float) and (not (v == v and abs(v) != float("inf")) or not v.is_integer()):
+                            return None
+                        iv = int(v)
+                        if not (lo_i <= iv <= hi_i):
+                            return None
+                        vals.append(iv)
+                try:
+                    inputs[p.name] = {"len": expected_len, "b64": encode_typed_array(vals, p.dtype)}
+                except (OverflowError, ValueError, OSError):
+                    return None
 
         dom_res = validate_inputs_against_domain(
             self.kspec,

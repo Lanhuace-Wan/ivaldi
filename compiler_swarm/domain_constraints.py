@@ -64,6 +64,17 @@ _SAFE_FUNCS: dict[str, Any] = {
 VALID_MONOTONIC_MODES = frozenset({"inc", "nondec", "dec", "noninc"})
 VALID_ENFORCEMENT_MODES = frozenset({"precondition", "deopt"})
 
+_STD_INT_RANGES: dict[str, tuple[int, int]] = {
+    "i8": (-128, 127),
+    "u8": (0, 255),
+    "i16": (-32768, 32767),
+    "u16": (0, 65535),
+    "i32": (-2147483648, 2147483647),
+    "u32": (0, 4294967295),
+    "i64": (-9223372036854775808, 9223372036854775807),
+    "u64": (0, 18446744073709551615),
+}
+
 
 def safe_eval_expr(expr: str, env: dict[str, Any]) -> Any:
     """Evaluate an arithmetic or boolean constraint expression over scalar variables using a strict AST whitelist."""
@@ -194,12 +205,23 @@ def check_buffer_values_domain(
         return True, ""
 
     prev: float | int | None = None
+    int_rng = _STD_INT_RANGES.get(param.dtype) if not is_float else None
     for idx, raw_v in enumerate(values):
-        v = float(raw_v) if is_float else int(raw_v)
+        if isinstance(raw_v, bool) or not isinstance(raw_v, (int, float)):
+            return False, f"buffer `{param.name}[{idx}]` has non-numeric value ({raw_v!r})"
+        if is_float:
+            v: float | int = float(raw_v)
+            if param.dtype == "f32" and math.isfinite(v):
+                v = float(ctypes.c_float(v).value)
+        else:
+            if isinstance(raw_v, float) and (not math.isfinite(raw_v) or not raw_v.is_integer()):
+                return False, f"integer buffer `{param.name}[{idx}]` has non-integer value ({raw_v!r})"
+            v = int(raw_v)
+            if int_rng is not None and not (int_rng[0] <= v <= int_rng[1]):
+                return False, f"buffer `{param.name}[{idx}]` = {v} outside `{param.dtype}` range [{int_rng[0]}, {int_rng[1]}]"
         if is_float and (req_fin or lo is not None or hi is not None or mono is not None):
             if not math.isfinite(v):
-                if req_fin or lo is not None or hi is not None or mono is not None:
-                    return False, f"buffer `{param.name}[{idx}]` is non-finite ({v})"
+                return False, f"buffer `{param.name}[{idx}]` is non-finite ({v})"
         if lo is not None and v < lo:
             return False, f"buffer `{param.name}[{idx}]` = {v} < elem_min ({lo})"
         if hi is not None and v > hi:
@@ -248,8 +270,23 @@ def validate_inputs_against_domain(
             continue
         if p.name not in inputs:
             return DomainValidationResult(False, "precondition", f"Missing scalar input `{p.name}`")
+        raw_sv = inputs[p.name]
+        if isinstance(raw_sv, bool) or not isinstance(raw_sv, (int, float)):
+            return DomainValidationResult(False, "precondition", f"Scalar `{p.name}` has non-numeric value ({raw_sv!r})")
         is_fp = dtype_info[p.dtype]["is_float"]
-        val = float(inputs[p.name]) if is_fp else int(inputs[p.name])
+        if is_fp:
+            val: float | int = float(raw_sv)
+            if p.dtype == "f32" and math.isfinite(val):
+                val = float(ctypes.c_float(val).value)
+        else:
+            if isinstance(raw_sv, float) and (not math.isfinite(raw_sv) or not raw_sv.is_integer()):
+                return DomainValidationResult(False, "precondition", f"Integer scalar `{p.name}` has non-integer value ({raw_sv!r})")
+            val = int(raw_sv)
+            int_rng = _STD_INT_RANGES.get(p.dtype)
+            if int_rng is not None and not (int_rng[0] <= val <= int_rng[1]):
+                return DomainValidationResult(
+                    False, "precondition", f"scalar `{p.name}` = {val} outside `{p.dtype}` C ABI range [{int_rng[0]}, {int_rng[1]}]"
+                )
         scalars[p.name] = val
         enf = p.effective_domain_check
         if is_fp and (p.require_finite or p.min_val is not None or p.max_val is not None) and not math.isfinite(val):

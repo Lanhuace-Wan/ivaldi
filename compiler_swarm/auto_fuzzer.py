@@ -429,6 +429,28 @@ def build_auto_guard_cases(spec: GenericKernelSpec) -> list[tuple[str, dict[str,
                     bad_mono = dict(base)
                     bad_mono[p.name] = {"len": blen, "b64": encode_typed_array(arr_dup, p.dtype)}
                     guards.append((f"{p.name} violates monotonic={p.monotonic}", bad_mono))
+                elif p.monotonic == "nondec" and blen >= 2:
+                    arr_nd = list(reversed(orig_arr)) if orig_arr[-1] > orig_arr[0] else None
+                    if arr_nd is None:
+                        step_dn = _step_below_bound(orig_arr[0], p.dtype)
+                        if step_dn is not None and (p.effective_elem_min is None or step_dn >= p.effective_elem_min):
+                            arr_nd = list(orig_arr)
+                            arr_nd[1] = step_dn
+                    if arr_nd is not None:
+                        bad_nd = dict(base)
+                        bad_nd[p.name] = {"len": blen, "b64": encode_typed_array(arr_nd, p.dtype)}
+                        guards.append((f"{p.name} violates monotonic=nondec", bad_nd))
+                elif p.monotonic == "noninc" and blen >= 2:
+                    arr_ni = list(reversed(orig_arr)) if orig_arr[0] > orig_arr[-1] else None
+                    if arr_ni is None:
+                        step_up = _step_above_bound(orig_arr[0], p.dtype)
+                        if step_up is not None and (p.effective_elem_max is None or step_up <= p.effective_elem_max):
+                            arr_ni = list(orig_arr)
+                            arr_ni[1] = step_up
+                    if arr_ni is not None:
+                        bad_ni = dict(base)
+                        bad_ni[p.name] = {"len": blen, "b64": encode_typed_array(arr_ni, p.dtype)}
+                        guards.append((f"{p.name} violates monotonic=noninc", bad_ni))
         elif p.kind == "scalar" and p.direction in ("out", "inout"):
             bad = dict(base)
             bad[f"__null_{p.name}__"] = True

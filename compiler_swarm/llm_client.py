@@ -303,10 +303,13 @@ _C_BLOCK_RE = re.compile(r"```(?:c|cpp|c\+\+)?\s*\n(.*?)```", re.DOTALL | re.IGN
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 _SUMMARY_RE = re.compile(r"DESIGN_SUMMARY\s*:\s*(.+)", re.IGNORECASE)
 _SEARCH_REPLACE_RE = re.compile(
-    r"<{5,9}\s*SEARCH\s*\r?\n(.*?)\r?\n={5,9}\r?\n(?:(.*?)\r?\n)?>{5,9}\s*REPLACE",
+    r"<{5,9}[ \t]*SEARCH[ \t]*\r?\n(.*?)\r?\n={5,9}[ \t]*\r?\n(?:(.*?)\r?\n)?>{5,9}[ \t]*REPLACE[ \t]*",
     re.DOTALL,
 )
-_CONFLICT_MARKER_RE = re.compile(r"^<{5,9}\s*SEARCH\b|^>{5,9}\s*REPLACE\b", re.MULTILINE)
+_CONFLICT_MARKER_RE = re.compile(
+    r"^[ \t]*<{5,9}[ \t]*SEARCH\b|^[ \t]*={7,9}[ \t]*$|^[ \t]*>{5,9}[ \t]*REPLACE\b",
+    re.MULTILINE,
+)
 
 
 def extract_c_and_summary(raw_text: str, symbol_name: str = "") -> tuple[str | None, str]:

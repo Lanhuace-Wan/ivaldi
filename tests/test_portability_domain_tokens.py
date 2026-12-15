@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
@@ -42,6 +43,7 @@ from compiler_swarm.portability import (
     build_portable_bundle,
     detect_host_arch_family,
     get_tier_spec,
+    has_unguarded_x86_intrin_include,
     profile_flags_for_isa_tier,
     try_compile_source_for_tier,
 )
@@ -463,8 +465,18 @@ int32_t portable_vec_add_k(const float* a, const float* b, int32_t n, float* out
             self.assertEqual(built1["lockfile"].read_bytes(), orig_lock_bytes)
             self.assertEqual(built1["static_lib"].read_bytes(), orig_lib_bytes)
 
-            # Restore source and verify path traversal & spec_sha256 tamper checks
+            # Restore source and verify Windows `core.autocrlf=true` CRLF line-ending immunity + bit-exact archive SHA!
+            gen_src.write_bytes(orig_gen_txt.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+            ce_file = b_dir1 / "zone1_cases.json"
+            orig_ce_txt = ce_file.read_text(encoding="utf-8")
+            ce_file.write_bytes(orig_ce_txt.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+            rebuilt_crlf = build_from_lockfile(built1["lockfile"], out_dir=tdir / "bundle_crlf", verify=True)
+            self.assertTrue(rebuilt_crlf["reproducible_match_previous_lock"])
+            self.assertEqual(built1["archive_sha256"], rebuilt_crlf["archive_sha256"])
+
+            # Restore canonical LF and verify in-place rebuild, path traversal & spec_sha256 tamper checks
             gen_src.write_text(orig_gen_txt, encoding="utf-8", newline="\n")
+            ce_file.write_text(orig_ce_txt, encoding="utf-8", newline="\n")
             rebuilt_inplace = build_from_lockfile(built1["lockfile"], out_dir=None, verify=True)
             self.assertTrue(rebuilt_inplace["reproducible_match_previous_lock"])
 
@@ -697,6 +709,304 @@ int32_t portable_vec_add_k(const float* a, const float* b, int32_t n, float* out
             self.assertEqual(len(fake_llm.calls), calls_before, "Identical code_sha256 must skip duplicate Red-Team call")
             tok_summary = fake_llm.ledger.summarize()
             self.assertGreater(tok_summary["estimated_tokens_saved"], 0)
+
+    def test_macho_writable_globals_zero_false_positives_and_catches_mutable(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            clean_c = tdir / "clean_macho.c"
+            clean_c.write_text(
+                "static const float K_LUT[8] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f};\n"
+                "int clean_macho_fn(int code, int n) {\n"
+                "    switch (code) {\n"
+                "        case 0: return (int)K_LUT[0] + n;\n"
+                "        case 1: return (int)K_LUT[1] - n;\n"
+                "        case 2: return (int)K_LUT[2] * 2;\n"
+                "        case 3: return (int)K_LUT[3] * 3;\n"
+                "        case 4: return (int)K_LUT[4] + 7;\n"
+                "        case 5: return (int)K_LUT[5] - 3;\n"
+                "        default: return (int)K_LUT[n & 7];\n"
+                "    }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            clean_o = tdir / "clean_macho.o"
+            cp = subprocess.run(
+                ["clang", "--target=arm64-apple-macos11", "-c", "-O2", str(clean_c), "-o", str(clean_o)],
+                capture_output=True,
+                text=True,
+            )
+            if cp.returncode != 0:
+                self.skipTest(f"Host clang lacks arm64-apple-macos11 backend: {cp.stderr}")
+            self.assertEqual(find_writable_globals(clean_o, readobj_executable=None), [])
+
+            clean_a = tdir / "libclean_macho.a"
+            subprocess.run(["llvm-ar", "rcsD", str(clean_a), str(clean_o)], check=True)
+            self.assertEqual(find_writable_globals(clean_a, readobj_executable=None), [])
+
+            dirty_c = tdir / "dirty_macho.c"
+            dirty_c.write_text(
+                "static int s_mut_counter = 0;\n"
+                "int g_common_buf[4];\n"
+                "int dirty_macho_fn(int x) {\n"
+                "    s_mut_counter += x;\n"
+                "    g_common_buf[0] = s_mut_counter;\n"
+                "    return s_mut_counter;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            dirty_o = tdir / "dirty_macho.o"
+            subprocess.run(
+                ["clang", "--target=arm64-apple-macos11", "-c", "-O2", str(dirty_c), "-o", str(dirty_o)],
+                check=True,
+            )
+            leaked = find_writable_globals(dirty_o, readobj_executable=None)
+            self.assertTrue(any("s_mut_counter" in s for s in leaked), f"Missed static mutable global in {leaked}")
+            self.assertTrue(any("g_common_buf" in s for s in leaked), f"Missed common mutable global in {leaked}")
+
+    @unittest.skipUnless(detect_host_arch_family() == "x86_64", "x86-64 tier portability & PE .drectve test")
+    def test_unguarded_x86_intrin_blocked_on_generic_and_zero_drectve_leak(self) -> None:
+        unguarded = "#include <stdint.h>\n#include <immintrin.h>\nint32_t f_k(int32_t n) { return n; }\n"
+        guarded = (
+            "#include <stdint.h>\n"
+            "#if defined(__AVX512F__) || defined(__AVX2__)\n"
+            "#include <immintrin.h>\n"
+            "#endif\n"
+            "__declspec(dllexport) int32_t f_k(int32_t n) { return n * 2; }\n"
+        )
+        self.assertTrue(has_unguarded_x86_intrin_include(unguarded))
+        self.assertFalse(has_unguarded_x86_intrin_include(guarded))
+
+        prof = CompileProfile(math_mode="strict")
+        gen_tier = get_tier_spec("generic", "x86_64")
+        ok_bad, err_bad = try_compile_source_for_tier(unguarded, "f_k", prof, gen_tier)
+        self.assertFalse(ok_bad)
+        self.assertIn("*intrin.h", err_bad)
+
+        ok_good, err_good = try_compile_source_for_tier(guarded, "f_k", prof, gen_tier)
+        self.assertTrue(ok_good, err_good)
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            kspec = GenericKernelSpec(
+                id="t_drectve",
+                title="No PE drectve leak",
+                symbol_name="f_k",
+                quadrant="TEST",
+                domain_tags=[],
+                params=[ParamSpec(name="n", kind="scalar", dtype="i32", direction="in", min_val=0, max_val=64)],
+                oracle_file="dummy.py",
+                oracle_func="dummy",
+                semantics_doc="",
+                primary_workload={"n": 4},
+                scale_workload={"n": 8},
+                primary_label="4",
+                scale_label="8",
+                scale_ratio_name="2x",
+                throughput_unit="M/s",
+                throughput_work_expr="n / 1e6",
+                compile_profile=prof,
+            )
+            c_p = tdir / "cand.c"
+            c_p.write_text(guarded, encoding="utf-8")
+            bdir = tdir / "out"
+            exported = export_static_library(c_p, bdir, kspec, verify_tiers=False)
+            ro = subprocess.run(
+                ["llvm-readobj", "--sections", str(exported["static_lib"])],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(ro.stdout.count("Name: .drectve"), 0, "Internal tier objects must not emit PE .drectve exports")
+            locked_gen = (bdir / "sources" / "f_k_generic.c").read_text(encoding="utf-8")
+            self.assertNotIn("__declspec(dllexport) int32_t f_k", locked_gen)
+            self.assertIn("IVALDI_EXPORT int32_t f_k", locked_gen)
+
+    @unittest.skipUnless(detect_host_arch_family() == "x86_64", "x86-64 cross-tier fallback & lockfile filtering test")
+    def test_cross_arch_lockfile_tier_filtering_and_export_runner_up_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            prof = CompileProfile(math_mode="strict")
+            kspec = GenericKernelSpec(
+                id="t_fb",
+                title="Runner-up verification fallback",
+                symbol_name="fb_add_k",
+                quadrant="TEST",
+                domain_tags=[],
+                params=[
+                    ParamSpec(name="x", kind="buffer", dtype="f32", direction="in", len_expr="n"),
+                    ParamSpec(name="n", kind="scalar", dtype="i32", direction="in", min_val=0, max_val=64, role="length"),
+                    ParamSpec(name="y", kind="buffer", dtype="f32", direction="out", len_expr="n"),
+                ],
+                oracle_file="dummy.py",
+                oracle_func="dummy",
+                semantics_doc="",
+                primary_workload={"n": 16},
+                scale_workload={"n": 32},
+                primary_label="16",
+                scale_label="32",
+                scale_ratio_name="2x",
+                throughput_unit="M/s",
+                throughput_work_expr="n / 1e6",
+                compile_profile=prof,
+            )
+            # Champion uses unguarded <immintrin.h> + AVX2 -> passes v3/v4, rejected on generic
+            champ_c = tdir / "champ_avx2.c"
+            champ_c.write_text(
+                "#include <stdint.h>\n#include <immintrin.h>\n"
+                "int32_t fb_add_k(const float* x, int32_t n, float* y) {\n"
+                "    if (n < 0 || n > 64) return -1;\n"
+                "    if (n > 0 && (!x || !y)) return -1;\n"
+                "    int32_t i = 0;\n"
+                "    for (; i + 8 <= n; i += 8) {\n"
+                "        __m256 v = _mm256_loadu_ps(x + i);\n"
+                "        _mm256_storeu_ps(y + i, _mm256_add_ps(v, _mm256_set1_ps(1.0f)));\n"
+                "    }\n"
+                "    for (; i < n; ++i) y[i] = x[i] + 1.0f;\n"
+                "    return 0;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            # Stale runner-up #1 compiles on generic, but has a wrong constant (+2.0f instead of +1.0f)!
+            stale_c = tdir / "stale_01.c"
+            stale_c.write_text(
+                "#include <stdint.h>\n"
+                "int32_t fb_add_k(const float* x, int32_t n, float* y) {\n"
+                "    if (n < 0 || n > 64) return -1;\n"
+                "    if (n > 0 && (!x || !y)) return -1;\n"
+                "    for (int32_t i = 0; i < n; ++i) y[i] = x[i] + 2.0f;\n"
+                "    return 0;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            # Clean portable seed #2 compiles on generic AND passes Zone-1 counterexamples!
+            ss01_c = tdir / "ss_01.c"
+            ss01_c.write_text(
+                "#include <stdint.h>\n"
+                "int32_t fb_add_k(const float* x, int32_t n, float* y) {\n"
+                "    if (n < 0 || n > 64) return -1;\n"
+                "    if (n > 0 && (!x || !y)) return -1;\n"
+                "    for (int32_t i = 0; i < n; ++i) y[i] = x[i] + 1.0f;\n"
+                "    return 0;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ces = [
+                {
+                    "id": "ce_9",
+                    "source": "red_team",
+                    "description": "9 items",
+                    "inputs": {"n": 9, "x": {"len": 9, "b64": encode_typed_array([float(i) for i in range(9)], "f32")}},
+                    "expected": {"y": {"len": 9, "b64": encode_typed_array([float(i) + 1.0 for i in range(9)], "f32")}},
+                }
+            ]
+            bdir = tdir / "bundle"
+            res = export_static_library(
+                champ_c,
+                bdir,
+                kspec,
+                fallback_sources=[("stale_01", stale_c), ("ss_01", ss01_c)],
+                counterexamples=ces,
+            )
+            lock_doc = json.loads(res["lockfile"].read_text(encoding="utf-8"))
+            tier_origins = {t["tier"]: t["origin_candidate_id"] for t in lock_doc["tiers"]}
+            self.assertEqual(tier_origins["generic"], "ss_01", "Must skip broken stale_01 and fall back to verified ss_01")
+            self.assertEqual(tier_origins["x86-64-v3"], "champ_avx2")
+            self.assertEqual(tier_origins["x86-64-v4"], "champ_avx2")
+
+            # Simulate building an x86_64 3-tier lockfile on a host that only supports `generic` (like aarch64):
+            gen_only = [get_tier_spec("generic", "x86_64")]
+            with mock.patch("compiler_swarm.portability.default_tiers_for_arch", return_value=gen_only):
+                rebuilt_gen = build_from_lockfile(res["lockfile"], out_dir=tdir / "gen_only_out", verify=True)
+            self.assertEqual([t["tier"] for t in json.loads(rebuilt_gen["lockfile"].read_text(encoding="utf-8"))["tiers"]], ["generic"])
+
+            # Even when only `generic` is built, tampering with locked `x86-64-v4` source MUST still fail SHA-256 integrity!
+            v4_src = bdir / "sources" / "fb_add_k_x86_64_v4.c"
+            v4_src.write_text(v4_src.read_text(encoding="utf-8") + "/* tampered */\n", encoding="utf-8")
+            with mock.patch("compiler_swarm.portability.default_tiers_for_arch", return_value=gen_only):
+                with self.assertRaises(RuntimeError):
+                    build_from_lockfile(res["lockfile"], out_dir=tdir / "gen_tampered_out", verify=False)
+
+    def test_f32_overflow_c_int_bounds_bool_rejection_monotonic_guards_and_patch_blank_lines(self) -> None:
+        # 1. `min_step` without `monotonic` must raise ValueError
+        with self.assertRaises(ValueError):
+            ParamSpec(name="x", kind="buffer", dtype="f32", min_step=0.1)
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            (tdir / "ora.py").write_text(
+                "def strict_ora(x, tag, scale, n):\n    return {'out': 0}\n",
+                encoding="utf-8",
+            )
+            sp_p = tdir / "sp_strict.json"
+            sp_p.write_text(
+                json.dumps(
+                    {
+                        "id": "t_strict_dom",
+                        "title": "Strict Domain Bounds",
+                        "symbol_name": "strict_dom_k",
+                        "quadrant": "TEST",
+                        "domain_tags": [],
+                        "oracle_file": "ora.py",
+                        "oracle_func": "strict_ora",
+                        "semantics_doc": "",
+                        "params": [
+                            {
+                                "name": "x",
+                                "kind": "buffer",
+                                "dtype": "f32",
+                                "direction": "in",
+                                "len_expr": "n",
+                                "monotonic": "nondec",
+                                "require_finite": True,
+                                "domain_check": "deopt",
+                            },
+                            {"name": "tag", "kind": "scalar", "dtype": "i32", "direction": "in"},
+                            {"name": "scale", "kind": "scalar", "dtype": "f32", "direction": "in", "require_finite": True, "domain_check": "deopt"},
+                            {"name": "pre_f32", "kind": "scalar", "dtype": "f32", "direction": "in", "require_finite": True, "domain_check": "precondition"},
+                            {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 2, "max_val": 16, "role": "length"},
+                            {"name": "out", "kind": "scalar", "dtype": "i32", "direction": "out"},
+                        ],
+                        "primary_workload": {"n": 4, "tag": 7, "scale": 1.5, "pre_f32": 1.0},
+                        "scale_workload": {"n": 8, "tag": 7, "scale": 1.5, "pre_f32": 1.0},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            adapter = GenericBenchmarkAdapter.from_json_file(sp_p)
+
+            # `nondec` monotonic buffer with `domain_check="deopt"` MUST generate a monotonic violation guard case!
+            guards = dict(build_auto_guard_cases(adapter.kspec))
+            self.assertTrue(any("violates monotonic=nondec" in k for k in guards), f"Expected nondec guard in {list(guards)}")
+
+            # 1) Precondition `f32` with `require_finite=True` MUST reject `1e100` (overflows binary32 to +inf)
+            self.assertIsNone(adapter.parse_red_team_case({"n": 2, "tag": 1, "scale": 1.0, "pre_f32": 1e100, "x": [0.0, 1.0]}))
+            # 2) Deopt `f32` with `require_finite=True` quantizes `1e100 -> +inf` AND triggers `{"__deopt__": True}` in oracle!
+            deopt_inf_case = adapter.parse_red_team_case({"n": 2, "tag": 1, "scale": 1e100, "pre_f32": 1.0, "x": [0.0, 1.0]})
+            self.assertIsNotNone(deopt_inf_case)
+            assert deopt_inf_case is not None
+            self.assertTrue(math.isinf(deopt_inf_case["scale"]))
+            self.assertEqual(adapter.run_python_oracle(deopt_inf_case), {"__deopt__": True})
+            # Direct `validate_inputs_against_domain` on unquantized `1e100` also catches binary32 overflow!
+            raw_1e100 = dict(deopt_inf_case, scale=1e100)
+            self.assertEqual(adapter.run_python_oracle(raw_1e100), {"__deopt__": True})
+            # 3) Out-of-C-range `i32` (`10**15`) and JSON `bool` (`True`) MUST be rejected
+            self.assertIsNone(adapter.parse_red_team_case({"n": 2, "tag": 10**15, "scale": 1.0, "pre_f32": 1.0, "x": [0.0, 1.0]}))
+            self.assertIsNone(adapter.parse_red_team_case({"n": 2, "tag": True, "scale": 1.0, "pre_f32": 1.0, "x": [0.0, 1.0]}))
+            self.assertIsNotNone(adapter.parse_red_team_case({"n": 2, "tag": -42, "scale": 1.0, "pre_f32": 1.0, "x": [1.0, 1.0]}))
+
+        # 2. `apply_search_replace_blocks` preserves intentional leading blank lines in SEARCH & tolerates trailing spaces on markers
+        base_txt = "int hdr = 1;\n\nint target = 10;\nint tail = 2;\n"
+        patch_with_leading_blank = (
+            "<<<<<<< SEARCH   \n"
+            "\n"
+            "int target = 10;\n"
+            "=======   \n"
+            "int target = 20;\n"
+            ">>>>>>> REPLACE   "
+        )
+        patched_txt, err = apply_search_replace_blocks(base_txt, patch_with_leading_blank)
+        self.assertEqual(err, "")
+        self.assertEqual(patched_txt, "int hdr = 1;\nint target = 20;\nint tail = 2;\n")
 
 
 if __name__ == "__main__":
