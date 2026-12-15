@@ -293,7 +293,7 @@
     ]
   },
   "archive_file": "libmelos_akima_pitch_kernel.a",
-  "archive_sha256": "95a8a6df91bd6f86a4c9741ff4e6159dd69a37a21c8075e6964ebd3a24df55ac",
+  "archive_sha256": "79a274b47dc80c1d8d65ecb49dc7394b94c678d32c0c20c62ece0e8dbb44093a",
   "header_file": "melos_akima_pitch_kernel.h",
   "rust_ffi_file": "melos_akima_pitch_kernel_ffi.rs",
   "dispatch_source": "sources/melos_akima_pitch_kernel_dispatch.c",
@@ -302,9 +302,9 @@
       "tier": "generic",
       "level": 1,
       "c_ident": "generic",
-      "origin_candidate_id": "micro_fix_03",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_akima_pitch_kernel_generic.c",
-      "source_sha256": "0bd65ba24999ba76a0df753bd328541e302b94987c01927b5ea11f8a8c879e72",
+      "source_sha256": "f9efcbd1abe32a5f64bc4f57c913a89f9cc0f65183f69ab90675b89299bd3b10",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -327,20 +327,20 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "f2d81ec1c4b3f631003d994f744cf8929171fc6e6a15ed27c0f9814fcdbe505c",
-      "asm_total_insns": 583,
-      "asm_xmm_insns": 221,
+      "object_sha256": "00edf1584b9ef237dc9e0d8f465da4f942cd0eb263037b394f015e7e3e262c6f",
+      "asm_total_insns": 732,
+      "asm_xmm_insns": 316,
       "asm_ymm_insns": 0,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 87
+      "asm_branch_insns": 102
     },
     {
       "tier": "x86-64-v3",
       "level": 3,
       "c_ident": "x86_64_v3",
-      "origin_candidate_id": "micro_fix_03",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_akima_pitch_kernel_x86_64_v3.c",
-      "source_sha256": "0bd65ba24999ba76a0df753bd328541e302b94987c01927b5ea11f8a8c879e72",
+      "source_sha256": "f9efcbd1abe32a5f64bc4f57c913a89f9cc0f65183f69ab90675b89299bd3b10",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -356,20 +356,20 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "e959d34e0f7b78041d87225fbd4434602e442d5b46795c2f27eae806a214cdbf",
-      "asm_total_insns": 720,
-      "asm_xmm_insns": 206,
-      "asm_ymm_insns": 94,
+      "object_sha256": "279265a165cb9359c4b00ff7755fba4552e4b47f873c9aaa456116c95a3f256b",
+      "asm_total_insns": 2051,
+      "asm_xmm_insns": 529,
+      "asm_ymm_insns": 494,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 102
+      "asm_branch_insns": 317
     },
     {
       "tier": "x86-64-v4",
       "level": 4,
       "c_ident": "x86_64_v4",
-      "origin_candidate_id": "rtfix_06",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_akima_pitch_kernel_x86_64_v4.c",
-      "source_sha256": "e25859ef6de642c9d5fb3fbd2db5e007d3f028169541655cbfe8e12fdaed5e11",
+      "source_sha256": "f9efcbd1abe32a5f64bc4f57c913a89f9cc0f65183f69ab90675b89299bd3b10",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -389,12 +389,12 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "c697002ec9931e845b05f99968db7c90b122be07e65702b0f82a9abc782d1b47",
-      "asm_total_insns": 1721,
-      "asm_xmm_insns": 148,
-      "asm_ymm_insns": 25,
-      "asm_zmm_insns": 504,
-      "asm_branch_insns": 249
+      "object_sha256": "593ca2b58a9c551ef7f1ce844ba193aa343d8d9e296d156fbd5ed03219cde33a",
+      "asm_total_insns": 1983,
+      "asm_xmm_insns": 431,
+      "asm_ymm_insns": 171,
+      "asm_zmm_insns": 233,
+      "asm_branch_insns": 291
     }
   ],
   "zone1_cases_file": "zone1_cases.json",

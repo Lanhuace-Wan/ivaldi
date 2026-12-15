@@ -264,7 +264,7 @@
     ]
   },
   "archive_file": "libmelos_growl_wave_mod_kernel.a",
-  "archive_sha256": "9cf8b04afecddd12ef33008173996cfff6dc8a55d2d3c67d704e5e6ea1c49b1d",
+  "archive_sha256": "7bd30a7da9ce67faa07c53f7be41ab48ffe4f338c1d39289629f0bd34b774d55",
   "header_file": "melos_growl_wave_mod_kernel.h",
   "rust_ffi_file": "melos_growl_wave_mod_kernel_ffi.rs",
   "dispatch_source": "sources/melos_growl_wave_mod_kernel_dispatch.c",
@@ -273,9 +273,9 @@
       "tier": "generic",
       "level": 1,
       "c_ident": "generic",
-      "origin_candidate_id": "ss_01",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_growl_wave_mod_kernel_generic.c",
-      "source_sha256": "6090f0f99007e01e523e24b53e35f7a09d48beb9925d3384355354d4c35bc497",
+      "source_sha256": "3d110690563fe1e9c000f8f228f556ee56481d1c7ab3193add871f52abfa16ba",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -299,20 +299,20 @@
         "-fno-fast-math",
         "-ffp-contract=off"
       ],
-      "object_sha256": "e1c319e2fddc3da67fe8aa010a6135dca96fe279527871ac98f79d964927cc53",
-      "asm_total_insns": 804,
-      "asm_xmm_insns": 317,
+      "object_sha256": "a6d48fc4c43fc6f1cc466014ee9cad7a3c563290e87ed2602545dc790d83ea95",
+      "asm_total_insns": 842,
+      "asm_xmm_insns": 366,
       "asm_ymm_insns": 0,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 114
+      "asm_branch_insns": 112
     },
     {
       "tier": "x86-64-v3",
       "level": 3,
       "c_ident": "x86_64_v3",
-      "origin_candidate_id": "ss_01",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_growl_wave_mod_kernel_x86_64_v3.c",
-      "source_sha256": "6090f0f99007e01e523e24b53e35f7a09d48beb9925d3384355354d4c35bc497",
+      "source_sha256": "3d110690563fe1e9c000f8f228f556ee56481d1c7ab3193add871f52abfa16ba",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -328,20 +328,20 @@
         "-fno-fast-math",
         "-mfma"
       ],
-      "object_sha256": "bf5892e65da9d7f768556a6e6fdc209fefa0a87aa4cb08d607f6d1de0b3e3df0",
-      "asm_total_insns": 950,
-      "asm_xmm_insns": 361,
-      "asm_ymm_insns": 25,
+      "object_sha256": "8f682bfb20cdbcf3e65838e7eba04a4371e3a6f57accbc5b991842b0a348c90f",
+      "asm_total_insns": 3435,
+      "asm_xmm_insns": 1449,
+      "asm_ymm_insns": 529,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 141
+      "asm_branch_insns": 299
     },
     {
       "tier": "x86-64-v4",
       "level": 4,
       "c_ident": "x86_64_v4",
-      "origin_candidate_id": "reent_07",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_growl_wave_mod_kernel_x86_64_v4.c",
-      "source_sha256": "b153b96e7d14a05bb8b1339356f6f527643fb42bed620ca77b2e366cb8e7db55",
+      "source_sha256": "3d110690563fe1e9c000f8f228f556ee56481d1c7ab3193add871f52abfa16ba",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -361,12 +361,12 @@
         "-fno-fast-math",
         "-mfma"
       ],
-      "object_sha256": "bc0358444ea0a82507c62b964af3f4fd3a2c7efda4d9a424e03ce4d8ccd332d0",
-      "asm_total_insns": 3315,
-      "asm_xmm_insns": 1240,
-      "asm_ymm_insns": 238,
-      "asm_zmm_insns": 370,
-      "asm_branch_insns": 283
+      "object_sha256": "0f57139d2cfa5276e2376068517d8fb6668c4e259ebdf265c29e426a025ac387",
+      "asm_total_insns": 3387,
+      "asm_xmm_insns": 1267,
+      "asm_ymm_insns": 264,
+      "asm_zmm_insns": 357,
+      "asm_branch_insns": 300
     }
   ],
   "zone1_cases_file": "zone1_cases.json",

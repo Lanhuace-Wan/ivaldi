@@ -696,7 +696,7 @@
     ]
   },
   "archive_file": "libmelos_lufs_kweight_kernel.a",
-  "archive_sha256": "c264497e804530b2924a7ebb9c89ab129b7a64b28dc95fb62b01c929675b9999",
+  "archive_sha256": "62534043795410647bbdb707172718801e2a74fd20b8c9cec201cf89175178a8",
   "header_file": "melos_lufs_kweight_kernel.h",
   "rust_ffi_file": "melos_lufs_kweight_kernel_ffi.rs",
   "dispatch_source": "sources/melos_lufs_kweight_kernel_dispatch.c",
@@ -705,9 +705,9 @@
       "tier": "generic",
       "level": 1,
       "c_ident": "generic",
-      "origin_candidate_id": "ss_01",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_lufs_kweight_kernel_generic.c",
-      "source_sha256": "3120d30812566a938197ad7cc475e00d95ab5b400e7750b0df145c8818aaf557",
+      "source_sha256": "1289369d6e004b4a6b7fc72b90a72f5d37a3eb786adda4c1aa56023dc46639be",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -730,20 +730,20 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "9ef501e142d727705d6397cbd161a08d441b184a44b8c078782de34454b60929",
-      "asm_total_insns": 529,
-      "asm_xmm_insns": 202,
+      "object_sha256": "debdcef0285a348c7798470c44caf7331af3f1ff6176ba175c42854d2ecf9bb1",
+      "asm_total_insns": 1563,
+      "asm_xmm_insns": 766,
       "asm_ymm_insns": 0,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 78
+      "asm_branch_insns": 158
     },
     {
       "tier": "x86-64-v3",
       "level": 3,
       "c_ident": "x86_64_v3",
-      "origin_candidate_id": "ss_01",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_lufs_kweight_kernel_x86_64_v3.c",
-      "source_sha256": "3120d30812566a938197ad7cc475e00d95ab5b400e7750b0df145c8818aaf557",
+      "source_sha256": "1289369d6e004b4a6b7fc72b90a72f5d37a3eb786adda4c1aa56023dc46639be",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -759,20 +759,20 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "e704b0fa897795900b48e2cffb90933aefbf08310cee84fd95d1b77e37d75290",
-      "asm_total_insns": 525,
-      "asm_xmm_insns": 173,
-      "asm_ymm_insns": 7,
+      "object_sha256": "370fefbd52b9cf70bb57f7522d9ad66d3790e5a1e12d7c5ec7ad6723a31487f1",
+      "asm_total_insns": 1705,
+      "asm_xmm_insns": 579,
+      "asm_ymm_insns": 259,
       "asm_zmm_insns": 0,
-      "asm_branch_insns": 83
+      "asm_branch_insns": 171
     },
     {
       "tier": "x86-64-v4",
       "level": 4,
       "c_ident": "x86_64_v4",
-      "origin_candidate_id": "simd_03",
+      "origin_candidate_id": "portable_multi_isa",
       "source_relpath": "sources/melos_lufs_kweight_kernel_x86_64_v4.c",
-      "source_sha256": "da698403189426fea81ba3fc4c95e50796c235cf22ef529795a07b4bb02016fe",
+      "source_sha256": "1289369d6e004b4a6b7fc72b90a72f5d37a3eb786adda4c1aa56023dc46639be",
       "clang_flags": [
         "-O3",
         "-fno-ident",
@@ -792,7 +792,7 @@
         "-ffp-contract=fast",
         "-fno-math-errno"
       ],
-      "object_sha256": "d1bf397a507f1af67ea578466fcb56ff8c1de689736e9e3cb095f99747bdcb1b",
+      "object_sha256": "1372a5d0892e61fbc70bef30ba3fd993c31cc1a8974fb6b06dca0a93a3ce9888",
       "asm_total_insns": 1608,
       "asm_xmm_insns": 489,
       "asm_ymm_insns": 79,
