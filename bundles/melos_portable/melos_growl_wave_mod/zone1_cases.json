@@ -1,0 +1,1104 @@
+[
+  {
+    "description": "Auto SIMD tail/edge length n=0",
+    "expected": {
+      "out_audio": {
+        "b64": "",
+        "len": 0
+      }
+    },
+    "id": "auto_len_0",
+    "inputs": {
+      "audio": {
+        "b64": "",
+        "len": 0
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 0,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=1",
+    "expected": {
+      "out_audio": {
+        "b64": "k3qFPg==",
+        "len": 1
+      }
+    },
+    "id": "auto_len_1",
+    "inputs": {
+      "audio": {
+        "b64": "k3qFPg==",
+        "len": 1
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 1,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=2",
+    "expected": {
+      "out_audio": {
+        "b64": "xbluPgSWhD4=",
+        "len": 2
+      }
+    },
+    "id": "auto_len_2",
+    "inputs": {
+      "audio": {
+        "b64": "xbluPgSWhD4=",
+        "len": 2
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 2,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=3",
+    "expected": {
+      "out_audio": {
+        "b64": "7U5sPhJzgT4A86Q+",
+        "len": 3
+      }
+    },
+    "id": "auto_len_3",
+    "inputs": {
+      "audio": {
+        "b64": "7U5sPhJzgT4A86Q+",
+        "len": 3
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 3,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=7",
+    "expected": {
+      "out_audio": {
+        "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg==",
+        "len": 7
+      }
+    },
+    "id": "auto_len_7",
+    "inputs": {
+      "audio": {
+        "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg==",
+        "len": 7
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 7,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=8",
+    "expected": {
+      "out_audio": {
+        "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4=",
+        "len": 8
+      }
+    },
+    "id": "auto_len_8",
+    "inputs": {
+      "audio": {
+        "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4=",
+        "len": 8
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 8,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=15",
+    "expected": {
+      "out_audio": {
+        "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvjP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+",
+        "len": 15
+      }
+    },
+    "id": "auto_len_15",
+    "inputs": {
+      "audio": {
+        "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvfP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+",
+        "len": 15
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 15,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=16",
+    "expected": {
+      "out_audio": {
+        "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg==",
+        "len": 16
+      }
+    },
+    "id": "auto_len_16",
+    "inputs": {
+      "audio": {
+        "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg==",
+        "len": 16
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 16,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=17",
+    "expected": {
+      "out_audio": {
+        "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9fTek+KxTjPoqc3T4=",
+        "len": 17
+      }
+    },
+    "id": "auto_len_17",
+    "inputs": {
+      "audio": {
+        "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9eTek+KxTjPoqc3T4=",
+        "len": 17
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 17,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=31",
+    "expected": {
+      "out_audio": {
+        "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6IwOA+8uv9PsJQ8z6xl+s+ejzrPv3X1D5nG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9mHfPi00zT6A2sQ+RlrDPg==",
+        "len": 31
+      }
+    },
+    "id": "auto_len_31",
+    "inputs": {
+      "audio": {
+        "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6HwOA+8ev9PsJQ8z6xl+s+eTzrPvzX1D5oG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9WHfPi00zT5/2sQ+RVrDPg==",
+        "len": 31
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 31,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=32",
+    "expected": {
+      "out_audio": {
+        "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5cmNA+LC/3PmSD6z6O2e4+MScFPzTj9T5iAOA+0SbwPomM/T6YtOY+wP/UPmT56D5+4eY++cjVPqL15z56Gsg+eWbXPhh66T632us+HmHfPmIg6T64Fds+G2i/Pm+YzD4=",
+        "len": 32
+      }
+    },
+    "id": "auto_len_32",
+    "inputs": {
+      "audio": {
+        "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5bmNA+LS/3PmSD6z6O2e4+MScFPzTj9T5hAOA+0CbwPoqM/T6ZtOY+wP/UPmX56D5+4eY++sjVPqH15z57Gsg+eWbXPhl66T632us+H2HfPmEg6T65Fds+HGi/PnCYzD4=",
+        "len": 32
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 32,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=33",
+    "expected": {
+      "out_audio": {
+        "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmhtxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhjH5j4RqNs+dv7FPriX3z7Oq70+F/DmPjD1wT7a6uE+BOnmPocbvT4/Otw+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_33",
+    "inputs": {
+      "audio": {
+        "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmltxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhfH5j4RqNs+df7FPriX3z7Pq70+FvDmPjH1wT7b6uE+BOnmPocbvT4/Otw+",
+        "len": 33
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 33,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=63",
+    "expected": {
+      "out_audio": {
+        "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv+O6D4SW9w+TnzwPg48+z4HTOc+xqDNPhZs5D4MTtw+ahPJPsA14D670+s+JlPiPtrJ5j62oeM+8jjkPtyS0D4qVsM+3YbTPh75zj5qdMk+DEjyPuxc9D51WvE+fGP2Pjvt6z6yQgE/zrn4Pqun9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z56Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5axmQ+",
+        "len": 63
+      }
+    },
+    "id": "auto_len_63",
+    "inputs": {
+      "audio": {
+        "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv6O6D4SW9w+TXzwPg08+z4GTOc+x6DNPhZs5D4MTtw+aRPJPr814D660+s+J1PiPtrJ5j61oeM+8jjkPt2S0D4rVsM+3obTPh75zj5rdMk+DUjyPu1c9D51WvE+fGP2Pjzt6z6yQgE/z7n4Pqqn9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z55Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5ZxmQ+",
+        "len": 63
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 63,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=64",
+    "expected": {
+      "out_audio": {
+        "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5AcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPmzc4D6EB+M+toH3PiM91j7Qffs+rs7XPrkt9D6zMOY+HNvHPhJD3T5FyMw+8EDMPop85T48J84+aUraPigDuj5yCNs+grrcPiWXzD7UWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg==",
+        "len": 64
+      }
+    },
+    "id": "auto_len_64",
+    "inputs": {
+      "audio": {
+        "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5BcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPm3c4D6EB+M+toH3PiI91j7Qffs+rc7XPrkt9D60MOY+HNvHPhND3T5EyMw+8EDMPot85T49J84+aUraPikDuj5yCNs+g7rcPiWXzD7TWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg==",
+        "len": 64
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 64,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=65",
+    "expected": {
+      "out_audio": {
+        "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Xm/0+omnkPnK8AT9+weY+fgriPje49T5EL9c++kv2PheRxj6fus4+VhvePoIizT7qXM4+6c+4Pqbd5z4shd4+nhXiPjNtvz4fxNU+7y/RPuHrwT4nvMk+RDndPryOyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7YoYw+S49FPhiJSj4=",
+        "len": 65
+      }
+    },
+    "id": "auto_len_65",
+    "inputs": {
+      "audio": {
+        "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Ym/0+omnkPnK8AT99weY+fgriPje49T5DL9c++Uv2PhiRxj6eus4+VxvePoIizT7qXM4+6c+4Pqfd5z4shd4+nhXiPjNtvz4gxNU+7y/RPuHrwT4nvMk+QzndPr2OyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7XoYw+So9FPheJSj4=",
+        "len": 65
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 65,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n=129",
+    "expected": {
+      "out_audio": {
+        "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+qI94+vM7sPmt47z5j6Og+Bv3hPuv+7j4DcNY+5grTPoQWxj5IzN8+gDTtPhAn2T68Mrw+jNvMPhBa1D7uX+E+poDTPtzcxz52SsI+qRrqPiW3wT5Jecg+B4zdPkJ04T7GNd4+wqvOPjuK3T6IqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/IniPh+YtT4AC6A+i/msPgQmpT7ycoY+UpqBPqIROT5krGQ++O3+PQ0eHz4qjVc9o1BwPaMKiT3wPwu7UiJaPR6dM71LaZm9gG2Uu75vtb2O30C9nJ54vaQbuL0cqKG9JHWRvbLwsb2eT8C9zPQZvUibXr2gT3m8gBW1PMgyAr0A8Oy4oNlEPJCtmT1CMuA9YjcCPjyH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Z4Fc+iedFPiBLYz6cGmQ+lM0PPhzoIj6IIwc+2H78PRh3tj20+IY9oHzPPKBmYb2kXCm9bB/FvSy38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+",
+        "len": 129
+      }
+    },
+    "id": "auto_len_129",
+    "inputs": {
+      "audio": {
+        "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+pI94+u87sPmt47z5j6Og+B/3hPur+7j4CcNY+5grTPoUWxj5HzN8+fzTtPhAn2T67Mrw+jNvMPhFa1D7uX+E+poDTPtzcxz53SsI+qRrqPiS3wT5Jecg+BozdPkJ04T7GNd4+wqvOPjuK3T6JqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/YniPh+YtT4AC6A+i/msPgQmpT7ycoY+U5qBPqIROT5krGQ+9+3+PQ0eHz4pjVc9o1BwPaMKiT3sPwu7UiJaPR6dM71LaZm9gm2Uu71vtb2N30C9mp54vaUbuL0cqKG9JHWRvbPwsb2fT8C9zfQZvUubXr2aT3m8hxW1PMcyAr057uy4oNlEPJCtmT1CMuA9YjcCPjuH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Y4Fc+iedFPiFLYz6bGmQ+k80PPhzoIj6JIwc+1378PRp3tj2y+IY9mHzPPKBmYb2lXCm9bB/FvSu38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=zeros",
+    "expected": {
+      "out_audio": {
+        "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_zeros",
+    "inputs": {
+      "audio": {
+        "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=impulse",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_impulse",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=fullscale_step",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_fullscale_step",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=subnormal",
+    "expected": {
+      "out_audio": {
+        "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_subnormal",
+    "inputs": {
+      "audio": {
+        "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=harmonic",
+    "expected": {
+      "out_audio": {
+        "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Qmu4+PDb3PiEa2T4I9vM+23juPmys3z6sc/Y+8vfMPtq/xz555MY+qADrPsuX1D5S18Y+qEzWPoR7xz4cC9I+vgbcPtapxT4dAdM+2ZXPPg3WzT5rV90+yBfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6O+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2ldIg8hzk+Pb+sVzx+d2O9fjMovRhYwb0Iqbu9hOEAvR0XvL32w6C9lJIdvQDrmb2sHom9yGOVvDwyXL2A+Bq7IEJSvRDvjbzAqN87SF+APdCiBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+QJ4rPhQOPT6Myjo+kfEKPvxcOD6IhbY9fgyJPXB4tDwg8yk9/OxwPSCQtzvY2Va9HHlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_harmonic",
+    "inputs": {
+      "audio": {
+        "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Rmu4+PTb3PiAa2T4J9vM+23juPmus3z6sc/Y+8vfMPtu/xz555MY+pwDrPsuX1D5R18Y+qEzWPoN7xz4bC9I+vgbcPtepxT4dAdM+2pXPPgzWzT5rV90+xxfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6N+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2kdIg8hzk+Pb+sVzx+d2O9fzMovRhYwb0Jqbu9heEAvR0XvL33w6C9lZIdvf/qmb2rHom9zmOVvDwyXL1/+Bq7H0JSvQnvjbzGqN87SF+APc6iBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+P54rPhQOPT6Myjo+kPEKPvtcOD6IhbY9fwyJPXJ4tDwe8yk9++xwPRKQtzvZ2Va9HnlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+",
+        "len": 129
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 129,
+      "sample_rate": 44100,
+      "strength": 0.6
+    },
+    "source": "seed"
+  },
+  {
+    "description": "strength=0.0 exact passthrough",
+    "expected": {
+      "out_audio": {
+        "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD7fC74+yeXaPqo86z69v8I+YNDtPvIW3z4vIOI+elfmPqZA8z7xngM/XicCP8sn/j6P3gg/LxIKP2yI6D7g/+0+ML73Pt0o6z4aYwY/Klb5Pq/3+j4yWNk+FlTVPqjG6z4JJNY+cMfMPq1nwT5hJq4+4J+uPvcXnT4YNHY+WFpiPnyfaD4=",
+        "len": 65
+      }
+    },
+    "id": "zero_strength_bypass",
+    "inputs": {
+      "audio": {
+        "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD7fC74+yeXaPqo86z69v8I+YNDtPvIW3z4vIOI+elfmPqZA8z7xngM/XicCP8sn/j6P3gg/LxIKP2yI6D7g/+0+ML73Pt0o6z4aYwY/Klb5Pq/3+j4yWNk+FlTVPqjG6z4JJNY+cMfMPq1nwT5hJq4+4J+uPvcXnT4YNHY+WFpiPnyfaD4=",
+        "len": 65
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 65,
+      "sample_rate": 44100,
+      "strength": 0.0
+    },
+    "source": "seed"
+  },
+  {
+    "description": "n=100 skips hp2_sos drift filter",
+    "expected": {
+      "out_audio": {
+        "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OC7ZPl45+T7CDdU+XMXnPrVYAD9ulPs+klzQPhDE2D51f/A+Up7UPgywuz4e0OY+pi3QPogYxz7ASuI+rYHbPlgD4j5CRMA+1GbPPu1lwT5uk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD4Aabs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPlY+Rz4CDzs+dR/2PTKcND5WYKk94k1EPYQIoT2co5s9SUhIvOZtLL04p1y8fOIZvTL4OL08UvS8sc+lvarvor060a69ADAqvSzua73wqLG9ABBNOYhPn73Alce7+CX0PECui7yQlV49gLmaPC511T3KgJs9M2wTPs12tz2mYzE+hhBXPvw2SD7yNSk+8sSDPg==",
+        "len": 100
+      }
+    },
+    "id": "boundary_n100_no_hp2",
+    "inputs": {
+      "audio": {
+        "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OS7ZPl45+T7BDdU+XMXnPrVYAD9tlPs+kVzQPhHE2D50f/A+Up7UPgywuz4e0OY+pi3QPokYxz6/SuI+rYHbPlkD4j5BRMA+02bPPu5lwT5tk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD7/aLs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPlc+Rz4CDzs+dh/2PTKcND5XYKk94U1EPYQIoT2co5s9SUhIvOZtLL05p1y8fOIZvTL4OL06UvS8ss+lvavvor060a69AjAqvSrua73vqLG9QhNNOYZPn72hlce79iX0PECui7yOlV49fbmaPC511T3KgJs9M2wTPs12tz2mYzE+hhBXPvw2SD7yNSk+8sSDPg==",
+        "len": 100
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 100,
+      "sample_rate": 44100,
+      "strength": 0.8
+    },
+    "source": "seed"
+  },
+  {
+    "description": "n=101 activates hp2_sos drift filter",
+    "expected": {
+      "out_audio": {
+        "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6S9+4+tvr/PhTM2z5x8us+Tm/5PjKd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D7/xbg+bnu5Ptg01D43bbg+ebG4PmI74T7Icbw+zCW/Pjiy0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Po8DAD9g+wA/R9naPsKq9z53GgU/QpzkPuZP6j5EQ/Q+VNEGPw3C+D5S7e4+cmnjPoT+3D5bsu8+5/X0PmzC1T6UMtw+xLXBPoAVwT68d5w+RRWrPs2fjT6JLp0+F6+JPkQlLz5Q3mE+CjMMPuXP4z05MQA+Rp2OPRezPz26MJO851mdPDCLV7tRIvq8fidnvTt8zr2gI5+9mo7QvUP/yb20pd+9bgLevWSSf73kfUu9YvKEvWR3C72APSM8nPcGvVC5ZryIVwk9KDIpPQxC9z2wMHs9xJX6PRyY4D3GDBk+pAlVPn6uUj4AOng+4veGPgwWgT4=",
+        "len": 101
+      }
+    },
+    "id": "boundary_n101_with_hp2",
+    "inputs": {
+      "audio": {
+        "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6T9+4+t/r/PhTM2z5w8us+TW/5PjOd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D4Axrg+bnu5Ptg01D42bbg+eLG4PmI74T7Jcbw+zCW/Pjey0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Po8DAD9g+wA/R9naPsKq9z53GgU/QpzkPuZP6j5EQ/Q+VNEGPw3C+D5S7e4+cmnjPoT+3D5bsu8+5/X0PmzC1T6UMtw+xLXBPoAVwT68d5w+RRWrPs2fjT6JLp0+F6+JPkMlLz5Q3mE+CzMMPuXP4z05MQA+Rp2OPRazPz26MJO851mdPC2LV7tQIvq8fidnvTt8zr2gI5+9mo7QvUP/yb21pd+9bQLevWaSf73kfUu9YfKEvWF3C71wPSM8nfcGvVG5ZryKVwk9KjIpPQtC9z2wMHs9w5X6PRyY4D3GDBk+pAlVPn6uUj4AOng+4veGPgwWgT4=",
+        "len": 101
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 101,
+      "sample_rate": 44100,
+      "strength": 0.8
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Maximum vibrato strength=1.5 boundary gather clamping",
+    "expected": {
+      "out_audio": {
+        "b64": "eU1yPolVlD4SU6I+u6esPoYcyz6kbdg+67S3PmAL7j66+8g+4CXZPtGp7D5dwAE/38TXPoOW/z5L0Pw+0L7aPmCXAT8eK+Y+fG32Ptvm5T6Nv/o+drTHPj6a6T5ymOw++tS/PlMg5D6yxeg+DtzSPvgV2j7sibw+Oq7APkZX0z48FLk+EZrZPvli2T5gjM4+YpDdPlhQzD51des+bb3xPr+C8j5MDgE/8arwPjvc4j6J8OY+y2jyPtsLCD8KA+U+aUQFP4W04j6n4v0+63P1PmVy3j5wMfQ+o07ePosb2z6Wges+JEfTPih8pj5o3sg+ieSvPvVmpj7ukYo+mpmCPlTSPz45lmE+aF8aPltSEz6SD/Y9GHisPSgHHz2IBjc90MytPPzDuLtAB3Q7xGC0vJoHsL2qgnG94eG0vXPzxL3Zicm9SF0WvRjSmbzgbcK8oAhEvKSkPr1IQ3m9YC3/u4ARvbwwD8U82DBTPdi/JT2ygg8+H4QPPraUxD1G3989wlgaPhByPj6/4ns+SOZZPhYRhz4Tgmo+uG2IPt2BVD6ChnA+lVZhPqhihD6KBjo+UW9VPoIRMz5GZBo+Pgr0PYbsET4EAKY9eMLrPd4+yz1Qfo08sLhMPbCnAr1cMCu9LMi6vZrBjb08Jy++QbDyvVqFOL5ufE++btdFvm7jhL6/mqm+wq+ivsvSqr4w2cO+FSOZvhuztL7oZaO+PNWvvgWO177bVb2+joXXvpGkxL4tMsi+avKxvs1f1b6iNcO+Msi5viaOwb4BSuC+LBLAvgjUur7Ctty+8QDLvnS04b5a0tW+ynbTvghK9r51xdS+0OLbvkWl4L4YoAq/oXj/vhXGAr978gy/Y04ZvwtSF78Schu/m7ogv/r6Lb8K0y2/mZ0cv4KyI787EjC/y/ckvwItLb91Kyu/NJUxv8YlN7+CvyS/MGIpv4gtIL9UFSa/oa8ev4b7Cr8Kwxi/MrUMv2T06r5O7vK+Ks/bvj5bs76Eb6u+5iWPvuLLgL6a4xa+Pc4DvpgSuL3g2/G8QLFlPHxPjj0+6sU9PcMiPmSsTT5XGnY+wQphPlFJij6iZp4+zYmvPlRm0T5Ui7k+jCrYPlWO3T7+PuA+fiHzPsKx7j4UzPE+vwzmPqEE3T7tX+E+0CHdPjzSAT829do+boHRPpAu3z5FIvs++B/JPkN+1D629s4+iLLZPr9+yD6lRro+sBe5PkwE5T6zlME+eMDHPr7t2T7Tesw+2BPRPhcd3z6m7d8+5qrpPpUl7D58F94+Rd3pPn5Z2T46Ff4+nC79PskQCD+givc+/2EHP0qM/T7WOf0+RMcIP2mHAz8uT/8+wxTePm3DAD86l/E+mPnhPhh/0z4=",
+        "len": 257
+      }
+    },
+    "id": "high_strength_clamp",
+    "inputs": {
+      "audio": {
+        "b64": "eU1yPolVlD4SU6I+u6esPoYcyz6kbdg+67S3PmAL7j66+8g+4CXZPtGp7D5dwAE/38TXPoOW/z5M0Pw+0b7aPmCXAT8eK+Y+fG32Ptvm5T6Nv/o+dbTHPj6a6T5zmOw++tS/PlQg5D6yxeg+DtzSPvkV2j7sibw+O67APkdX0z48FLk+EJrZPvhi2T5hjM4+YpDdPlhQzD51des+bb3xPr+C8j5MDgE/8arwPjvc4j6J8OY+y2jyPtsLCD8KA+U+aUQFP4W04j6n4v0+63P1PmVy3j5wMfQ+o07ePosb2z6Wges+JEfTPih8pj5o3sg+ieSvPvVmpj7ukYo+mpmCPlPSPz45lmE+aF8aPltSEz6TD/Y9GHisPScHHz2IBjc90MytPPzDuLs/B3Q7xGC0vJoHsL2ognG94eG0vXLzxL3aicm9SF0WvRjSmbzdbcK8pwhEvKSkPr1IQ3m9aS3/u38RvbwzD8U82DBTPdm/JT2ygg8+H4QPPraUxD1G3989wlgaPhByPj6/4ns+SOZZPhYRhz4Tgmo+uG2IPt2BVD6ChnA+lVZhPqhihD6LBjo+UW9VPoIRMz5GZBo+PAr0PYbsET4CAKY9ecLrPd8+yz1Mfo08s7hMPbCnAr1bMCu9K8i6vZvBjb08Jy++QbDyvVqFOL5ufE++btdFvm7jhL6/mqm+wq+ivsvSqr4w2cO+FSOZvhuztL7oZaO+PNWvvgWO177bVb2+joXXvpGkxL4tMsi+avKxvs1f1b6iNcO+Msi5viWOwb4BSuC+LBLAvgfUur7Ctty+8QDLvnO04b5a0tW+ynbTvgdK9r50xdS+z+LbvkSl4L4YoAq/oXj/vhXGAr978gy/Y04ZvwtSF78Schu/m7ogv/r6Lb8K0y2/mZ0cv4KyI787EjC/y/ckvwItLb91Kyu/NJUxv8YlN7+CvyS/MGIpv4gtIL9UFSa/oa8ev4X7Cr8Kwxi/MrUMv2T06r5O7vK+K8/bvj5bs76Eb6u+5yWPvuLLgL6a4xa+Pc4DvpYSuL3g2/G8ObFlPHxPjj0+6sU9PcMiPmSsTT5XGnY+wQphPlFJij6iZp4+zYmvPlRm0T5Ti7k+jCrYPlWO3T7/PuA+fiHzPsKx7j4UzPE+wAzmPqEE3T7sX+E+0CHdPj3SAT839do+boHRPpAu3z5EIvs++R/JPkR+1D639s4+iLLZPr5+yD6lRro+sRe5Pk0E5T6zlME+eMDHPr3t2T7Tesw+2BPRPhcd3z6n7d8+5qrpPpUl7D57F94+Rd3pPn5Z2T46Ff4+nC79PskQCD+givc+/2EHP0qM/T7WOf0+RMcIP2mHAz8uT/8+wxTePm3DAD86l/E+mPnhPhh/0z4=",
+        "len": 257
+      },
+      "hp2_sos": {
+        "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/",
+        "len": 12
+      },
+      "lfo_freq": 80.0,
+      "n": 257,
+      "sample_rate": 44100,
+      "strength": 1.5
+    },
+    "source": "seed"
+  },
+  {
+    "description": "[NaN propagation in block path] Same overflow, but a2=-1. Y becomes +Inf without forming NaN. The scalar clamp handles Inf correctly, so the",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "len": 104
+      }
+    },
+    "id": "red_simd_03_1",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "len": 104
+      },
+      "hp2_sos": {
+        "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAGr4wAAAAAAAAPC/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 104,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Marginally unstable, high-gain hp4 vs block-8 Toeplitz rounding] Pole at 1.05 with b0=100 keeps h[k] below 1e6, so the block path is taken.",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw==",
+        "len": 40
+      }
+    },
+    "id": "red_simd_03_3",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw==",
+        "len": 40
+      },
+      "hp2_sos": {
+        "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "AAAAAAAAWUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/NzMzMzMzwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA",
+        "len": 12
+      },
+      "lfo_freq": 5.0,
+      "n": 40,
+      "sample_rate": 48000,
+      "strength": 1.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Non-normalized a0 convention] a0=2 in both sections. The kernel divides every coefficient by a0. If the reference DF-IIT does not normalize",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAAAAAAIC/AAAAAAAAgD8AAAAAAACAvwAAAAAAAAA/AAAAAAAAAL8AAAAAAACAPgAAAAAAAIC+AAAAAA==",
+        "len": 16
+      }
+    },
+    "id": "red_simd_03_5",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAAAAAAIC/AAAAAAAAgD8AAAAAAACAvwAAAAAAAAA/AAAAAAAAAL8AAAAAAACAPgAAAAAAAIC+AAAAAA==",
+        "len": 16
+      },
+      "hp2_sos": {
+        "b64": "ya8fYoOl/z/Jrx9ig6UPwMmvH2KDpf8/AAAAAAAAAEClIqFvA6UPwCAW3qMGTP8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "zczMzMzM/D/NzMzMzMwMwM3MzMzMzPw/AAAAAAAAAEB7FK5H4XoMwJqZmZmZmfk/AAAAAAAAAEAAAAAAAAAQwAAAAAAAAABAAAAAAAAAAEBmZmZmZmYOwB+F61G4Hv0/",
+        "len": 12
+      },
+      "lfo_freq": 250.0,
+      "n": 16,
+      "sample_rate": 16000,
+      "strength": 1.5
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[f32 step rounding trap] step=(float)(2*441/44100)=0.0199999996f. In float, 50*step rounds to exactly 1.0f, giving bit=1. In double it is 0.",
+    "expected": {
+      "out_audio": {
+        "b64": "ZARJP5TNLb8KRNU+V66Rvk8+ez0waLY9rsqPvhKF4j5FLRy/WsFGPxYgWL+GiDM/3aEJv7V8zz6kwn2+9tT7PbTz1Twz7xS+AemRPg/JzL7BjAc/cgUkv7OgQj+aaUy/Q1sxP7xbFr/MpPg+5AXHvjIulT7TGU++6ozgPfDy4by9cXW9aNsKPs/yXr5qQpM+6nG6vpmG2z7ayv++tTAPPzjbH7/6/C0/yzI9v7g7Sj/pA1i/p1VjP1rbV79PI0w/F6hBvy0/Nz+bGDW/0WK2PhDwS7zMn6a+4wwoPxgZML8uJr0+2CdqvTGhfr7YeAw/HZlXvw+XJj8Zs7y+q8a+PXKtNT5H2OG+2EYzP6BGN78nS/A+HjJovoD9D7yBVnY+2D3uvmPALz/DA2G/TX4rP6ue7b6+wYc+kwiOvVo+9b2Pjpw+wnf4vuJpKT9e+1S/b7grP9IYAr/K+LM+4qNKvpRgTD0GgsI9CydwvjPkvT7fkQC/flshP+PwQL8Uq18/OoRKv3XiLT+ZIhK/4MzuPnevQr8=",
+        "len": 101
+      }
+    },
+    "id": "red_simd_03_6",
+    "inputs": {
+      "audio": {
+        "b64": "AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8=",
+        "len": 101
+      },
+      "hp2_sos": {
+        "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "zczMzMzM7D/NzMzMzMz8v83MzMzMzOw/AAAAAAAA8D97FK5H4Xr8v5qZmZmZmek/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D9mZmZmZmb+vx+F61G4Hu0/",
+        "len": 12
+      },
+      "lfo_freq": 441.0,
+      "n": 101,
+      "sample_rate": 44100,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[n=1 degenerate case] max_idx=0, so i0 is always 0. Sentinel band[1]=band[0] is written into scratch. check_audio_finite uses a masked load ",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPw==",
+        "len": 1
+      }
+    },
+    "id": "red_simd_03_7",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPw==",
+        "len": 1
+      },
+      "hp2_sos": {
+        "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "zczMzMzM7D/NzMzMzMz8v83MzMzMzOw/AAAAAAAA8D97FK5H4Xr8v5qZmZmZmek/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D9mZmZmZmb+vx+F61G4Hu0/",
+        "len": 12
+      },
+      "lfo_freq": 1.0,
+      "n": 1,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n==0 early return must happen after all scalar and SOS guards and must touch no buffers. Valid params with an empty audio buffer: expect 0.",
+    "expected": {
+      "out_audio": {
+        "b64": "",
+        "len": 0
+      }
+    },
+    "id": "red_xover_06_0",
+    "inputs": {
+      "audio": {
+        "b64": "",
+        "len": 0
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 5.0,
+      "n": 0,
+      "sample_rate": 44100,
+      "strength": 1.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=1: max_idx=0, so idx is always clamped to 0 and band[1] sentinel = band[0]. The pass-3 tail mask is k=1. Must not read band[1] past scratc",
+    "expected": {
+      "out_audio": {
+        "b64": "AAAAPw==",
+        "len": 1
+      }
+    },
+    "id": "red_xover_06_1",
+    "inputs": {
+      "audio": {
+        "b64": "AAAAPw==",
+        "len": 1
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 1,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=2 full-scale step on the n<=100 scalar drift path. idx is clamped to n-1=1, so frac must be 0 and the read hits the band[2] sentinel.",
+    "expected": {
+      "out_audio": {
+        "b64": "AACAPwAAgL8=",
+        "len": 2
+      }
+    },
+    "id": "red_xover_06_2",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgL8=",
+        "len": 2
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 2,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=7 (<16) forces the scalar hp4 path (stable requires n>=16) and the 7-lane masked pass-3 tail. step=0.25 is exact, so bit flips land at i=4",
+    "expected": {
+      "out_audio": {
+        "b64": "D8WgPwImjL8bEkQ/cSQPvyttXT9+fZ6/uFSFPw==",
+        "len": 7
+      }
+    },
+    "id": "red_xover_06_3",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPw==",
+        "len": 7
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 7,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=15 subnormal f32 input (1e-38, 1e-45 denormals). The exp-mask finite check must not flag denormals, and the f64 filter with sq_orig ~1e-76",
+    "expected": {
+      "out_audio": {
+        "b64": "7uNsAO7jbIABAAAAAQAAgO7jbADu42yAAQAAAAEAAIDu42wA7uNsgAEAAAABAACA7uNsAO7jbIABAAAA",
+        "len": 15
+      }
+    },
+    "id": "red_xover_06_4",
+    "inputs": {
+      "audio": {
+        "b64": "7uNsAO7jbIABAAAAAQAAgO7jbADu42yAAQAAAAEAAIDu42wA7uNsgAEAAAABAACA7uNsAO7jbIABAAAA",
+        "len": 15
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 100.0,
+      "n": 15,
+      "sample_rate": 44100,
+      "strength": 1.5
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=16 exactly: first case to enter the block-8 AVX-512 hp4 path, with zero scalar tail. Block state vS, Z/A/B matrices and total_ones reducti",
+    "expected": {
+      "out_audio": {
+        "b64": "VFGkP76Cir8iFDI/gnbivgIiNj/XVYa/KK6qPxB8hb8U+Ks/+viDv66dPD+po9K+QxY9P4xSg78CPK0/kFmDvw==",
+        "len": 16
+      }
+    },
+    "id": "red_xover_06_5",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw==",
+        "len": 16
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 16,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=17: SIMD hp4 block followed by a 1-sample scalar tail resumed from the stored vS state. A state handoff error shows up at index 16.",
+    "expected": {
+      "out_audio": {
+        "b64": "BOKiP8o/i7/Epjk/VpH7vjmeRj+je5C/8h6bP+BwaL9iyZc/wFqXv9tdaD8D0xq/+g1yP/zQn78dYYs/ml8/v8+yhj8=",
+        "len": 17
+      }
+    },
+    "id": "red_xover_06_6",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8=",
+        "len": 17
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 17,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "n=31 unit impulse at index 0. Checks h[] (impulse response) and the B matrix orientation (B[7-k]) in the block hp4. The tail of 15 exercises",
+    "expected": {
+      "out_audio": {
+        "b64": "aBWBPwAfNTuArxQ8oLVtPHDUBTygGzI7AHPdukD6r7uYqoK6EF7TOmC7PDtwy007gCG+OgAKNTqABwc6QJpMOoCrRDoA9UE5QKMxukCE0rrAo1m6AKYcuCBbPTogdrc6rH4ROnAnC7lghRe6UCZcukDW3bkA3jy5APSqtw==",
+        "len": 31
+      }
+    },
+    "id": "red_xover_06_7",
+    "inputs": {
+      "audio": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "len": 31
+      },
+      "hp2_sos": {
+        "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/",
+        "len": 6
+      },
+      "hp4_sos": {
+        "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/",
+        "len": 12
+      },
+      "lfo_freq": 1000.0,
+      "n": 31,
+      "sample_rate": 8000,
+      "strength": 2.0
+    },
+    "source": "red_team"
+  }
+]

@@ -1,0 +1,1082 @@
+[
+  {
+    "description": "Auto SIMD tail/edge length n_in=1",
+    "expected": {
+      "y": {
+        "b64": "vHOFPnh1hT6ieoU+C4OFPguDhT6ieoU+eHWFPrxzhT54dYU+onqFPguDhT4Lg4U+onqFPnh1hT68c4U+eHWFPqJ6hT4Lg4U+C4OFPqJ6hT54dYU+vHOFPnh1hT6ieoU+C4OFPguDhT6ieoU+eHWFPrxzhT54dYU+onqFPguDhT4Lg4U+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_1",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 1,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "k3qFPg==",
+        "len": 1
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=2",
+    "expected": {
+      "y": {
+        "b64": "ia1uPuhthj7zi5U+3rOkPs7ksz4E98I+uwfSPmQa4T7oMvA+ClX/PtBBBz9I2g4/DmAWP17mHT8CbyU/9PssPxGPND+xKTw/KcJDP5lESz/eyFI/0lBaP3TeYT+dc2k/khFxPwqqeD+TFIA/r9WDP1GZhz96YIs/FCyPP7n8kj/1yJY/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_2",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 2,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "xbluPgSWhD4=",
+        "len": 2
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=3",
+    "expected": {
+      "y": {
+        "b64": "WlxpPjCBhj56raw+687FPjCR4T5Yt/s+0F0LPz2YGD+1AyY/sVszP0HMQD9NO04/w41bPwzgaD9CNXY/cMiBPxt7iD/aM48/KOyVP3CSnD/FOaM/xeOpPy+SsD+pRrc/WwK+P6m6xD//Xcs/hAPSP+is2D/uW98/OBLmP93Q7D8rifM/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_3",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 3,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "7U5sPhJzgT4A86Q+",
+        "len": 3
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=7",
+    "expected": {
+      "y": {
+        "b64": "CadpPmVDoT6qV6I+uDa6PvIosD7/etE+VNzxPoYdAT9vvgw/L1wWP5FRIT+0bSs/iv81P0I8QD+Vqko/IglVP2l0Xz9q6Wk/B110P+ezfj9XhoQ/87SJPyPnjj8vHpQ/+lqZP8mUnj/uvaM/6uioPwwXrj+1SbM/KYK4P0DBvT8O+8I/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_7",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 7,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg==",
+        "len": 7
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=8",
+    "expected": {
+      "y": {
+        "b64": "GLt0PhDbmD53yqc+MO+5Pkduzz4EFdE+IbPWPuck8z7sev4+rNcJP8FqET+E5Bo/vCcjP40NLD80pDQ/2mI9P4YdRj/Y4U4/UKRXPwROYD+U+Wg/IqlxP/peej+ejoE/s/KFP+9Tij/dpo4/d/uSP9lSlz8qrps/eQ6gP3p0pD+21ag/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_8",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 8,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4=",
+        "len": 8
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=15",
+    "expected": {
+      "y": {
+        "b64": "cttjPtRVaz67yJQ+6q6/PlBKpT7EKbk+rw/WPgha6j7CjN4+dZ7SPrhH7j4EH/o+t4fgPmBz8D4H2PU+80ABP3U/BT8MwQo/9VcPPx5jFD+PLhk/zBQeP+v8Ij9j6Cc/99ksP/LGMT9vojY/WYA7P/VhQD+SSEU/XjVKPxspTz8WFlQ/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_15",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 15,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvfP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+",
+        "len": 15
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=16",
+    "expected": {
+      "y": {
+        "b64": "rAyLPnCGlT4Fb6k+eZq+Pp2Y0D62X8M+th/nPjX96D7+2Oo+3vvgPoJx9z6OAe8+1VbiPqx06T7ht+I+9rTwPigV8z5urvw+UuQAPzu8BD9h1gc/SFILP+2sDj9sFhI/aYIVP1LpGD9CQhw/mZ0fP0X8Ij8tXyY/IccpP5s0LT+FmzA/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_16",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 16,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg==",
+        "len": 16
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=17",
+    "expected": {
+      "y": {
+        "b64": "zMpzPnP0nj5yfpM+O9nJPgU6tj5nn8Y+IRzpPpY68z5pruQ+BRvePgsx3T4xT+4+Il33Pmxy3j4uDuE+GtPiPth37T68yfI+7Fv7PsP0AD/vwgQ/lVQIPxkBDD9zrQ8/AF8TP0ILFz9RqRo/oEkePyrtIT/rlCU/wkEpPzn0LD97oDA/",
+        "len": 33
+      }
+    },
+    "id": "auto_len_17",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 17,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9eTek+KxTjPoqc3T4=",
+        "len": 17
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=31",
+    "expected": {
+      "y": {
+        "b64": "dXNSPk++hT6k2Is+nni7Pjdj1j6wfs8+x/TiPojn7z4RA9U+nsrYPq9Y5j4Cd/8+XBPlPmHT9z5rePU+UiLrPkEs5j7+l9U+2Qn8Ppu51j54kto+/G3cPir42j5o5dQ+ilfaPlKmxT4kP8Q+1SHFPlcNyj57t8w+Y+rQPi8r1D5A7tc+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_31",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 31,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6HwOA+8ev9PsJQ8z6xl+s+eTzrPvzX1D5oG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9WHfPi00zT5/2sQ+RVrDPg==",
+        "len": 31
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=32",
+    "expected": {
+      "y": {
+        "b64": "1mCAPnComj6V94g+hBykPlM7tD7Re8A+i4niPt570z5QlPc+loTnPrv+/D6QNgI/38/hPtwK7T6oKP0+YJPiPo/g1z70ue4+MUvYPj4q5D7qYc8+L5rTPgbF7T4pDuY+zfXiPpos5j7xNcQ+JwLJPuI40D6RRNE+2THVPuR01z75wdo+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_32",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 32,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5bmNA+LS/3PmSD6z6O2e4+MScFPzTj9T5hAOA+0CbwPoqM/T6ZtOY+wP/UPmX56D5+4eY++sjVPqH15z57Gsg+eWbXPhl66T632us+H2HfPmEg6T65Fds+HGi/PnCYzD4=",
+        "len": 32
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=33",
+    "expected": {
+      "y": {
+        "b64": "MtdbPrXMaD7mSY8+GD63PriQxD6FOMg+ZdPMPgrS1j7f6eU+MAnzPmCq7z5SJus+a5DdPsxe7T7eAfQ+YRbmPnpY2T4iXAA/oNjkPvmE6D6FPto+cNHNPr3A0z7+Ecw+MbjaPrkDyj4KHvE+6VG/PsuE2j5XW+A+MtfjPv8P6D7Yq+s+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_33",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 33,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmltxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhfH5j4RqNs+df7FPriX3z7Pq70+FvDmPjH1wT7b6uE+BOnmPocbvT4/Otw+",
+        "len": 33
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=63",
+    "expected": {
+      "y": {
+        "b64": "cV9bPiDDcj4ChY0+mxuXPkryxT5Y9NY+OrjFPl7i0T6B/d0+pX3yPjl4/D4dafc+UmwHP+s88z6NgOc+lGXePuWQ9T6zcPc+sZjTPrs43D6eMuE+ezjIPlnF5D6BQeg+afPjPq2X5T4NJeQ+UkjVPo8ywj4uYdY+ywPIPmZe2j5ePfk+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_63",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 63,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv6O6D4SW9w+TXzwPg08+z4GTOc+x6DNPhZs5D4MTtw+aRPJPr814D660+s+J1PiPtrJ5j61oeM+8jjkPt2S0D4rVsM+3obTPh75zj5rdMk+DUjyPu1c9D51WvE+fGP2Pjzt6z6yQgE/z7n4Pqqn9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z55Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5ZxmQ+",
+        "len": 63
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=64",
+    "expected": {
+      "y": {
+        "b64": "JQqLPvMxmD4lDac+WmK+PlVbzD4wX9E+BWHEPvBr6T7MFtU+hkjbPsfG7z6WoOk+jb/jPsNT8T6zNdk+o1rvPiLK5j61kug+I0rqPrXb5D5NSfA+XCjFPgtb4D74HMQ++lXdPrJ61z4lCNY+KcvBPi511T7K2d0+lj3KPiw07j5mld0+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_64",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 64,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5BcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPm3c4D6EB+M+toH3PiI91j7Qffs+rc7XPrkt9D60MOY+HNvHPhND3T5EyMw+8EDMPot85T49J84+aUraPikDuj5yCNs+g7rcPiWXzD7TWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg==",
+        "len": 64
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=65",
+    "expected": {
+      "y": {
+        "b64": "xgJuPh12dz4LxYc+yK27PpQ+0D5YGMg+uTrZPowz0j6LxvU+eTPjPjRu6z6AqQI/wuv9Plhe6D5tXAA/6KzhPrLK7T6Sj+Q+tC/qPsz72D5mksc+h6bdPu+/zz71Z8M+b5vLPmSB6D61594+zRnIPldL0D4lHNI+Slu+PoFT1j58PNQ+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_65",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 65,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Ym/0+omnkPnK8AT99weY+fgriPje49T5DL9c++Uv2PhiRxj6eus4+VxvePoIizT7qXM4+6c+4Pqfd5z4shd4+nhXiPjNtvz4gxNU+7y/RPuHrwT4nvMk+QzndPr2OyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7XoYw+So9FPheJSj4=",
+        "len": 65
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto SIMD tail/edge length n_in=129",
+    "expected": {
+      "y": {
+        "b64": "PF9APrCwiD7sla8+Fb6uPrA80D4GpMo+XrPRPinS5z5dYtw+KDAAP+Dv3j7lnPQ+f2fwPiHp4T7U8/U+B6fhPn966j6ob+Q+p1HTPh7fyT7pGdg+xErwPs/m0D4uyr8+6MPQPncT3D4ORts+ecjFPgagxz75AuQ+VDm+PltN0z5wcOE+",
+        "len": 33
+      }
+    },
+    "id": "auto_len_129",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 33,
+      "up": 7,
+      "x": {
+        "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+pI94+u87sPmt47z5j6Og+B/3hPur+7j4CcNY+5grTPoUWxj5HzN8+fzTtPhAn2T67Mrw+jNvMPhFa1D7uX+E+poDTPtzcxz53SsI+qRrqPiS3wT5Jecg+BozdPkJ04T7GNd4+wqvOPjuK3T6JqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/YniPh+YtT4AC6A+i/msPgQmpT7ycoY+U5qBPqIROT5krGQ+9+3+PQ0eHz4pjVc9o1BwPaMKiT3sPwu7UiJaPR6dM71LaZm9gm2Uu71vtb2N30C9mp54vaUbuL0cqKG9JHWRvbPwsb2fT8C9zfQZvUubXr2aT3m8hxW1PMcyAr057uy4oNlEPJCtmT1CMuA9YjcCPjuH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Y4Fc+iedFPiFLYz6bGmQ+k80PPhzoIj6JIwc+1378PRp3tj2y+IY9mHzPPKBmYb2lXCm9bB/FvSu38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=zeros",
+    "expected": {
+      "y": {
+        "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_zeros",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 129,
+      "up": 7,
+      "x": {
+        "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=impulse",
+    "expected": {
+      "y": {
+        "b64": "AihwP1nTtLxmLDs8Sk7uu5sxizsMLWS7CjitOr9Oy7oD1YM52zT1uTTpuKEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANOm4Ids09TkD1YO5v07LOgo4rboMLWQ7mzGLu0pO7jtmLDu8WdO0PAIocL8wDIW/LBuDv6DOh78Tooi/Ad6LvxmFjb92KZC/kzmSv6CflL+L45a/vi+Zv1xvm7/RsZ2/zfefv/JBor/HkKS/",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_impulse",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 129,
+      "up": 7,
+      "x": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=fullscale_step",
+    "expected": {
+      "y": {
+        "b64": "CekCP0aWkb68PDQ+Di7YvWirYD0PCaS8CwN9ux0NcjyZd5S8zC5ZPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu8wuWTyZd5S8HQ1yPAoDfbsPCaS8aKtgPQ4u2L28PDQ+RpaRvgnpAj+/vKE/BJJWP+fpjD9Ww3A/vmCEP16rez/vBIE/F1J/PzwegD8fCIA/HwiAPw4AgD819n8/4fJ/PzX2fz8OAIA/",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_fullscale_step",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 129,
+      "up": 7,
+      "x": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=subnormal",
+    "expected": {
+      "y": {
+        "b64": "3q43AIP2HoCGKhMAfX4LgAb5BQAvLgKAn2sAgNSbAQA1+QGAhHEBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgIRxAQA1+QGA1JsBAJ9rAIAvLgKABvkFAH1+C4CGKhMAg/YegN6uNwBCl4kApURbAEjgdwDFaGYAWp1wAF4MawDowW0A9ZlsAKb9bADW6mwA1upsAPrjbADE32wAWd5sAMTfbAD642wA",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_subnormal",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 129,
+      "up": 7,
+      "x": {
+        "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Auto numeric pathology pattern=harmonic",
+    "expected": {
+      "y": {
+        "b64": "H0F1PpD+lD5kfI0+FjKxPkkFxz5xzM4+Z5jpPn8Z0j63Qek+eMUBP5g79z5OLAI/Syf1PmeI9D6zatw+aAT2PkJA5T6Uyew+/6viPuN9wz6ZrMg+e0HnPkKe0T6K4co+ssLSPhfsxz6sWN4+SNHHPmoY0j5TNs4+lBvSProL4D4laeI+CmPgPgO4+z6W9Ow+BYPxPt6W/z5uEgA/r5EJP9/N/j7uHwY//zMEP7NUAj+IE+4+RcTrPmqx/T5b0PE+2rnmPp/g0T73rsc+CUvCPiVrpT7NV6U+lYmEPnqThT5EIVg+gZwFPpJFLD4B5uE9yVGjPX8y6D1iqJA8ablGPWV8C7vn2Fi9EBVkvTpJ473l4CC9tlKjvd59qL2zqhW9/JazvSA2Dr2D/ii9OjSsvBJtBr2MTwK9VTjkPCzGQj1bWIQ9C0orPjQD4D3E5O89mntTPqiKPD5hzEU+jG5vPjjqZD4fWIM+AVN5Po+gkT59YnI+vR5kPpVleD7PfR8+385LPl1lDD5DiTE+KT2xPSG4Wz2e6608g+l3PZ0pyTzMjTq9RvpgvTi88r2dGOy9sGkvvrUva76LjYa+icaUvu7Ip75cs6u+0K+tvuifsL5aBrO+hbK1vsYpuL6yvbq+a0q9vrjkv74XgsK+cxjFvhafx76EKcq+jrjMvupMz74w59G+",
+        "len": 129
+      }
+    },
+    "id": "auto_pat_harmonic",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 129,
+      "n_out": 129,
+      "up": 7,
+      "x": {
+        "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Rmu4+PTb3PiAa2T4J9vM+23juPmus3z6sc/Y+8vfMPtu/xz555MY+pwDrPsuX1D5R18Y+qEzWPoN7xz4bC9I+vgbcPtepxT4dAdM+2pXPPgzWzT5rV90+xxfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6N+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2kdIg8hzk+Pb+sVzx+d2O9fzMovRhYwb0Jqbu9heEAvR0XvL33w6C9lZIdvf/qmb2rHom9zmOVvDwyXL1/+Bq7H0JSvQnvjbzGqN87SF+APc6iBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+P54rPhQOPT6Myjo+kPEKPvtcOD6IhbY9fwyJPXJ4tDwe8yk9++xwPRKQtzvZ2Va9HnlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+",
+        "len": 129
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Zero output samples requested",
+    "expected": {
+      "y": {
+        "b64": "",
+        "len": 0
+      }
+    },
+    "id": "out_zero",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 32,
+      "n_out": 0,
+      "up": 7,
+      "x": {
+        "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD4=",
+        "len": 32
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Non-SIMD output length n_out=17",
+    "expected": {
+      "y": {
+        "b64": "aV5ZPurShz6Ys5Q+CV+hPpT2vD4ntOE+U1PZPo9Y8z7fyPw+r3bpPhXZ8j6BUAU/+6n/PlFn3j4sz/I+t73XPtx77j4=",
+        "len": 17
+      }
+    },
+    "id": "out_tail_17",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 64,
+      "n_out": 17,
+      "up": 7,
+      "x": {
+        "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OS7ZPl45+T7BDdU+XMXnPrVYAD9tlPs+kVzQPhHE2D50f/A+Up7UPgywuz4e0OY+pi3QPokYxz6/SuI+rYHbPlkD4j5BRMA+02bPPu5lwT5tk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD7/aLs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPg==",
+        "len": 64
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "Interior + suffix extrapolation n_in=40, n_out=65",
+    "expected": {
+      "y": {
+        "b64": "y0JQPpdWkj7AkJE+7jqdPgcWwT6wINM+HcLmPlIYzT6ciNQ+fev7PvDO2j6RXO0+a/bvPmxx/T613d4+SIjuPvks+D7Zi/c+XafmPvcO7j6PRc4+hSTFPhHd0D5raLE+/0rJPhNmyD5DnrA+wZXdPvIivz70OMA+GUzZPvZ66z7i4uM+Ea3PPuKx8D7O9/o+gBn9Pkg8AT+v/gI/nlsFPwxCBz8wbwk/VXULP26ZDT+hsw8/JdYRPyryEz8rAhY/9RQYPy0rGj9nRRw/H2QeP4+HID+UoyI/qLIkP+HEJj/o2ig/U/UqP5wULT/5OC8//lQxPyZjMz/NdDU/o4o3Pz6lOT8=",
+        "len": 65
+      }
+    },
+    "id": "out_tail_65",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 40,
+      "n_out": 65,
+      "up": 7,
+      "x": {
+        "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6T9+4+t/r/PhTM2z5w8us+TW/5PjOd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D4Axrg+bnu5Ptg01D42bbg+eLG4PmI74T7Jcbw+zCW/Pjey0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Pg==",
+        "len": 40
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "n_in=1 constant extrapolation",
+    "expected": {
+      "y": {
+        "b64": "DkFyPjREcj6TTXI+2FxyPthccj6TTXI+NERyPg5Bcj40RHI+k01yPthccj7YXHI+k01yPjREcj4OQXI+NERyPpNNcj7YXHI+2FxyPg==",
+        "len": 19
+      }
+    },
+    "id": "single_input_sample",
+    "inputs": {
+      "branch_len": 23,
+      "branches": {
+        "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE=",
+        "len": 161
+      },
+      "down": 8,
+      "half_len": 80,
+      "n_in": 1,
+      "n_out": 19,
+      "up": 7,
+      "x": {
+        "b64": "eU1yPg==",
+        "len": 1
+      }
+    },
+    "source": "seed"
+  },
+  {
+    "description": "[P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree",
+    "expected": {
+      "y": {
+        "b64": "vqRUYqwqNWK9Fhdip3PJYY9CvmGDf4pheBEzYQAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAA=",
+        "len": 32
+      }
+    },
+    "id": "red_simd_03_0",
+    "inputs": {
+      "branch_len": 8,
+      "branches": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8=",
+        "len": 8
+      },
+      "down": 1,
+      "half_len": 0,
+      "n_in": 32,
+      "n_out": 32,
+      "up": 1,
+      "x": {
+        "b64": "7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reA=",
+        "len": 32
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1/Numerics][推断] Same cancellation trap on the generic n_vecs>4 path (padded_len=40). Two accumulators acc0/acc1 plus the j<padded_len tail",
+    "expected": {
+      "y": {
+        "b64": "mYmvY5x4qWOmfaNj0+KaY87Jl2PuEJJjFG6MY14rhGN3aoFjZxN4Y+59bWO8qF1jJ9dYY9nFTmOa4ERjors1Y0eaMWMzOShjLgQfY2+PEGNOHg1jdG0EY1HR92JISNxiesbWYjnFxmIWHLdigPOcYiXSmGJYMYpiUdF3Yg5BRmI/v0BijT4mYhRuDGJxPbthoru1YQw8hmHTOTBhAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAA==",
+        "len": 64
+      }
+    },
+    "id": "red_simd_03_1",
+    "inputs": {
+      "branch_len": 40,
+      "branches": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw==",
+        "len": 40
+      },
+      "down": 1,
+      "half_len": 0,
+      "n_in": 64,
+      "n_out": 64,
+      "up": 1,
+      "x": {
+        "b64": "7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4A==",
+        "len": 64
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Boundary] n_in=1 gives slope=0, and k_int_end=0 because max_num=(1-3)*3-1<0, so the kernel takes the all-boundary path. Every tap reads the",
+    "expected": {
+      "y": {
+        "b64": "zsxMPTMzkz6amRk/zsxMPTMzkz6amRk/zsxMPQ==",
+        "len": 7
+      }
+    },
+    "id": "red_simd_03_2",
+    "inputs": {
+      "branch_len": 5,
+      "branches": {
+        "b64": "zczMPc3MTL6amZk+zcxMPZqZGb4zMzM/zcxMPs3MzL0AAAAAzczMPpqZmb4AAIA+AAAAPgAAAL8AAIA/",
+        "len": 15
+      },
+      "down": 2,
+      "half_len": 0,
+      "n_in": 1,
+      "n_out": 7,
+      "up": 3,
+      "x": {
+        "b64": "AAAAPw==",
+        "len": 1
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Off-by-one] branch_len=9 gives pad_extra=7 and n_vecs=2. k_int_end=26 is derived from the padded window (n_in-pad_extra). This checks that ",
+    "expected": {
+      "y": {
+        "b64": "rkfBvfYoPD09Cr++mpn5PgrX6z5I4ba/PQoDQFK4fr5mZuK/mplMQAAAwr+amSm/ZmYkQM3MqL8zM9O+7FHQP83M1L+4Hq0/61G4vpmZEb/herg/rkf9v2Zm4j8oXAe/exSePilcF78Vrh8/CdfTPvYoiL9I4d4/Uriav+hRWD6qR6G9cT2aP3E9Pr9TuDg/7FFwP1yPbL/NzLw/XI+GPg==",
+        "len": 40
+      }
+    },
+    "id": "red_simd_03_3",
+    "inputs": {
+      "branch_len": 9,
+      "branches": {
+        "b64": "AAAAPwAAgL4AAAA+AACAPwAAgL8AAEA/mpmZPpqZGb9mZmY/",
+        "len": 9
+      },
+      "down": 1,
+      "half_len": 0,
+      "n_in": 33,
+      "n_out": 40,
+      "up": 1,
+      "x": {
+        "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+",
+        "len": 33
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Polyphase stride] up=3, down=2 gives step_k=3 and step_p=2, exercising store_strided_8f (stride!=1) and n_vecs=3 with pad_extra=7. half_len",
+    "expected": {
+      "y": {
+        "b64": "rBzWu46Xdr2qxgu8cL0mvZVDpb0dWqw9KRzwvZHtcb4lBoQ+PtqDvoPA8j14vqC+9N03vi89pD/0/Sc/n8S/PD2K9j5zaFI/VDPJPlYODT5b5Nq+0+nzP90kuj/1KJy+sp3SP3Vo4T7Wo/C+L92lPx6FE78uso0+kMLPP/pTQz4yCJw+z/cgP7/K6b7ietS+NF4mv1ONl7zy0o0/GQQVwJDtvD4EgZU+d74TwLbINr4ag8C8oBqRv9jO1z4Q6Tc/IctwPUCCOj/D9Ti/foz0Py/mTr5yaFG/cgoZQP/UqD7d+b4+0zwFQIGVGz/wp5a+qRPPP7pJbD91k7y/2PA+P1g5JL8OLUK/jWyrPixlMb8ILTK9JAZ/P4Se/T7EQsW/DIIAQAJWLj7UTRK/u0moPxGD8D5NYvA+5dCyP90kBr+G66G+iUGvP7pJpL6Ml74+6NASPf//vz6w8309L93UvzVeir9H4Xq+UI0ZwLhH4Tyxcqg+sHL0vza0SD26yay+iQEgvw==",
+        "len": 97
+      }
+    },
+    "id": "red_simd_03_4",
+    "inputs": {
+      "branch_len": 17,
+      "branches": {
+        "b64": "CtcjPArXo7zNzEw9zczMvc3MTD6amZm+AAAAP83MTD8AAIA/zcxMPwAAAD+amZm+zcxMPs3MzL3NzEw9CtejvArXIzwK16M8j8L1vArXIz2PwvW9AACAPjMzs75mZuY+ZmZmPzMzcz8zMzM/zczMPgAAgL6amRk+CtejvQrXIz0K1yO8CtejOwrXI7yPwvU8j8J1va5H4T2uR2G+w/WoPq5H4b7NzAw/w/Uov7geRT+uR2G/pHB9PwAAAL8AAIA+AAAAvgAAgD0AAAC9",
+        "len": 51
+      },
+      "down": 2,
+      "half_len": 5,
+      "n_in": 65,
+      "n_out": 97,
+      "up": 3,
+      "x": {
+        "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+CtcjvAAAgL4AAAA/AABAvwAAgL8AAIA/AAAAvwAAAL4AAAA+mpmZvpqZGb9mZmY/zcxMvs3MzD7NzEy/zczMvTMzMz8zM7O+ZmYmPzMzc7/NzEw9ZmbmvpqZWT+amRm+zcwMvwAAgD5mZia/MzOzPs3MTL0zM3M/mplZv5qZGT4=",
+        "len": 65
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Generic path + tail] branch_len=33 gives padded_len=40 and n_vecs=5. The generic loop does j+16 chunks plus a j<padded_len single-vector ta",
+    "expected": {
+      "y": {
+        "b64": "GXO1v2M7j77jtizAz/f1Pzvfjz+8lp8/n+8nPp/vx77PoT2+MJkiv06vZD9z1/4/sr/Sv3ZokTxduoO+qRP+P57vJ8ApXDnAQWCNvu4NHj5OYsu/i2wEQHJosT+Zmf4/fT+Ov8QgJD9dj66+8dIBwDi287w5tHq/vR4lPnE9Aj/TTVw/uJ4dQKrxLr/ufJ0/wJ9avmq8VD4e4A6/ac8vv+0cS71zaZy/s0++P9E86z8smaM+smQLQED81T+kZWM+98hePxNx8T/xdb8+hG0GP1uIFUAn6oI/4AoFQImCQ0C6Xso/yeXdP96gTkB/6tE/",
+        "len": 60
+      }
+    },
+    "id": "red_simd_03_5",
+    "inputs": {
+      "branch_len": 33,
+      "branches": {
+        "b64": "CtcjPArXo7zNzEw9zczMvc3MTD6amZm+AAAAP83MTD8AAIA/zcxMPwAAAD+amZm+zcxMPs3MzL3NzEw9CtejvArXIzwK16M8j8L1vArXIz2PwvW9AACAPjMzs75mZuY+ZmZmPzMzcz8zMzM/zczMPgAAgL6amRk+CtejvQrXIz0K1yO8CtejPI/C9bwK1yM9j8L1vQAAgD4zM7O+ZmbmPmZmZj8zM3M/MzMzP83MzD4AAIC+mpkZPgrXo70K1yM9CtcjvArXozsK1yO8j8L1PI/Cdb2uR+E9rkdhvsP1qD6uR+G+zcwMP8P1KL+4HkU/rkdhv6RwfT8AAAC/AACAPgAAAL4AAIA9CtcjvI/C9TyPwnW9rkfhPa5HYb7D9ag+rkfhvs3MDD/D9Si/uB5FP65HYb+kcH0/AAAAvwAAgD4AAAC+AACAPQAAAL0K1yM8CtejvM3MTD3NzMy9zcxMPpqZmb4AAAA/zcxMPwAAgD/NzEw/AAAAP5qZmb7NzEw+zczMvc3MTD0K16O8",
+        "len": 99
+      },
+      "down": 5,
+      "half_len": 100,
+      "n_in": 96,
+      "n_out": 60,
+      "up": 3,
+      "x": {
+        "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+CtcjvAAAgL4AAAA/AABAvwAAgL8AAIA/AAAAvwAAAL4AAAA+mpmZvpqZGb9mZmY/zcxMvs3MzD7NzEy/zczMvTMzMz8zM7O+ZmYmPzMzc7/NzEw9ZmbmvpqZWT+amRm+zcwMvwAAgD5mZia/MzOzPs3MTL0zM3M/mplZv5qZGT4AAAAAAAAAPgAAgL4AAMA+AAAAPwAAAL8AAIA+AACAPQAAgL2amRk+mpmZPmZm5r7NzMw9zcxMvs3MzD7NzEw9MzOzvjMzMz5mZqa+MzPzPs3MzLxmZmY+mpnZvpqZmT3NzIw+AAAAvmZmpj4zMzO+zczMPDMz876amdk+",
+        "len": 96
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Subnormal] Denormal f32 inputs (1e-45 .. 1e-39) multiplied by huge taps (1e38, 3e38), with half_len=3. This checks that vcvtps2pd keeps den",
+    "expected": {
+      "y": {
+        "b64": "mnaWNPf/fz////8/ZYnpv+6xYUCpe8U2/v//Pv//fz9SuL6/aDf4PLxLHToz6Gu6mXYWNZl2FrUCMzM/yS82QCIiQkB7FE5A0wZaQCz5ZUA=",
+        "len": 20
+      }
+    },
+    "id": "red_simd_03_6",
+    "inputs": {
+      "branch_len": 8,
+      "branches": {
+        "b64": "7uNsAO7jbICZdpZ+5rFhf2BCoo0AAIA/AAAAPwEAAAA=",
+        "len": 8
+      },
+      "down": 1,
+      "half_len": 3,
+      "n_in": 16,
+      "n_out": 20,
+      "up": 1,
+      "x": {
+        "b64": "AQAAAAEAAIDu42wA7uNsgAAAgAAOAAAAAAAAAPdxNgD3cTaAwhYBAF0IAABdCACAAQAAAAEAAAAHAACAJzlMAA==",
+        "len": 16
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[Full-scale ±1] Alternating ±1.0 input with up=2, down=1 (step_k=2) and branch_len=16 (n_vecs=2, pad_extra=0). store_strided_8f writes with ",
+    "expected": {
+      "y": {
+        "b64": "IQiCviEIgj7kOA7A5DgOQDmO4z85juO/YhiGwGIYhkA9z3NAPc9zwFEUxcBRFMVAr+u6QK/rusAhCALBIQgCQb/v+0C/7/vAGIYhwRiGIUHoeR5B6HkewRAEQcEQBEFB8Ps+QfD7PsEIgmDBCIJgQfh9X0H4fV/BAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQ==",
+        "len": 127
+      }
+    },
+    "id": "red_simd_03_7",
+    "inputs": {
+      "branch_len": 16,
+      "branches": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8=",
+        "len": 32
+      },
+      "down": 1,
+      "half_len": 0,
+      "n_in": 64,
+      "n_out": 127,
+      "up": 2,
+      "x": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw==",
+        "len": 64
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P0][Verified] Reversed summation order in eval_boundary_sample (prefix k=0,1). Reference order b[0],b[1],b[2] gives 1e30-1e30+1=1. The kern",
+    "expected": {
+      "y": {
+        "b64": "AACAPwAAgD8AAIA/AACAPw==",
+        "len": 4
+      }
+    },
+    "id": "red_algo_02_0",
+    "inputs": {
+      "branch_len": 3,
+      "branches": {
+        "b64": "yvJJccrySfEAAIA/",
+        "len": 3
+      },
+      "down": 1,
+      "half_len": 0,
+      "n_in": 4,
+      "n_out": 4,
+      "up": 1,
+      "x": {
+        "b64": "AACAPwAAgD8AAIA/AACAPw==",
+        "len": 4
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P0][Verified] Same cancellation trap in the interior padded_len==8 four-output block. In reduce4_zmm_pd_to_ps, hadd computes (lane0 + lane1",
+    "expected": {
+      "y": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8=",
+        "len": 8
+      }
+    },
+    "id": "red_algo_02_1",
+    "inputs": {
+      "branch_len": 3,
+      "branches": {
+        "b64": "yvJJccrySfEAAIA/",
+        "len": 3
+      },
+      "down": 1,
+      "half_len": 2,
+      "n_in": 16,
+      "n_out": 8,
+      "up": 1,
+      "x": {
+        "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw==",
+        "len": 16
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1][Inferred] up=3, down=2: step_p=0, step_ph=2, so phase wraps on every other output. Checks consistency of the phase/p_end recurrence acr",
+    "expected": {
+      "y": {
+        "b64": "AFNSPu9fSj5OmG0+MzPTPjQzsz7XoxA/uR7lPo3C9TxuEqO+PQoXvg3XI7yGFlk9h8J1PZmZGT62870+AACAPgrXoz0i23m9vh4FPQnXo7x2vl++7daju8TMzLzWeCk+UrgevgAAwDErsh09dqyAPommkT5qvJQ+",
+        "len": 30
+      }
+    },
+    "id": "red_algo_02_2",
+    "inputs": {
+      "branch_len": 5,
+      "branches": {
+        "b64": "zczMPc3MTD6amZk+zcxMPs3MzD3NzEy9zczMPpqZGT/NzMw+zcxMvQrXozyamRk+AAAAP5qZGT4K16M8",
+        "len": 15
+      },
+      "down": 2,
+      "half_len": 7,
+      "n_in": 20,
+      "n_out": 30,
+      "up": 3,
+      "x": {
+        "b64": "AAAAAAAAAD8AAIC+AACAPwAAQD8AAIC/mpmZPs3MTD6amRm/ZmZmP83MzD3NzMy+zcxMPzMzM7/NzEw9mpkZP2ZmZr8zM7M+mpkZvmZm5j4=",
+        "len": 20
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1][Inferred] n_in=1, so slope must be exactly 0. branch_len=8 > n_in makes k_int_start > k_int_end, which forces k_int_end=k_int_start. Ch",
+    "expected": {
+      "y": {
+        "b64": "AAB/PwAAFb8AAH8/AAAVvwAAfz8=",
+        "len": 5
+      }
+    },
+    "id": "red_algo_02_3",
+    "inputs": {
+      "branch_len": 8,
+      "branches": {
+        "b64": "AACAPwAAAD8AAIA+AAAAPgAAgD0AAAA9AACAPAAAADwAAIC/AAAAvwAAgD4AAAA+AACAvQAAAD0AAIC8AAAAPA==",
+        "len": 16
+      },
+      "down": 3,
+      "half_len": 0,
+      "n_in": 1,
+      "n_out": 5,
+      "up": 2,
+      "x": {
+        "b64": "AAAAPw==",
+        "len": 1
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P2][Inferred] half_len=65536 (upper bound): every output falls in the suffix far-extrapolation branch, p - (n_in-1) is about 65534. Checks ",
+    "expected": {
+      "y": {
+        "b64": "AACAR4AAgEcAAYBH",
+        "len": 3
+      }
+    },
+    "id": "red_algo_02_4",
+    "inputs": {
+      "branch_len": 1,
+      "branches": {
+        "b64": "AACAPw==",
+        "len": 1
+      },
+      "down": 1,
+      "half_len": 65536,
+      "n_in": 3,
+      "n_out": 3,
+      "up": 1,
+      "x": {
+        "b64": "AAAAAAAAgD8AAABA",
+        "len": 3
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1][Inferred] Sparse decimation path (up*bl=9 < 2*down=14): vec_len=8 SIMD plus a 1-element scalar tail. Checks that _mm256_loadu_ps(xp0) a",
+    "expected": {
+      "y": {
+        "b64": "YOXQvwwCa79h5VC+XI8CPwisnD9iEPg/XropQItsV0A=",
+        "len": 8
+      }
+    },
+    "id": "red_algo_02_5",
+    "inputs": {
+      "branch_len": 9,
+      "branches": {
+        "b64": "CtcjPArXo7yPwvU8AAAAPwAAgD8AAAA/j8L1PArXo7wK1yM8",
+        "len": 9
+      },
+      "down": 7,
+      "half_len": 8,
+      "n_in": 40,
+      "n_out": 8,
+      "up": 1,
+      "x": {
+        "b64": "AACAvzMzc79mZma/mplZv83MTL8AAEC/MzMzv2ZmJr+amRm/zcwMvwAAAL9mZua+zczMvjMzs76amZm+AACAvs3MTL6amRm+zczMvc3MTL0AAAAAzcxMPc3MzD2amRk+zcxMPgAAgD6amZk+MzOzPs3MzD5mZuY+AAAAP83MDD+amRk/ZmYmPzMzMz8AAEA/zcxMP5qZWT9mZmY/MzNzPw==",
+        "len": 40
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1][Inferred] padded_len==24 specialized path with up=2, down=1. Full-scale ±1 alternating input. Interior is k=[23,105), suffix is [105,13",
+    "expected": {
+      "y": {
+        "b64": "VxcmQL/rvD8qO6y/Ha4IwGCVLz+Jxx5AYV+uvvmfKcDBNy8+Kj8vQGGJqr0W3THAp5ctPWxcM0CahJu8BO0zwM5wJjwWYzRAvHxBu6ZxNMCnOwc7GqQ0QAsnhTp1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAK3I0QAsnhbrsUTTApzsHuw7uM0C8fEE7vEozwM5wJrym3jFAmoSbPPUsL8Cnly29DaIpQGGJqj3PtB7AwTcvvrawCEBhX64+QsW8v2CVL78k/ac+KjusP768YsBXFybA0tPMvw==",
+        "len": 130
+      }
+    },
+    "id": "red_algo_02_6",
+    "inputs": {
+      "branch_len": 24,
+      "branches": {
+        "b64": "bxKDOm8SA7tvEoM7bxIDvG8SgzxvEgO9bxKDPW8SA75vEoM+AAAAv2ZmZj8AAIA/ZmZmPwAAAL9vEoM+bxIDvm8Sgz1vEgO9bxKDPG8SA7xvEoM7bxIDu28SgzpvEgM6bxIDOm8SgzpvEgO7bxKDO28SA7xvEoM8bxIDvW8Sgz1vEgO+bxKDPgAAAL8zM3M/MzNzPwAAAL9vEoM+bxIDvm8Sgz1vEgO9bxKDPG8SA7xvEoM7bxIDu28SgzpvEgM6",
+        "len": 48
+      },
+      "down": 1,
+      "half_len": 23,
+      "n_in": 64,
+      "n_out": 130,
+      "up": 2,
+      "x": {
+        "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw==",
+        "len": 64
+      }
+    },
+    "source": "red_team"
+  },
+  {
+    "description": "[P1][Inferred] padded_len==16 path with up=4, down=3 (step_ph=3, so b_off wraps frequently). Unit impulses at x[0] and x[n_in-1]. Checks the",
+    "expected": {
+      "y": {
+        "b64": "pHB9QIXrEUDC9Wg/16OIQFK4LkAAAMA/4XoUPwAAIEDherQ/rkchPwrXIz4K1yM/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADD9ag+NDOzPo/CdT0AAMA/16OwPzMzcz89Clc+j8JFQK5HIUCF69E/ZmbmPtejmEAAAHBASOEaQA==",
+        "len": 70
+      }
+    },
+    "id": "red_algo_02_7",
+    "inputs": {
+      "branch_len": 16,
+      "branches": {
+        "b64": "CtcjPArXozyPwvU8CtcjPc3MTD2PwnU9KVyPPQrXoz3sUbg9zczMPa5H4T2PwvU9uB4FPilcDz6amRk+CtcjPnsULj7sUTg+XI9CPs3MTD49Clc+rkdhPh+Faz6PwnU+AACAPrgehT5xPYo+KVyPPuF6lD6amZk+UriePgrXoz7D9ag+exSuPjMzsz7sUbg+pHC9PlyPwj4Ursc+zczMPoXr0T49Ctc+9ijcPq5H4T5mZuY+H4XrPtej8D6PwvU+SOH6PgAAAD9cjwI/uB4FPxSuBz9xPQo/zcwMPylcDz+F6xE/4XoUPz0KFz+amRk/9igcP1K4Hj+uRyE/CtcjPw==",
+        "len": 64
+      },
+      "down": 3,
+      "half_len": 30,
+      "n_in": 50,
+      "n_out": 70,
+      "up": 4,
+      "x": {
+        "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgD8=",
+        "len": 50
+      }
+    },
+    "source": "red_team"
+  }
+]

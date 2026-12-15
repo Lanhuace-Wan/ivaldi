@@ -12,8 +12,10 @@ Given high-level Python reference logic + a declarative typed contract (`JSON`),
   - Supports arbitrary typed scalars & buffers (`i8..u64`, `f32`, `f64`, `in`/`out`/`inout`).
   - **Zero-boilerplate Auto-Fuzzer (`auto_fuzzer.py`)**: Automatically generates SIMD tail lengths (`0, 1, 2, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 129`), numeric pathologies (silence, impulse, `±1.0`, subnormals `1e-38`, integer min/max, high bytes), and `-1` DEOPT contract guard violations.
   - **64-Byte Pre/Post Memory Canaries**: Catches single-byte SIMD buffer underflows/overflows even without ASan.
-  - **Exact & Floating-Point Verification Gates (`float_metrics.py`)**: Supports bit-exact verification as well as acoustic/DSP float gates (`all_finite`, `max_abs_err`, `rmse`, `pearson_corr`), plus `ieee_strict` (`-fno-fast-math`) vs `fma_fast` (`-mfma -fno-math-errno`) compile profiles.
-  - **Static Archive & Rust FFI Export**: Outputs `lib<symbol>.a`, `<symbol>.h`, and `<symbol>_ffi.rs` ready for direct linking into C/C++ or Cargo projects.
+  - **Exact & Floating-Point Verification Gates (`float_metrics.py`)**: Supports bit-exact verification as well as acoustic/DSP float gates (`all_finite`, `max_abs_err`, `max_rel_err`, `rmse`, `pearson_corr`), plus `ieee_strict` (`-fno-fast-math`) vs `fma_fast` compile profiles.
+  - **Declarative Domain Constraints (`domain_constraints.py`)**: Supports buffer element bounds (`elem_min`, `elem_max`, `require_finite`, `monotonic`, `min_step`, `domain_check: "precondition" | "deopt"`) and AST-whitelisted cross-parameter relational invariants (`domain_constraints`), paired with out-of-domain memory safety fuzzing and zero-side-effect `-1` DEOPT assertions.
+  - **Cross-Device Multi-ISA Portable Archives & Zero-LLM Lockfiles (`portability.py`)**: Packages machine-code-audited `generic` (`x86-64` SSE2 / `aarch64`), `x86-64-v3` (`AVX2+FMA+BMI2`), and `x86-64-v4` (`AVX-512F/BW/CD/DQ/VL`) objects with a `.bss`-free inline `cpuid + xgetbv` runtime dispatcher into bit-for-bit reproducible `lib<symbol>.a` archives (`llvm-ar rcsD`), plus `ivaldi.lock.json` for 100% zero-LLM offline rebuilds and multi-tier verification (`--build-lock`).
+  - **Token-Efficient Swarm Search (`scheduler.py`, `token_telemetry.py`)**: Features backward-edge hot-loop ASM extraction, CRLF-safe unique-match `SEARCH/REPLACE` localized repair patches, fail-closed Red-Team `code_sha256` deduplication, incremental Zone-1 verification, and configurable `--token-budget balanced|frugal|max`.
 - **4-Zone Blackboard + Multi-Island Swarm (`blackboard.py`, `scheduler.py`)**:
   - **Zone 1**: Frozen contract & permanent adversarial counterexample bank (seeded + white-box Red-Team).
   - **Zone 2**: Candidate DAG with design cards, multi-scale latency, Clang `-Rpass` vectorization remarks, and `llvm-objdump` YMM/ZMM/branch telemetry.
@@ -30,19 +32,22 @@ Given high-level Python reference logic + a declarative typed contract (`JSON`),
 | **Q3 Pipeline De-abstraction** | `q3_rule_pipeline` | 52.92 ms | 1.461 ms | **0.183 ms** (`1.09 GEv/s`) | **7.99x** | **290x** |
 | **Q4 Micro-Kernel ISA** | `q4_morton_box` | 1891.89 ms | 2.715 ms | **0.042 ms** (`4.80 GKeys/s`) | **65.20x** | **45,435x** |
 
-Full summary & lineage: [`runs/quad_suite_summary.md`](runs/quad_suite_summary.md).
+Full summary & lineage: [`runs/quad_suite_summary.md`](runs/quad_suite_summary.md) | 6-tier Melos DSP benchmark & token report: [`runs/melos01_benchmark_and_token_report.md`](runs/melos01_benchmark_and_token_report.md) | 6-Seat LLM Council Roadmap & Architecture Verdict: [`docs/ROADMAP_COUNCIL.md`](docs/ROADMAP_COUNCIL.md).
 
 ## Quick Start
 
 ```powershell
-# 1. Compile any declarative kernel spec (example: f32 audio/DSP FIR filter) and export static lib + Rust FFI
+# 1. Compile a declarative kernel spec and export a cross-device multi-ISA static lib + Rust FFI + ivaldi.lock.json
 python compile_kernel.py --spec specs/fir_conv_dsp.json --export-static
 
-# 2. List built-in 4-quadrant ablation benchmarks
+# 2. Rebuild & verify every ISA tier offline in 100% Zero-LLM deterministic mode from a lockfile
+python compile_kernel.py --build-lock bundles/melos_portable/melos_akima_pitch/ivaldi.lock.json
+
+# 3. List built-in 4-quadrant ablation benchmarks
 python run_experiment.py --list
 
-# 3. Run multiple benchmarks with parallel LLM calls & serialized low-priority local CPU evaluation
-python run_experiment.py --benchmark q2_stencil_fusion,q3_rule_pipeline,q4_morton_box --parallel
+# 4. Run multiple benchmarks with parallel LLM calls & serialized low-priority local CPU evaluation
+python run_experiment.py --benchmark q2_stencil_fusion,q3_rule_pipeline,q4_morton_box --parallel --token-budget balanced
 ```
 
 ## LLM Backend Configuration
