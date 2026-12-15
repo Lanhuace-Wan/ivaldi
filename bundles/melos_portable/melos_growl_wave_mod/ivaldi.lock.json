@@ -264,7 +264,7 @@
     ]
   },
   "archive_file": "libmelos_growl_wave_mod_kernel.a",
-  "archive_sha256": "7bd30a7da9ce67faa07c53f7be41ab48ffe4f338c1d39289629f0bd34b774d55",
+  "archive_sha256": "dd469c61ac71ea1a07dba9055bb9357f44a5acf2894a2e2ca5f66b80669d9009",
   "header_file": "melos_growl_wave_mod_kernel.h",
   "rust_ffi_file": "melos_growl_wave_mod_kernel_ffi.rs",
   "dispatch_source": "sources/melos_growl_wave_mod_kernel_dispatch.c",
@@ -300,7 +300,7 @@
         "-ffp-contract=off"
       ],
       "object_sha256": "a6d48fc4c43fc6f1cc466014ee9cad7a3c563290e87ed2602545dc790d83ea95",
-      "asm_total_insns": 842,
+      "asm_total_insns": 841,
       "asm_xmm_insns": 366,
       "asm_ymm_insns": 0,
       "asm_zmm_insns": 0,
@@ -326,12 +326,13 @@
         "-mno-avx512cd",
         "-fno-math-errno",
         "-fno-fast-math",
-        "-mfma"
+        "-mfma",
+        "-ffp-contract=off"
       ],
-      "object_sha256": "8f682bfb20cdbcf3e65838e7eba04a4371e3a6f57accbc5b991842b0a348c90f",
-      "asm_total_insns": 3435,
-      "asm_xmm_insns": 1449,
-      "asm_ymm_insns": 529,
+      "object_sha256": "667bef83b9d147d439c40636554d79a0b2ef70dc61ef93f8ae94421afd9b756e",
+      "asm_total_insns": 3549,
+      "asm_xmm_insns": 1563,
+      "asm_ymm_insns": 534,
       "asm_zmm_insns": 0,
       "asm_branch_insns": 299
     },
@@ -359,13 +360,14 @@
         "-mno-vpclmulqdq",
         "-fno-math-errno",
         "-fno-fast-math",
-        "-mfma"
+        "-mfma",
+        "-ffp-contract=off"
       ],
-      "object_sha256": "0f57139d2cfa5276e2376068517d8fb6668c4e259ebdf265c29e426a025ac387",
-      "asm_total_insns": 3387,
-      "asm_xmm_insns": 1267,
-      "asm_ymm_insns": 264,
-      "asm_zmm_insns": 357,
+      "object_sha256": "efc381529f0801c274270e208caf27607e3376f2d3f8131d7225e7dbd69d054e",
+      "asm_total_insns": 3448,
+      "asm_xmm_insns": 1310,
+      "asm_ymm_insns": 283,
+      "asm_zmm_insns": 358,
       "asm_branch_insns": 300
     }
   ],

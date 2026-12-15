@@ -544,8 +544,11 @@ def eval_len_expr(expr: str, scalar_env: dict[str, Any]) -> int:
         raise ValueError(f"Invalid length expression `{expr}`: {exc}") from exc
     if isinstance(res, bool) or not isinstance(res, (int, float)):
         raise ValueError(f"Length expression `{expr}` evaluated to non-numeric {res!r}")
-    if isinstance(res, float) and not math.isfinite(res):
-        raise OverflowError(f"Length expression `{expr}` evaluated to non-finite {res!r}")
+    if isinstance(res, float):
+        if not math.isfinite(res):
+            raise OverflowError(f"Length expression `{expr}` evaluated to non-finite {res!r}")
+        if not res.is_integer():
+            raise ValueError(f"Length expression `{expr}` evaluated to non-integer float {res!r}")
     return int(res)
 
 
@@ -639,6 +642,8 @@ def export_static_library(
             if should_verify:
                 if test_dll is None or not Path(test_dll).is_file():
                     raise RuntimeError("Portable tier verification requested, but `test_dll` was not built")
+                if ubsan_dll is None or not Path(ubsan_dll).is_file():
+                    raise RuntimeError("Portable tier verification requested, but `ubsan_dll` was not built")
                 ce_dicts = [
                     (c if isinstance(c, dict) else asdict(c))
                     for c in (counterexamples or [])
@@ -646,15 +651,14 @@ def export_static_library(
                 guards = build_auto_guard_cases(spec)
                 cmp_fn = lambda exp, got: compare_kernel_outputs(spec.params, spec.verification, exp, got)
                 try:
-                    if ubsan_dll is not None and Path(ubsan_dll).is_file():
-                        verify_portable_bundle_tiers(
-                            spec=spec,
-                            dll_path=Path(ubsan_dll),
-                            cases=ce_dicts,
-                            guard_cases=guards,
-                            compare_fn=cmp_fn,
-                            compiled_tiers=built["tiers"],
-                        )
+                    verify_portable_bundle_tiers(
+                        spec=spec,
+                        dll_path=Path(ubsan_dll),
+                        cases=ce_dicts,
+                        guard_cases=guards,
+                        compare_fn=cmp_fn,
+                        compiled_tiers=built["tiers"],
+                    )
                     verify_portable_bundle_tiers(
                         spec=spec,
                         dll_path=Path(test_dll),

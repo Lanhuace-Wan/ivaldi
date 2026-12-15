@@ -170,7 +170,7 @@ def main() -> None:
     parser.add_argument("--export-dir", default="", help="Optional output directory for exported static library & lockfile bundle")
     parser.add_argument("--no-verify-lock", action="store_true", help="Skip runtime DLL execution check during `--build-lock` (compile + ISA audit only)")
     parser.add_argument("--allow-toolchain-drift", action="store_true", help="Allow archive SHA-256 drift during `--build-lock` if compiler changed")
-    parser.add_argument("--expected-lock-sha256", default="", help="Optional expected LF-canonical SHA-256 of `ivaldi.lock.json` for external lock pinning")
+    parser.add_argument("--expected-lock-sha256", default=None, help="Optional expected LF-canonical SHA-256 of `ivaldi.lock.json` for external lock pinning")
     parser.add_argument("--backend", default="auto", choices=["auto", "agy_bridge", "openai_compat", "gemini_http"])
     parser.add_argument("--token-budget", default="balanced", choices=list(VALID_TOKEN_BUDGETS), help="Token efficiency policy")
     parser.add_argument("--run-name", default="")
@@ -189,7 +189,7 @@ def main() -> None:
             out_dir=out_p,
             verify=not args.no_verify_lock,
             allow_drift=args.allow_toolchain_drift,
-            expected_lock_sha256=(args.expected_lock_sha256.strip() or None),
+            expected_lock_sha256=args.expected_lock_sha256,
         )
         print(f"[Zero-LLM Lock Build] Rebuilt `{lock_p}` -> {built['static_lib']}")
         print(f"  - Archive SHA-256 : {built['archive_sha256']}")

@@ -167,9 +167,10 @@ _STRIP_X86_ISA_FLAG_PREFIXES = (
     "--target=",
     "-mllvm",
     "-mavx",
-    "-msse3",
+    "-msse",
     "-mssse3",
-    "-msse4",
+    "-mmmx",
+    "-m3dnow",
     "-mbmi",
     "-mf16c",
     "-mlzcnt",
@@ -192,24 +193,41 @@ _STRIP_X86_ISA_FLAG_PREFIXES = (
     "-mxsave",
     "-mprfchw",
     "-mcmpccxadd",
-    "-Wa,-march",
-    "-Wa,-mcpu",
+    "-Wa,-m",
+)
+
+_STRIP_NON_X86_ONLY_ISA_FLAGS = (
+    "-mno-sse",
+    "-mno-ssse3",
+    "-mno-mmx",
+    "-mno-3dnow",
+    "-mno-avx",
+    "-mno-fma",
+    "-mno-bmi",
+    "-mno-f16c",
+    "-mno-lzcnt",
+    "-mno-popcnt",
+    "-mno-movbe",
+    "-mno-gfni",
+    "-mno-vaes",
+    "-mno-vpclmulqdq",
+    "-mno-amx",
 )
 
 _FORBIDDEN_TARGET_ATTR_RE = re.compile(
     r"__attribute__\s*\(\(\s*(?:[A-Za-z0-9_]+\s*(?:\([^()]*\))?\s*,\s*)*(?:__)?target(?:_clones)?(?:__)?\s*\("
-    r"|\[\[\s*(?:gnu|clang)\s*::\s*target(?:_clones)?\s*\("
+    r"|\[\[[^\]]*?(?:(?:gnu|clang)\s*::\s*|using\s+(?:gnu|clang)\s*:[^\]]*?\b)(?:__)?target(?:_clones)?(?:__)?\s*\("
     r"|#\s*pragma\s+(?:GCC\s+target\b|clang\s+attribute\b[^\n]*\btarget(?:_clones)?\b)",
     re.IGNORECASE | re.DOTALL,
 )
 _X86_INTRIN_INCLUDE_RE = re.compile(
     r"^\s*#\s*include\s*[<\"](?:"
-    r"cpuid\.h|mm3dnow\.h|intrin\.h|"
+    r"cpuid\.h|mm3dnow\.h|intrin0?\.h|mm_malloc\.h|"
     r"(?:imm|x86(?:gpr)?|ia32|mm|xmm|emm|pmm|tmm|smm|nmm|amm|bmm|wmm|"
     r"avx[a-z0-9_]*|fma[0-9a-z_]*|bmi[0-9a-z_]*|amx[a-z0-9_]*|"
     r"popcnt|lzcnt|tzcnt|f16c|sha[0-9a-z_]*|gfni|vaes|vpclmulqdq|adx|"
-    r"prfchw|rdseed|fxsr|xsave[a-z0-9_]*|xop|tbm|lwp|mwaitx|clwb|clflushopt|clzero|"
-    r"pku|waitpkg|movdir|cet|serialize|tsxldtrk|uintr|hreset|cmpccxadd|raoint)intrin\.h"
+    r"prfchw|rdseed|fxsr|xsave[a-z0-9_]*|xop|tbm|lwp|mwaitx|clwb|clflushopt|clzero|cldemote|"
+    r"pku|waitpkg|movdir|cet|serialize|tsxldtrk|uintr|hreset|cmpccxadd|raoint|enqcmd|keylocker|usermsr)intrin\.h"
     r")[>\"]",
     re.IGNORECASE,
 )
@@ -220,7 +238,7 @@ _X86_PP_GUARD_IDENT_RE = re.compile(
     r"__RDRND__|__RDSEED__|__FXSR__|__XSAVE[0-9A-Z_]*|__PRFCHW__|__XOP__|__TBM__|__SSE4A__)$"
 )
 _RAW_DLLEXPORT_RE = re.compile(r"__declspec\s*\(\s*dllexport\s*\)")
-_PP_DIRECTIVE_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
+_PP_DIRECTIVE_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|elifdef|elifndef|else|endif)\b(.*)$")
 _C_COMMENT_OR_STR_RE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|/\*[\s\S]*?\*/|//[^\n]*')
 _PP_EXPR_TOKEN_RE = re.compile(
     r"defined\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)"
@@ -264,29 +282,31 @@ def _eval_pp_cond_on_non_x86(cond: str) -> bool | None:
     def _to_kleene(v: int | bool | None) -> bool | None:
         return None if v is None else bool(v)
 
-    def _parse_or() -> bool | None:
+    def _parse_or() -> int | bool | None:
         nonlocal pos
-        lhs = _to_kleene(_parse_and())
+        lhs = _parse_and()
         while pos < len(raw_tokens) and raw_tokens[pos].group(4) == "||":
             pos += 1
-            rhs = _to_kleene(_parse_and())
-            if lhs is True or rhs is True:
+            lb = _to_kleene(lhs)
+            rb = _to_kleene(_parse_and())
+            if lb is True or rb is True:
                 lhs = True
-            elif lhs is False and rhs is False:
+            elif lb is False and rb is False:
                 lhs = False
             else:
                 lhs = None
         return lhs
 
-    def _parse_and() -> bool | None:
+    def _parse_and() -> int | bool | None:
         nonlocal pos
-        lhs = _to_kleene(_parse_cmp())
+        lhs = _parse_cmp()
         while pos < len(raw_tokens) and raw_tokens[pos].group(4) == "&&":
             pos += 1
-            rhs = _to_kleene(_parse_cmp())
-            if lhs is False or rhs is False:
+            lb = _to_kleene(lhs)
+            rb = _to_kleene(_parse_cmp())
+            if lb is False or rb is False:
                 lhs = False
-            elif lhs is True and rhs is True:
+            elif lb is True and rb is True:
                 lhs = True
             else:
                 lhs = None
@@ -407,6 +427,16 @@ def has_unguarded_x86_intrin_include(c_source: str) -> bool:
                 _, prior_taken = guard_stack[-1]
                 k = _eval_pp_cond_on_non_x86(cond)
                 guard_stack[-1] = (prior_taken or (k is False), prior_taken or (k is True))
+            elif kw == "elifdef" and guard_stack:
+                _, prior_taken = guard_stack[-1]
+                ident = cond.split()[0] if cond else ""
+                is_x86 = bool(_X86_PP_GUARD_IDENT_RE.fullmatch(ident))
+                guard_stack[-1] = (prior_taken or is_x86, prior_taken)
+            elif kw == "elifndef" and guard_stack:
+                _, prior_taken = guard_stack[-1]
+                ident = cond.split()[0] if cond else ""
+                guaranteed_non_x86 = bool(_X86_PP_GUARD_IDENT_RE.fullmatch(ident))
+                guard_stack[-1] = (prior_taken, prior_taken or guaranteed_non_x86)
             elif kw == "else" and guard_stack:
                 _, prior_taken = guard_stack[-1]
                 guard_stack[-1] = (prior_taken, True)
@@ -418,6 +448,11 @@ def has_unguarded_x86_intrin_include(c_source: str) -> bool:
             if not any(active_x86 for active_x86, _ in guard_stack):
                 return True
     return False
+
+
+def has_forbidden_target_attr(c_source: str) -> bool:
+    """Return True if `c_source` uses function-level `target`/`target_clones` attributes or target pragmas."""
+    return bool(_FORBIDDEN_TARGET_ATTR_RE.search(_strip_c_comments_and_splices(c_source)))
 
 
 def normalize_portable_c_source(c_source: str) -> str:
@@ -480,6 +515,13 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
             else:
                 i += 1
                 continue
+        if s == "-Wa,-mbig-obj":
+            out.append(s)
+            i += 1
+            continue
+        if tier.arch_family != "x86_64" and any(s.startswith(pref) for pref in _STRIP_NON_X86_ONLY_ISA_FLAGS):
+            i += 1
+            continue
         if any(s.startswith(pref) for pref in _STRIP_X86_ISA_FLAG_PREFIXES):
             if tier.arch_family == "x86_64":
                 if tier.level == 3 and s in (
@@ -512,7 +554,18 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
             i += 1
             continue
         if profile.math_mode == "ieee_strict" and (
-            s in ("-ffast-math", "-Ofast", "-ffp-contract=fast", "-ffp-contract=on")
+            s
+            in (
+                "-ffast-math",
+                "-Ofast",
+                "-ffp-contract=fast",
+                "-ffp-contract=on",
+                "-funsafe-math-optimizations",
+                "-ffinite-math-only",
+                "-fassociative-math",
+                "-freciprocal-math",
+                "-menable-unsafe-fp-math",
+            )
             or s.startswith("-ffp-contract=fast")
         ):
             i += 1
@@ -525,7 +578,7 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
             out.append("-fno-fast-math")
         if saw_fma and tier.allow_fma_flag and tier.arch_family == "x86_64":
             out.append("-mfma")
-        elif "-ffp-contract=off" not in out:
+        if "-ffp-contract=off" not in out:
             out.append("-ffp-contract=off")
     elif profile.math_mode == "fma_fast":
         if tier.allow_fma_flag and tier.arch_family == "x86_64":
@@ -539,11 +592,16 @@ def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> li
 
 # Disassembly regexes for fail-closed machine-code ISA purity verification
 _OBJDUMP_RAW_INSN_LINE_RE = re.compile(
-    r"^\s*([0-9a-fA-F]+): +([0-9a-fA-F]{2,8}(?: +[0-9a-fA-F]{2,8})*) *\t\s*(.+)$"
+    r"^\s*([0-9a-fA-F]+):[ \t]+([0-9a-fA-F]{2,8}(?: +[0-9a-fA-F]{2,8})*)[ \t]*\t\s*(.+)$"
+)
+_OBJDUMP_RAW_CONT_LINE_RE = re.compile(
+    r"^\s*([0-9a-fA-F]+):[ \t]+([0-9a-fA-F]{2,8}(?: +[0-9a-fA-F]{2,8})*)\s*$"
 )
 _OBJDUMP_PLAIN_INSN_LINE_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s*\t\s*(.+)$")
 _PRE_VEX_LEGACY_PREFIXES = frozenset({"26", "2e", "36", "3e", "64", "65", "67"})
-_ASM_PREFIX_TOKENS_RE = r"(?:(?:lock|rep(?:ne|nz|e|z)?|bnd|notrack|data16|addr32|rex64)\s+)*"
+_ASM_PREFIX_TOKENS_RE = (
+    r"(?:(?:lock|rep(?:ne|nz|e|z)?|bnd|notrack|data16|addr32|rex64|rex(?:\.[a-z0-9]+)?|cs|ds|es|fs|gs|ss)\s+)*"
+)
 _EVEX_EXT_REG_RE = re.compile(r"\b(?:zmm\d+|(?:xmm|ymm)(?:1[6-9]|2\d|3[01]))\b", re.IGNORECASE)
 _EVEX_SYNTAX_RE = re.compile(
     r"\{k[1-7]\}|\{z\}|\{1to\d+\}|\{r[nudz]-sae\}|\{sae\}|\bk(?:mov|ortest|and|or|xor|not|add|shift|unpck|test)[bwdq]\b",
@@ -567,8 +625,9 @@ _POST_V4_MNEMONIC_RE = re.compile(
     r"vcvtne2ps2bf16|vcvtneps2bf16|vdpbf16ps|vbcstne(?:bf16|sh)2ps|vcvtne[eo](?:bf16|ph)2ps|"
     r"v(?:add|sub|mul|div|sqrt|rcp|rsqrt|min|max|cmp|fma[a-z0-9]*|fnma[a-z0-9]*|fms[a-z0-9]*|fnms[a-z0-9]*|"
     r"fcmadd[a-z0-9]*|fmaddc[a-z0-9]*|fcmul[a-z0-9]*|fmulc[a-z0-9]*|"
-    r"cvt(?:pd|dq|udq|qq|uqq|w|uw)2ph|cvtph2(?:pd|dq|udq|qq|uqq|w|uw|psx)|cvtt?sh2[a-z0-9]+|cvt[a-z0-9]+2sh|"
     r"fpclass|getexp|getmant|reduce|rndscale|scalef)(?:ph|sh)|"
+    r"vcvtt?(?:pd|dq|udq|qq|uqq|w|uw)2ph|vcvtps2phx|vcvtt?ph2(?:pd|dq|udq|qq|uqq|w|uw|psx)|"
+    r"vcvtt?sh2[a-z0-9]+|vcvt[a-z0-9]+2sh|vu?comish|vmovsh|vmovw|"
     r"(?:ld|st)?tile[a-z0-9]*|tdp[a-z0-9]*)\b",
     re.IGNORECASE,
 )
@@ -667,29 +726,36 @@ def audit_object_isa_tier(
         detail = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()[:500]
         raise RuntimeError(f"llvm-objdump exited with {proc.returncode} on {obj_path}: {detail}")
 
-    insns: list[str] = []
+    parsed_insns: list[tuple[list[str], str, str]] = []
     for raw in proc.stdout.splitlines():
         m_raw = _OBJDUMP_RAW_INSN_LINE_RE.match(raw)
         if m_raw:
-            raw_bytes_str = m_raw.group(2)
-            asm_body = m_raw.group(3).strip()
-        else:
-            m_plain = _OBJDUMP_PLAIN_INSN_LINE_RE.match(raw)
-            if not m_plain:
-                continue
-            raw_bytes_str = ""
-            asm_body = m_plain.group(2).strip()
+            parsed_insns.append((m_raw.group(2).split(), m_raw.group(3).strip(), raw.strip()))
+            continue
+        m_cont = _OBJDUMP_RAW_CONT_LINE_RE.match(raw)
+        if m_cont and parsed_insns:
+            parsed_insns[-1][0].extend(m_cont.group(2).split())
+            continue
+        m_plain = _OBJDUMP_PLAIN_INSN_LINE_RE.match(raw)
+        if m_plain:
+            parsed_insns.append(([], m_plain.group(2).strip(), raw.strip()))
 
+    insns: list[str] = []
+    for raw_byte_list, asm_body, raw_line in parsed_insns:
         insns.append(asm_body)
 
         if tier.arch_family != "x86_64":
             continue
 
         if asm_body.startswith(("<unknown>", "(bad)")):
-            raise RuntimeError(f"ISA purity violation in `{tier.name}` object ({obj_path.name}): undecodable instruction `{raw.strip()}`")
+            raise RuntimeError(f"ISA purity violation in `{tier.name}` object ({obj_path.name}): undecodable instruction `{raw_line}`")
 
         # Raw x86-64 prefix byte inspection (in 64-bit mode, 0x62 is EXCLUSIVELY EVEX and 0xC4/0xC5 are EXCLUSIVELY VEX)
-        byte_tokens = [b.lower() for b in raw_bytes_str.split() if len(b) == 2]
+        byte_tokens = [b.lower() for b in raw_byte_list if len(b) == 2]
+        if not byte_tokens:
+            raise RuntimeError(
+                f"ISA audit fail-closed on `{tier.name}` object ({obj_path.name}): missing raw instruction bytes in `{raw_line}`"
+            )
         idx_b = 0
         while idx_b < len(byte_tokens) and byte_tokens[idx_b] in _PRE_VEX_LEGACY_PREFIXES:
             idx_b += 1
@@ -700,7 +766,7 @@ def audit_object_isa_tier(
         if tier.name == "generic":
             if lead_byte in ("62", "c4", "c5") or is_xop:
                 raise RuntimeError(
-                    f"ISA purity violation in `generic` object ({obj_path.name}): raw VEX/EVEX/XOP prefix byte 0x{lead_byte} in `{raw.strip()}`"
+                    f"ISA purity violation in `generic` object ({obj_path.name}): raw VEX/EVEX/XOP prefix byte 0x{lead_byte} in `{raw_line}`"
                 )
             if (
                 _YMM_RE.search(asm_body)
@@ -718,7 +784,7 @@ def audit_object_isa_tier(
         elif tier.name == "x86-64-v3":
             if lead_byte == "62" or is_xop:
                 raise RuntimeError(
-                    f"ISA purity violation in `x86-64-v3` object ({obj_path.name}): raw EVEX/XOP prefix byte 0x{lead_byte} in `{raw.strip()}`"
+                    f"ISA purity violation in `x86-64-v3` object ({obj_path.name}): raw EVEX/XOP prefix byte 0x{lead_byte} in `{raw_line}`"
                 )
             if (
                 _ZMM_RE.search(asm_body)
@@ -974,7 +1040,7 @@ def try_compile_source_for_tier(
     tier: ISATierSpec,
 ) -> tuple[bool, str]:
     """Quickly test whether `c_source` compiles cleanly, passes ISA purity, and has zero mutable/leaked globals on `tier`."""
-    if tier.level <= 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_source):
+    if tier.level <= 4 and has_forbidden_target_attr(c_source):
         return False, f"Source uses `__attribute__((target(...)))` / `#pragma target`, forbidden on `{tier.name}` tier"
     if tier.name == "generic" and has_unguarded_x86_intrin_include(c_source):
         return (
@@ -1096,7 +1162,7 @@ def build_portable_bundle(
             math_libs = [] if "msvc" in clang_triple.lower() else ["-lm"]
             for t in selected_tiers:
                 origin_cid, c_text = tier_sources[t.name]
-                if t.level <= 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_text):
+                if t.level <= 4 and has_forbidden_target_attr(c_text):
                     raise RuntimeError(
                         f"Portable tier `{t.name}` rejected: source uses `__attribute__((target(...)))` / `#pragma target`"
                     )
@@ -1499,11 +1565,17 @@ def _atomic_promote_staged_files(
     backup_root: Path,
 ) -> None:
     """Replace destination files atomically with full rollback on mid-promotion failure."""
+    # Deduplicate by case-normalized resolved destination path (preserving first-appearance slot, latest staged source)
+    dedup_map: dict[str, tuple[Path, Path]] = {}
+    for staged_src, final_dst in plan:
+        dedup_map[os.path.normcase(str(final_dst.resolve()))] = (staged_src, final_dst)
+    unique_plan = list(dedup_map.values())
+
     backed_up: list[tuple[Path, Path]] = []
     created_new: list[Path] = []
     backup_root.mkdir(parents=True, exist_ok=True)
     try:
-        for idx, (staged_src, final_dst) in enumerate(plan):
+        for idx, (staged_src, final_dst) in enumerate(unique_plan):
             final_dst.parent.mkdir(parents=True, exist_ok=True)
             if final_dst.exists():
                 bkp = backup_root / f"bkp_{idx}"
@@ -1555,9 +1627,9 @@ def build_from_lockfile(
     lock_sha256 = _sha256_bytes(lock_lf_bytes)
     if expected_lock_sha256 is not None:
         exp_pin = expected_lock_sha256.strip().lower()
-        if not exp_pin or lock_sha256 != exp_pin:
+        if not re.fullmatch(r"[0-9a-f]{64}", exp_pin) or lock_sha256 != exp_pin:
             raise RuntimeError(
-                f"Lockfile SHA-256 mismatch for `{lock_path}`: expected {expected_lock_sha256}, got {lock_sha256}"
+                f"Lockfile SHA-256 mismatch for `{lock_path}`: expected {expected_lock_sha256!r}, got {lock_sha256}"
             )
 
     lock_doc = json.loads(lock_lf_bytes.decode("utf-8"))
@@ -1625,13 +1697,14 @@ def build_from_lockfile(
     cases: list[dict[str, Any]] = []
     ce_lf_bytes: bytes | None = None
     ce_rel = lock_doc.get("zone1_cases_file")
+    expected_ce_sha = lock_doc.get("zone1_cases_sha256")
+    expected_ce_cnt = lock_doc.get("zone1_case_count")
     if ce_rel:
         if not isinstance(ce_rel, str):
             raise RuntimeError("Lockfile `zone1_cases_file` must be a relative path string")
         ce_p = _resolve_contained_relpath(bundle_dir, ce_rel, "zone1_cases_file")
         if not ce_p.is_file():
             raise FileNotFoundError(f"Locked Zone-1 counterexamples file missing: {ce_p}")
-        expected_ce_sha = lock_doc.get("zone1_cases_sha256")
         if not isinstance(expected_ce_sha, str) or not expected_ce_sha.strip():
             raise RuntimeError("Lockfile specifies `zone1_cases_file` without mandatory `zone1_cases_sha256`")
         ce_lf_bytes = ce_p.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
@@ -1644,6 +1717,16 @@ def build_from_lockfile(
         if not isinstance(parsed_cases, list) or not all(isinstance(c, dict) for c in parsed_cases):
             raise RuntimeError("Zone-1 counterexamples file must contain a JSON list of case objects")
         cases = parsed_cases
+    elif expected_ce_sha is not None:
+        raise RuntimeError("Lockfile specifies `zone1_cases_sha256` without `zone1_cases_file`")
+
+    if expected_ce_cnt is not None:
+        if isinstance(expected_ce_cnt, bool) or not isinstance(expected_ce_cnt, int) or expected_ce_cnt < 0:
+            raise RuntimeError(f"Lockfile `zone1_case_count` must be a non-negative integer, got {expected_ce_cnt!r}")
+        if len(cases) != expected_ce_cnt:
+            raise RuntimeError(
+                f"Lockfile `zone1_case_count` mismatch: lockfile expects {expected_ce_cnt}, loaded {len(cases)}"
+            )
 
     disp_rel = lock_doc.get("dispatch_source")
     orig_disp_lf_bytes: bytes | None = None
@@ -1663,7 +1746,7 @@ def build_from_lockfile(
             spec=spec,
             tier_sources=tier_sources,
             out_dir=stage_out,
-            counterexamples=cases if cases else None,
+            counterexamples=cases if ce_lf_bytes is not None else None,
             build_test_dll=verify,
         )
 
@@ -1676,17 +1759,20 @@ def build_from_lockfile(
                     raise RuntimeError(
                         "Fail-closed lockfile verification error: `verify=True` requested, but `test_dll` was not produced"
                     )
+                if ubsan_dll is None or not Path(ubsan_dll).is_file():
+                    raise RuntimeError(
+                        "Fail-closed lockfile verification error: `verify=True` requested, but `ubsan_dll` was not produced"
+                    )
                 guards = build_auto_guard_cases(spec)
                 cmp_fn = lambda exp, got: compare_kernel_outputs(spec.params, spec.verification, exp, got)
-                if ubsan_dll is not None and Path(ubsan_dll).is_file():
-                    verify_portable_bundle_tiers(
-                        spec=spec,
-                        dll_path=Path(ubsan_dll),
-                        cases=cases,
-                        guard_cases=guards,
-                        compare_fn=cmp_fn,
-                        compiled_tiers=built["tiers"],
-                    )
+                verify_portable_bundle_tiers(
+                    spec=spec,
+                    dll_path=Path(ubsan_dll),
+                    cases=cases,
+                    guard_cases=guards,
+                    compare_fn=cmp_fn,
+                    compiled_tiers=built["tiers"],
+                )
                 verify_summary = verify_portable_bundle_tiers(
                     spec=spec,
                     dll_path=Path(test_dll),
