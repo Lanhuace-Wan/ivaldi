@@ -26,17 +26,33 @@ from compiler_swarm.auto_fuzzer import (
     materialize_workload,
 )
 from compiler_swarm.blackboard import Blackboard, Candidate, Telemetry
-from compiler_swarm.domain_constraints import DomainConstraintSpec, safe_eval_expr, validate_inputs_against_domain
+from compiler_swarm.domain_constraints import (
+    DomainConstraintSpec,
+    check_buffer_values_domain,
+    safe_eval_expr,
+    validate_inputs_against_domain,
+)
 from compiler_swarm.float_metrics import decode_typed_array, encode_typed_array
 from compiler_swarm.generic_compiler import GenericBenchmarkAdapter
-from compiler_swarm.ir_contract import CompileProfile, GenericKernelSpec, ParamSpec, export_static_library
+from compiler_swarm.ir_contract import (
+    DTYPE_INFO,
+    CompileProfile,
+    GenericKernelSpec,
+    ParamSpec,
+    eval_len_expr,
+    export_static_library,
+)
 from compiler_swarm.llm_client import (
     LLMResponse,
     apply_search_replace_blocks,
+    extract_c_and_summary,
     extract_c_or_apply_patch,
     extract_json_payload,
 )
 from compiler_swarm.portability import (
+    ISATierSpec,
+    _FORBIDDEN_TARGET_ATTR_RE,
+    _sha256_text_lf,
     audit_object_isa_tier,
     audit_tier_extern_symbols,
     build_from_lockfile,
@@ -45,11 +61,12 @@ from compiler_swarm.portability import (
     get_tier_spec,
     has_unguarded_x86_intrin_include,
     profile_flags_for_isa_tier,
+    render_portable_dispatch_c,
     try_compile_source_for_tier,
 )
 from compiler_swarm.scheduler import SwarmScheduler
 from compiler_swarm.token_telemetry import TokenLedger
-from compiler_swarm.toolchain import _extract_hot_asm_snippet, find_writable_globals
+from compiler_swarm.toolchain import _extract_hot_asm_snippet, _is_macho_binary, find_writable_globals
 from compiler_swarm.worker import run_verify
 
 
@@ -1007,6 +1024,846 @@ int32_t portable_vec_add_k(const float* a, const float* b, int32_t n, float* out
         patched_txt, err = apply_search_replace_blocks(base_txt, patch_with_leading_blank)
         self.assertEqual(err, "")
         self.assertEqual(patched_txt, "int hdr = 1;\nint target = 20;\nint tail = 2;\n")
+
+    @unittest.skipUnless(detect_host_arch_family() == "x86_64", "x86-64 raw EVEX/VEX prefix & post-v4 audit test")
+    def test_audit_object_isa_tier_raw_evex_vex_bytes_and_expanded_mnemonics(self) -> None:
+        gen_tier = get_tier_spec("generic", "x86_64")
+        v3_tier = get_tier_spec("x86-64-v3", "x86_64")
+        v4_tier = get_tier_spec("x86-64-v4", "x86_64")
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            # 1. AVX-512VL low-register XMM instruction (`vpternlogd xmm0..2`, 0 zmm, 0 {k} mask) + segment-prefixed EVEX
+            evex_vl_c = tdir / "evex_vl.c"
+            evex_vl_c.write_text(
+                "#include <immintrin.h>\n"
+                "void f_vl(__m128i* p) {\n"
+                "    __m128i v = _mm_loadu_si128(p);\n"
+                "    v = _mm_ternarylogic_epi32(v, v, v, 0x96);\n"
+                "    _mm_storeu_si128(p, v);\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            evex_vl_o = tdir / "evex_vl.o"
+            subprocess.run(["clang", "-c", "-O2", "-march=x86-64-v4", str(evex_vl_c), "-o", str(evex_vl_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"0x62|EVEX|AVX-512"):
+                audit_object_isa_tier(evex_vl_o, v3_tier)
+            with self.assertRaisesRegex(RuntimeError, r"0x(?:62|c4|c5)|VEX|EVEX"):
+                audit_object_isa_tier(evex_vl_o, gen_tier)
+            tot_vl, _, _, zmm_vl, _ = audit_object_isa_tier(evex_vl_o, v4_tier)
+            self.assertGreater(tot_vl, 0)
+            self.assertEqual(zmm_vl, 0)
+
+            # Segment-override prefix (0x65 gs:) before EVEX (0x62) must ALSO be caught on v3 and generic!
+            seg_evex_c = tdir / "seg_evex.c"
+            seg_evex_c.write_text(
+                'void f_gs_evex(void) { __asm__("vpternlogd $0x96, %gs:(%rax), %xmm0, %xmm0"); }\n',
+                encoding="utf-8",
+            )
+            seg_evex_o = tdir / "seg_evex.o"
+            subprocess.run(["clang", "-c", "-march=x86-64-v4", str(seg_evex_c), "-o", str(seg_evex_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"0x62"):
+                audit_object_isa_tier(seg_evex_o, v3_tier)
+
+            # 2. Expanded `_GENERIC_FORBIDDEN_SCALAR_SIMD_RE`: SSE4.1 `pmaxsd` and `lock cmpxchg16b` rejected on `generic`
+            sse41_c = tdir / "sse41_cx16.c"
+            sse41_c.write_text(
+                'void f_s41(void) { __asm__("pmaxsd %xmm1, %xmm0"); }\n',
+                encoding="utf-8",
+            )
+            sse41_o = tdir / "sse41.o"
+            subprocess.run(["clang", "-c", "-msse4.1", str(sse41_c), "-o", str(sse41_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"pmaxsd"):
+                audit_object_isa_tier(sse41_o, gen_tier)
+
+            cx16_c = tdir / "cx16.c"
+            cx16_c.write_text(
+                'void f_cx16(void* p) { __asm__("lock cmpxchg16b (%0)" :: "r"(p) : "rax", "rbx", "rcx", "rdx", "memory"); }\n',
+                encoding="utf-8",
+            )
+            cx16_o = tdir / "cx16.o"
+            subprocess.run(["clang", "-c", "-mcx16", str(cx16_c), "-o", str(cx16_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"cmpxchg16b"):
+                audit_object_isa_tier(cx16_o, gen_tier)
+            audit_object_isa_tier(cx16_o, v3_tier)
+
+            # 3. Post-v4 instructions (`vdpbf16ps`, `vpshldd`, `vpcompressb`, `vpmadd52luq`) rejected on v4, while F16C `vcvtps2ph` passes
+            post_v4_c = tdir / "post_v4.c"
+            post_v4_c.write_text(
+                'void f_pv4(void) { __asm__("vdpbf16ps %zmm2, %zmm1, %zmm0"); }\n',
+                encoding="utf-8",
+            )
+            post_v4_o = tdir / "post_v4.o"
+            subprocess.run(["clang", "-c", "-march=x86-64-v4", "-mavx512bf16", str(post_v4_c), "-o", str(post_v4_o)], check=True)
+            with self.assertRaisesRegex(RuntimeError, r"post-v4"):
+                audit_object_isa_tier(post_v4_o, v4_tier)
+
+            f16c_c = tdir / "f16c.c"
+            f16c_c.write_text(
+                "#include <immintrin.h>\n"
+                "__m128i f_f16c(__m256 x) { return _mm256_cvtps_ph(x, 0); }\n",
+                encoding="utf-8",
+            )
+            f16c_o = tdir / "f16c.o"
+            subprocess.run(["clang", "-c", "-O2", "-march=x86-64-v3", str(f16c_c), "-o", str(f16c_o)], check=True)
+            audit_object_isa_tier(f16c_o, v3_tier)
+            audit_object_isa_tier(f16c_o, v4_tier)
+
+    def test_profile_flags_non_x86_gating_splitting_and_ieee_strict_fp_contract(self) -> None:
+        # 1. Non-x86 tier with level >= 3 must strip ALL x86 ISA flags
+        arm_high_tier = ISATierSpec(
+            name="arm64-v9",
+            level=4,
+            c_ident="arm64_v9",
+            arch_family="aarch64",
+            clang_flags=("-march=armv8-a",),
+            allow_fma_flag=True,
+        )
+        prof_x86_injected = CompileProfile(
+            math_mode="fma_fast",
+            extra_flags=[
+                "-fno-unroll-loops -mavx2 -mavx512f -mfma",
+                "-Xclang -target-feature -Xclang +avx512f",
+                "-mllvm -mattr=+avx512bw",
+                "-target-cpu skylake-avx512",
+            ],
+        )
+        arm_flags = profile_flags_for_isa_tier(prof_x86_injected, arm_high_tier)
+        self.assertIn("-fno-unroll-loops", arm_flags)
+        for forbidden in ("-mavx2", "-mavx512f", "-mfma", "-Xclang", "-target-feature", "+avx512f", "-mllvm", "-mattr=+avx512bw", "-target-cpu", "skylake-avx512"):
+            self.assertNotIn(forbidden, arm_flags)
+
+        # 2. On x86-64 `generic` and `v3`, multi-token `-Xclang -target-feature -Xclang +avx512f` & `-mavx512f` inside combined string are stripped
+        gen_x86 = get_tier_spec("generic", "x86_64")
+        v3_x86 = get_tier_spec("x86-64-v3", "x86_64")
+        v3_flags = profile_flags_for_isa_tier(prof_x86_injected, v3_x86)
+        self.assertIn("-mavx2", v3_flags)
+        self.assertNotIn("-mavx512f", v3_flags)
+        self.assertNotIn("+avx512f", v3_flags)
+        self.assertNotIn("-Xclang", v3_flags)
+
+        # 3. `ieee_strict` strips `-ffp-contract=fast` and `-ffast-math` so `-ffp-contract=off` is always enforced
+        prof_strict = CompileProfile(
+            math_mode="ieee_strict",
+            extra_flags=["-ffp-contract=fast -ffast-math -Ofast"],
+        )
+        strict_flags = profile_flags_for_isa_tier(prof_strict, gen_x86)
+        self.assertNotIn("-ffp-contract=fast", strict_flags)
+        self.assertNotIn("-ffast-math", strict_flags)
+        self.assertNotIn("-Ofast", strict_flags)
+        self.assertIn("-fno-fast-math", strict_flags)
+        self.assertIn("-ffp-contract=off", strict_flags)
+
+    def test_coverage_section_bypass_blocked_and_is_macho_binary_ar_member_parsing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            # 1. `__llvm_prf_cnts` / `__profc_*` mutable global spoofing must be REJECTED by default!
+            spoof_c = tdir / "spoof_cov.c"
+            spoof_c.write_text(
+                '__attribute__((section("__llvm_prf_cnts"))) int __profc_spoof = 1;\n'
+                "int spoof_fn(int x) { __profc_spoof += x; return __profc_spoof; }\n",
+                encoding="utf-8",
+            )
+            spoof_o = tdir / "spoof_cov.o"
+            subprocess.run(["clang", "-c", "-O2", str(spoof_c), "-o", str(spoof_o)], check=True)
+            bad_default = find_writable_globals(spoof_o)
+            self.assertTrue(any("__profc_spoof" in s for s in bad_default), f"Expected __profc_spoof in {bad_default}")
+            self.assertTrue(
+                any("<writable_section:" in s for s in bad_default),
+                f"Expected unconditional llvm-readobj section merge in {bad_default}",
+            )
+            self.assertEqual(find_writable_globals(spoof_o, allow_coverage_sections=True), [])
+
+            # 2. ELF static archive containing `0xcafebabe` / `0xfeedfacf` inside `.rodata` (within first 4096 bytes) MUST NOT be misclassified as Mach-O!
+            elf_c = tdir / "elf_cafebabe.c"
+            elf_c.write_text(
+                "#include <stdint.h>\n"
+                "__attribute__((used)) static const uint8_t k_fake_macho[12] = {\n"
+                "    0xca, 0xfe, 0xba, 0xbe, 0xfe, 0xed, 0xfa, 0xcf, 0xcf, 0xfa, 0xed, 0xfe\n"
+                "};\n"
+                "int elf_fn(int i) { return k_fake_macho[i & 7]; }\n",
+                encoding="utf-8",
+            )
+            elf_o = tdir / "elf_cafebabe.o"
+            ep = subprocess.run(
+                ["clang", "--target=x86_64-unknown-linux-gnu", "-c", "-O2", str(elf_c), "-o", str(elf_o)],
+                capture_output=True,
+                text=True,
+            )
+            if ep.returncode == 0:
+                elf_a = tdir / "libelf_cafebabe.a"
+                subprocess.run(["llvm-ar", "rcsD", str(elf_a), str(elf_o)], check=True)
+                raw_ar = elf_a.read_bytes()
+                self.assertIn(b"\xca\xfe\xba\xbe", raw_ar[:4096])
+                self.assertFalse(_is_macho_binary(elf_o))
+                self.assertFalse(_is_macho_binary(elf_a), "ELF archive containing cafebabe payload bytes must NOT match Mach-O")
+                self.assertEqual(find_writable_globals(elf_a, readobj_executable=None), [])
+
+    def test_target_clones_kleene_intrin_guards_and_msvc_dispatch_codegen(self) -> None:
+        # 1. `_FORBIDDEN_TARGET_ATTR_RE` catches multi-attribute `target(...)` and `target_clones(...)`, ignores function named `target`
+        self.assertIsNotNone(_FORBIDDEN_TARGET_ATTR_RE.search('__attribute__((always_inline, aligned(32), target("avx512f"))) int f();'))
+        self.assertIsNotNone(_FORBIDDEN_TARGET_ATTR_RE.search('__attribute__((hot,\n target_clones("avx512f", "default"))) int f();'))
+        self.assertIsNone(_FORBIDDEN_TARGET_ATTR_RE.search("__attribute__((noinline)) static int target(int x) { return x; }"))
+
+        # 2. `has_unguarded_x86_intrin_include`: multi-line block comments, expanded headers, mixed OR-guards, negated x86 macros
+        self.assertFalse(has_unguarded_x86_intrin_include("/*\n#include <immintrin.h>\n*/\nint f(void) { return 0; }\n"))
+        self.assertTrue(has_unguarded_x86_intrin_include("/*\n#ifdef __x86_64__\n*/\n#include <immintrin.h>\n/*\n#endif\n*/\n"))
+        self.assertTrue(
+            has_unguarded_x86_intrin_include(
+                "#if defined(__x86_64__) || defined(__aarch64__)\n#include <immintrin.h>\n#endif\n"
+            )
+        )
+        for unguarded_hdr in (
+            "#if !defined(__i386__)\n#include <x86gprintrin.h>\n#endif\n",
+            "#if !defined(_M_IX86)\n#include <intrin.h>\n#endif\n",
+            "#if !defined(__amd64__)\n#include <cpuid.h>\n#endif\n",
+            "#include <mmintrin.h>\n",
+            "#include <ia32intrin.h>\n",
+            "#include <popcntintrin.h>\n",
+            "#include <amxtileintrin.h>\n",
+        ):
+            self.assertTrue(has_unguarded_x86_intrin_include(unguarded_hdr), f"Must flag unguarded: {unguarded_hdr}")
+
+        self.assertFalse(
+            has_unguarded_x86_intrin_include(
+                "#if (defined(__x86_64__) || defined(_M_X64)) && !defined(_MSC_VER)\n#include <cpuid.h>\n#endif\n"
+            )
+        )
+
+        # 3. `render_portable_dispatch_c` emits pure-MSVC `<intrin.h>` / `__cpuidex` / `_xgetbv` branch cleanly inside x86-64 guard
+        kspec = GenericKernelSpec.from_dict(
+            {
+                "id": "t_disp",
+                "title": "Disp",
+                "symbol_name": "disp_k",
+                "params": [{"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in"}],
+                "primary_workload": {"n": 1},
+                "scale_workload": {"n": 2},
+            }
+        )
+        disp_c = render_portable_dispatch_c(
+            kspec,
+            [get_tier_spec("generic", "x86_64"), get_tier_spec("x86-64-v3", "x86_64"), get_tier_spec("x86-64-v4", "x86_64")],
+        )
+        self.assertIn("#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__)", disp_c)
+        self.assertIn("#include <intrin.h>", disp_c)
+        self.assertIn("__cpuidex(", disp_c)
+        self.assertIn("_xgetbv(", disp_c)
+        self.assertFalse(has_unguarded_x86_intrin_include(disp_c))
+
+    @unittest.skipUnless(detect_host_arch_family() == "x86_64", "x86-64 lockfile hardening test")
+    def test_lockfile_sha_pin_dup_tiers_verify_fail_closed_cross_arch_provenance_and_rollback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            kspec = GenericKernelSpec.from_dict(
+                {
+                    "id": "t_lock_hard",
+                    "title": "Lock Hardening",
+                    "symbol_name": "lock_hard_k",
+                    "params": [
+                        {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 64},
+                        {"name": "out", "kind": "scalar", "dtype": "i32", "direction": "out"},
+                    ],
+                    "primary_workload": {"n": 4},
+                    "scale_workload": {"n": 8},
+                }
+            )
+            c_src = (
+                "#include <stdint.h>\n"
+                "int32_t lock_hard_k(int32_t n, int32_t* out) {\n"
+                "    if (n < 0 || n > 64 || !out) return -1;\n"
+                "    *out = n + 7;\n"
+                "    return 0;\n"
+                "}\n"
+            )
+            bdir = tdir / "b1"
+            built = build_portable_bundle(
+                spec=kspec,
+                tier_sources={"generic": ("c0", c_src), "x86-64-v3": ("c0", c_src)},
+                out_dir=bdir,
+                counterexamples=[
+                    {"id": "c1", "source": "seed", "description": "d", "inputs": {"n": 5}, "expected": {"out": 12}}
+                ],
+                build_test_dll=False,
+            )
+            lock_p = built["lockfile"]
+            actual_lock_sha = _sha256_text_lf(lock_p)
+
+            # 1. `expected_lock_sha256` pin (both API and CLI `--expected-lock-sha256`)
+            with self.assertRaisesRegex(RuntimeError, "Lockfile SHA-256 mismatch"):
+                build_from_lockfile(lock_p, out_dir=tdir / "bad_pin", verify=False, expected_lock_sha256="0" * 64)
+            ok_pinned = build_from_lockfile(
+                lock_p, out_dir=tdir / "good_pin", verify=True, expected_lock_sha256=actual_lock_sha.upper()
+            )
+            self.assertEqual(ok_pinned["archive_sha256"], built["archive_sha256"])
+
+            cli_bad = subprocess.run(
+                [sys.executable, str(_PROJECT_ROOT / "compile_kernel.py"), "--build-lock", str(lock_p), "--no-verify-lock", "--expected-lock-sha256", "f" * 64],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(cli_bad.returncode, 0)
+
+            # 2. Duplicate tier entries in `lock_doc["tiers"]` must be rejected
+            dup_doc = json.loads(lock_p.read_text(encoding="utf-8"))
+            dup_doc["tiers"].append(dict(dup_doc["tiers"][0]))
+            dup_lock_p = bdir / "dup.lock.json"
+            dup_lock_p.write_text(json.dumps(dup_doc), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "duplicate tier"):
+                build_from_lockfile(dup_lock_p, out_dir=tdir / "dup_out", verify=False)
+
+            # 3. `verify=True` MUST fail closed if `build_portable_bundle` returns `test_dll=None`
+            fake_built = {
+                "static_lib": built["static_lib"],
+                "header": built["header"],
+                "rust_ffi": built["rust_ffi"],
+                "lockfile": lock_p,
+                "archive_sha256": built["archive_sha256"],
+                "tiers": ["generic", "x86-64-v3"],
+                "test_dll": None,
+            }
+            with mock.patch("compiler_swarm.portability.build_portable_bundle", return_value=fake_built):
+                with self.assertRaisesRegex(RuntimeError, "verify=True.*test_dll"):
+                    build_from_lockfile(lock_p, out_dir=tdir / "no_dll_out", verify=True)
+
+            # 4. Cross-arch rebuild emits `"provenance": "rebuilt-cross-arch"` and `"origin_lock_sha256"`
+            gen_only = [get_tier_spec("generic", "x86_64")]
+            cross_dir = tdir / "cross_out"
+            with mock.patch("compiler_swarm.portability.default_tiers_for_arch", return_value=gen_only):
+                rebuilt_cross = build_from_lockfile(lock_p, out_dir=cross_dir, verify=False)
+            cross_doc = json.loads(rebuilt_cross["lockfile"].read_text(encoding="utf-8"))
+            self.assertEqual(cross_doc.get("provenance"), "rebuilt-cross-arch")
+            self.assertEqual(cross_doc.get("origin_lock_sha256"), actual_lock_sha)
+
+            # 5. Mid-promotion failure atomically rolls back already-replaced files in `target_out`!
+            roll_dir = tdir / "roll_out"
+            roll_dir.mkdir(parents=True, exist_ok=True)
+            existing_lib = roll_dir / "liblock_hard_k.a"
+            existing_hdr = roll_dir / "lock_hard_k.h"
+            existing_lib.write_bytes(b"SENTINEL_LIB_BEFORE")
+            existing_hdr.write_bytes(b"SENTINEL_HDR_BEFORE")
+
+            real_replace = subprocess.os.replace
+            call_counter = {"n": 0}
+
+            def _flaky_replace(src: str | Path, dst: str | Path) -> None:
+                dst_s = str(dst)
+                if "roll_out" in dst_s and not dst_s.endswith(tuple(f"bkp_{i}" for i in range(10))):
+                    call_counter["n"] += 1
+                    if call_counter["n"] == 3:
+                        raise OSError("Simulated mid-promotion failure on 3rd artifact")
+                real_replace(src, dst)
+
+            with mock.patch("compiler_swarm.portability.os.replace", side_effect=_flaky_replace):
+                with self.assertRaisesRegex(OSError, "Simulated mid-promotion failure"):
+                    build_from_lockfile(lock_p, out_dir=roll_dir, verify=False)
+
+            self.assertEqual(existing_lib.read_bytes(), b"SENTINEL_LIB_BEFORE")
+            self.assertEqual(existing_hdr.read_bytes(), b"SENTINEL_HDR_BEFORE")
+            self.assertFalse((roll_dir / "lock_hard_k_ffi.rs").exists())
+
+    def test_domain_ast_dos_limits_len_expr_fail_deopt_priority_f32_overflow_and_i64_step(self) -> None:
+        # 1. `safe_eval_expr` & `DomainConstraintSpec` length, node count, depth, 2^128 int growth, and TypeError limits
+        too_long = "n + " * 140 + "1"
+        self.assertGreater(len(too_long), 512)
+        with self.assertRaises(ValueError):
+            safe_eval_expr(too_long, {"n": 1})
+        with self.assertRaises(ValueError):
+            DomainConstraintSpec(expr=too_long)
+
+        too_many_nodes = " + ".join(["1"] * 40)
+        with self.assertRaises(ValueError):
+            safe_eval_expr(too_many_nodes, {})
+        with self.assertRaises(ValueError):
+            DomainConstraintSpec(expr=too_many_nodes)
+
+        too_deep = "(" * 20 + "n" + ")" * 20
+        with self.assertRaises(ValueError):
+            safe_eval_expr(too_deep, {"n": 1})
+        with self.assertRaises(ValueError):
+            DomainConstraintSpec(expr=too_deep)
+
+        too_deep_ast = "abs(" * 17 + "n" + ")" * 17
+        with self.assertRaises(ValueError):
+            safe_eval_expr(too_deep_ast, {"n": 1})
+        with self.assertRaises(ValueError):
+            DomainConstraintSpec(expr=too_deep_ast)
+
+        with self.assertRaises(ValueError):
+            safe_eval_expr("x * x", {"x": 1 << 80})
+        with self.assertRaises(ValueError):
+            safe_eval_expr("int(1e300)", {})
+        with self.assertRaises(TypeError):
+            safe_eval_expr("s * 100", {"s": "boom"})
+        with self.assertRaises(ValueError):
+            eval_len_expr(too_deep, {"n": 4})
+
+        # 2. `validate_inputs_against_domain`: `len_expr` failure, `deopt` priority, non-finite precondition scalar isolation, `f32` overflow without `require_finite`
+        kspec = GenericKernelSpec.from_dict(
+            {
+                "id": "t_dom_prio",
+                "title": "Domain Priority & Overflow",
+                "symbol_name": "dom_prio_k",
+                "params": [
+                    {"name": "pre_s", "kind": "scalar", "dtype": "f32", "direction": "in", "require_finite": True, "domain_check": "precondition"},
+                    {"name": "deopt_s", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 10, "domain_check": "deopt"},
+                    {"name": "plain_f32_pre", "kind": "scalar", "dtype": "f32", "direction": "in", "domain_check": "precondition"},
+                    {"name": "plain_f32_deopt", "kind": "scalar", "dtype": "f32", "direction": "in", "domain_check": "deopt"},
+                    {"name": "denom", "kind": "scalar", "dtype": "i32", "direction": "in", "domain_check": "precondition"},
+                    {"name": "buf_div", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "4 // denom"},
+                ],
+                "domain_constraints": [
+                    {"expr": "pre_s <= 100.0", "enforcement": "deopt"},
+                ],
+                "primary_workload": {"pre_s": 1.0, "deopt_s": 2, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 2},
+                "scale_workload": {"pre_s": 1.0, "deopt_s": 4, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 2},
+            }
+        )
+
+        # Missing `pre_s` MUST NOT early-return `"precondition"` when `deopt_s = -5` violates a runtime DEOPT guard!
+        r_prio = validate_inputs_against_domain(
+            kspec,
+            {"deopt_s": -5, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 2, "buf_div": [1.0, 2.0]},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_prio.ok)
+        self.assertEqual(r_prio.violation_kind, "deopt")
+
+        # Precondition-failed non-finite `pre_s = NaN` MUST NOT be inserted into `scalars` and misclassified as cross-param `deopt`!
+        r_nan_pre = validate_inputs_against_domain(
+            kspec,
+            {"pre_s": float("nan"), "deopt_s": 2, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 2, "buf_div": [1.0, 2.0]},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_nan_pre.ok)
+        self.assertEqual(r_nan_pre.violation_kind, "precondition")
+
+        # `len_expr` ZeroDivisionError (`denom = 0`) MUST fail with `"precondition"`, NEVER silently fallback to `blen`!
+        r_len_fail = validate_inputs_against_domain(
+            kspec,
+            {"pre_s": 1.0, "deopt_s": 2, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 0, "buf_div": {"len": 2, "b64": encode_typed_array([1.0, 2.0], "f32")}},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_len_fail.ok)
+        self.assertEqual(r_len_fail.violation_kind, "precondition")
+        self.assertIn("len_expr", r_len_fail.reason)
+
+        # Finite float64 `1e100` overflowing `f32` WITHOUT `require_finite`/`min_val`/`max_val` rejected on scalar & buffer!
+        r_f32_pre = validate_inputs_against_domain(
+            kspec,
+            {"pre_s": 1.0, "deopt_s": 2, "plain_f32_pre": 1e100, "plain_f32_deopt": 1.0, "denom": 2, "buf_div": [1.0, 2.0]},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_f32_pre.ok)
+        self.assertEqual(r_f32_pre.violation_kind, "precondition")
+
+        r_f32_deopt = validate_inputs_against_domain(
+            kspec,
+            {"pre_s": 1.0, "deopt_s": 2, "plain_f32_pre": 1.0, "plain_f32_deopt": -1e100, "denom": 2, "buf_div": [1.0, 2.0]},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_f32_deopt.ok)
+        self.assertEqual(r_f32_deopt.violation_kind, "deopt")
+
+        r_f32_buf = validate_inputs_against_domain(
+            kspec,
+            {"pre_s": 1.0, "deopt_s": 2, "plain_f32_pre": 1.0, "plain_f32_deopt": 1.0, "denom": 2, "buf_div": [1.0, 1e100]},
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        self.assertFalse(r_f32_buf.ok)
+        self.assertEqual(r_f32_buf.violation_kind, "precondition")
+
+        # 3. Exact 64-bit integer `min_step` above `2^53` (where `float((1<<53)+1) == float(1<<53)`)
+        p_i64 = ParamSpec(name="ts", kind="buffer", dtype="i64", monotonic="inc", min_step=(1 << 53) + 1)
+        ok_short, err_short = check_buffer_values_domain(p_i64, [0, 1 << 53], is_float=False)
+        self.assertFalse(ok_short, "Exact integer subtraction must catch (1<<53) < (1<<53)+1")
+        self.assertIn("min_step", err_short)
+        ok_exact, _ = check_buffer_values_domain(p_i64, [0, (1 << 53) + 1], is_float=False)
+        self.assertTrue(ok_exact)
+
+    def test_search_replace_line_anchoring_non_overlap_divider_alignment_and_symbol_guard(self) -> None:
+        # 1. Line-anchoring: `x = 1;` must NEVER match as a mid-line substring inside `int xx = 1;`
+        code_sub = "int xx = 1;\nint my_sym(void) { return xx; }\n"
+        res_sub, err_sub = apply_search_replace_blocks(
+            code_sub,
+            "<<<<<<< SEARCH\nx = 1;\n=======\nx = 2;\n>>>>>>> REPLACE",
+        )
+        self.assertIsNone(res_sub)
+        self.assertIn("not_found", err_sub)
+
+        # 2. Multi-block non-overlapping edits against original lines (with empty-replacement deletion) vs overlapping rejection
+        orig_multi = "int a = 1;\nint dead = 0;\nint b = 2;\nint my_sym(void) { return a + b; }\n"
+        good_multi = (
+            "<<<<<<< SEARCH\nint b = 2;\n=======\nint b = 20;\n>>>>>>> REPLACE\n"
+            "<<<<<<< SEARCH\nint dead = 0;\n=======\n>>>>>>> REPLACE\n"
+            "<<<<<<< SEARCH\nint a = 1;\n=======\nint a = 10;\n>>>>>>> REPLACE\n"
+        )
+        patched_m, err_m = apply_search_replace_blocks(orig_multi, good_multi)
+        self.assertEqual(err_m, "")
+        self.assertEqual(patched_m, "int a = 10;\nint b = 20;\nint my_sym(void) { return a + b; }\n")
+
+        overlap_multi = (
+            "<<<<<<< SEARCH\nint a = 1;\nint dead = 0;\n=======\nint a = 10;\n>>>>>>> REPLACE\n"
+            "<<<<<<< SEARCH\nint dead = 0;\nint b = 2;\n=======\nint b = 20;\n>>>>>>> REPLACE\n"
+        )
+        patched_ov, err_ov = apply_search_replace_blocks(orig_multi, overlap_multi)
+        self.assertIsNone(patched_ov)
+        self.assertIn("overlapping_search_blocks", err_ov)
+
+        # 3. `={5,9}` divider alignment catches malformed 5-equals markers, while pre-existing `=======` in `original_code` is allowed
+        malformed_5eq = (
+            "<<<<< SEARCH\nint a = 1;\n=====\nint a = 2;\n"
+            "<<<<< SEARCH\nint b = 2;\n=====\nint b = 3;\n>>>>> REPLACE\n"
+        )
+        patched_mal, err_mal = apply_search_replace_blocks(orig_multi, malformed_5eq)
+        self.assertIsNone(patched_mal)
+        self.assertEqual(err_mal, "residual_conflict_markers")
+
+        orig_with_banner = "/*\n=======\n*/\nint a = 1;\nint my_sym(void) { return a; }\n"
+        patched_ban, err_ban = apply_search_replace_blocks(
+            orig_with_banner,
+            "<<<<<<< SEARCH\nint a = 1;\n=======\nint a = 42;\n>>>>>>> REPLACE",
+        )
+        self.assertEqual(err_ban, "")
+        self.assertIn("int a = 42;", patched_ban or "")
+
+        # 4. `symbol_name` guard: unrelated ```c``` snippet returns None (`failed:missing_symbol`), and patch dropping symbol reports `failed:missing_symbol`
+        c_only_helper, _ = extract_c_and_summary("```c\nstatic int helper(int x) { return x; }\n```", symbol_name="my_sym")
+        self.assertIsNone(c_only_helper)
+        c_unrelated, _, mode_unrelated = extract_c_or_apply_patch(
+            "```c\nstatic int helper(int x) { return x; }\n```", orig_multi, symbol_name="my_sym"
+        )
+        self.assertIsNone(c_unrelated)
+        self.assertEqual(mode_unrelated, "failed:missing_symbol")
+
+        drop_sym_patch = (
+            "<<<<<<< SEARCH\nint my_sym(void) { return a + b; }\n=======\nint wrong_sym(void) { return a + b; }\n>>>>>>> REPLACE"
+        )
+        c_dropped, _, mode_dropped = extract_c_or_apply_patch(drop_sym_patch, orig_multi, symbol_name="my_sym")
+        self.assertIsNone(c_dropped)
+        self.assertEqual(mode_dropped, "failed:missing_symbol")
+
+    def test_red_team_empty_list_empty_broken_msg_portable_lowering_and_gen2_none_scale(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            (tdir / "ora.py").write_text("def id2_ora(n):\n    return {'out': n * 3}\n", encoding="utf-8")
+            sp_p = tdir / "sp2.json"
+            sp_p.write_text(
+                json.dumps(
+                    {
+                        "id": "t_sched_hard",
+                        "title": "Scheduler Hardening",
+                        "symbol_name": "id2_k",
+                        "quadrant": "TEST",
+                        "domain_tags": [],
+                        "oracle_file": "ora.py",
+                        "oracle_func": "id2_ora",
+                        "semantics_doc": "",
+                        "params": [
+                            {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 100, "role": "length"},
+                            {"name": "out", "kind": "scalar", "dtype": "i32", "direction": "out"},
+                        ],
+                        "primary_workload": {"n": 10},
+                        "scale_workload": {"n": 20},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            adapter = GenericBenchmarkAdapter.from_json_file(sp_p)
+            bb = Blackboard(run_dir=tdir / "run", spec=adapter)
+            for ce in adapter.build_seed_counterexamples():
+                bb.add_counterexample(ce)
+            bench_p = tdir / "run" / "bench.json"
+            adapter.prepare_benchmark_payloads(bench_p)
+
+            c_good = (
+                "#include <stdint.h>\n"
+                "__declspec(dllexport) int32_t id2_k(int32_t n, int32_t* out) {\n"
+                "    if (n < 0 || n > 100 || !out) return -1;\n"
+                "    *out = n * 3;\n"
+                "    return 0;\n"
+                "}\n"
+            )
+            c_unguarded_intrin = (
+                "#include <stdint.h>\n#include <immintrin.h>\n"
+                "__attribute__((target(\"sse2\"))) static inline int32_t target_attr_zero_zmm(int32_t v) {\n"
+                "    return v;\n"
+                "}\n"
+                "__declspec(dllexport) int32_t id2_k(int32_t n, int32_t* out) {\n"
+                "    if (n < 0 || n > 100 || !out) return -1;\n"
+                "    *out = target_attr_zero_zmm(n) * 3;\n"
+                "    return 0;\n"
+                "}\n"
+            )
+
+            fake_llm = _FakeLLMClient(
+                [
+                    # 1) Empty JSON array `[]` -> MUST fail closed as UNAUDITED & NOT cache SHA!
+                    LLMResponse(text="```json\n[]\n```", model_label="Opus", latency_s=0.1, ok=True),
+                    # 2) Valid duplicate case (`n=0` already in seeds, `added == 0`) -> skips redundant `evaluate_candidate` & passes
+                    LLMResponse(text='```json\n[{"description": "dup zero", "n": 0}]\n```', model_label="Opus", latency_s=0.1, ok=True),
+                    # 3) New valid attack case (`n=77`, `added == 1`) with mocked incremental `(False, "")` -> MUST be BROKEN, never SURVIVED!
+                    LLMResponse(text='```json\n[{"description": "new 77", "n": 77}]\n```', model_label="Opus", latency_s=0.1, ok=True),
+                    # 4) Portable lowering synthesis returns unguarded `<immintrin.h>` -> MUST be rejected by `try_compile_source_for_tier`!
+                    LLMResponse(
+                        text=f"DESIGN_SUMMARY: bad lowering\n```c\n{c_unguarded_intrin}\n```",
+                        model_label="Neon",
+                        latency_s=0.1,
+                        ok=True,
+                    ),
+                    # 5) Gen-2 refine & crossover calls with `scale_median_ms=None`
+                    LLMResponse(text=f"DESIGN_SUMMARY: refine\n```c\n{c_good}\n```", model_label="Neon", latency_s=0.1, ok=True),
+                    LLMResponse(text=f"DESIGN_SUMMARY: xover\n```c\n{c_good}\n```", model_label="Neon", latency_s=0.1, ok=True),
+                ]
+            )
+            sched = SwarmScheduler(adapter, bb, fake_llm, bench_p, token_budget="balanced")  # type: ignore[arg-type]
+            cand = sched._register_and_eval(
+                cid="c_main",
+                parent_id=None,
+                island="island_a",
+                role="algo",
+                model_tier="Neon",
+                generation=1,
+                design_summary="good",
+                c_code=c_good,
+            )
+            self.assertTrue(cand.is_valid)
+
+            # 1) Empty list `[]` -> UNAUDITED + not cached in `_audited_shas`
+            sched.run_red_team_attack(cand)
+            self.assertFalse(cand.red_team_audited)
+            self.assertIn("UNAUDITED", cand.red_team_notes)
+            self.assertNotIn(cand.code_sha256, sched._audited_shas)
+
+            # 2) Duplicate valid case (`added == 0`) -> audited True AND `evaluate_candidate` is NOT redundantly called
+            with mock.patch("compiler_swarm.scheduler.evaluate_candidate", side_effect=AssertionError("Must skip redundant evaluate_candidate when added == 0")):
+                survived_dup, added_dup = sched.run_red_team_attack(cand)
+            self.assertTrue(survived_dup)
+            self.assertEqual(added_dup, 0)
+            self.assertTrue(cand.red_team_audited)
+
+            # 3) Empty `broken_msg` `(False, "")` from incremental verification -> MUST fail closed (`survived == False`), NEVER fall through to SURVIVED!
+            cand_brk = sched._register_and_eval(
+                cid="c_brk",
+                parent_id=None,
+                island="island_b",
+                role="simd",
+                model_tier="Neon",
+                generation=1,
+                design_summary="different comment /* v2 */",
+                c_code=c_good + "/* v2 */\n",
+            )
+            with mock.patch("compiler_swarm.scheduler.verify_candidate_incremental", return_value=(False, "")):
+                survived_brk, added_brk = sched.run_red_team_attack(cand_brk)
+            self.assertFalse(survived_brk, "Empty broken_msg on failed verification must NEVER mark candidate SURVIVED")
+            self.assertEqual(added_brk, 1)
+            self.assertIn("BROKEN", cand_brk.red_team_notes)
+            self.assertFalse(cand_brk.is_valid)
+
+            # 3b) Also verify empty error string on full `evaluate_candidate` path (`compiled=False, compile_error=""`) fails closed!
+            cand_brk_full = Candidate(
+                id="c_brk_full",
+                parent_id=None,
+                island="island_c",
+                role="simd",
+                model_tier="Neon",
+                generation=1,
+                design_summary="full eval fail",
+                code_path=cand.code_path,
+                code_sha256="sha_brk_full_01",
+                telemetry=Telemetry(
+                    compiled=True,
+                    ubsan_passed=True,
+                    guard_passed=True,
+                    correctness_passed=True,
+                    verified_ce_count=0,
+                    median_ms=0.2,
+                ),
+            )
+            bb.add_candidate(cand_brk_full)
+            fake_full_rt = _FakeLLMClient(
+                [LLMResponse(text='```json\n[{"description": "new 88", "n": 88}]\n```', model_label="Opus", latency_s=0.1, ok=True)]
+            )
+            sched_full_rt = SwarmScheduler(adapter, bb, fake_full_rt, bench_p)  # type: ignore[arg-type]
+            with mock.patch("compiler_swarm.scheduler.evaluate_candidate", return_value=Telemetry(compiled=False)):
+                survived_full, _ = sched_full_rt.run_red_team_attack(cand_brk_full)
+            self.assertFalse(survived_full)
+            self.assertIn("BROKEN", cand_brk_full.red_team_notes)
+
+            # 4) `ensure_portable_fallback_candidate` verifies synthesized `port_cand` on `generic_tier` (rejecting unguarded `<immintrin.h>`)
+            bb_port = Blackboard(run_dir=tdir / "run_port", spec=adapter)
+            for ce in adapter.build_seed_counterexamples():
+                bb_port.add_counterexample(ce)
+            sched_port = SwarmScheduler(adapter, bb_port, fake_llm, bench_p)  # type: ignore[arg-type]
+            c_champ_unport = sched_port._register_and_eval(
+                cid="c_unport",
+                parent_id=None,
+                island="island_simd",
+                role="simd",
+                model_tier="Neon",
+                generation=1,
+                design_summary="unguarded intrin",
+                c_code=c_unguarded_intrin,
+            )
+            self.assertTrue(c_champ_unport.is_valid)
+            port_res = sched_port.ensure_portable_fallback_candidate()
+            self.assertIsNone(port_res, "Synthesized fallback with unguarded <immintrin.h> must fail generic tier verification")
+
+            # 4b) On x86_64, even when `generic_cand` (`ss_01`) exists AND `champ.telemetry.asm_zmm_insns == 0`,
+            # missing `v3_swarm_cand` MUST still trigger portable lowering and accept a verified portable fallback!
+            if detect_host_arch_family() == "x86_64":
+                c_ss_gen = sched_port._register_and_eval(
+                    cid="ss_01",
+                    parent_id=None,
+                    island="single_shot",
+                    role="ss",
+                    model_tier="Neon",
+                    generation=0,
+                    design_summary="portable ss",
+                    c_code=c_good,
+                )
+                bb_port.single_shot_id = c_ss_gen.id
+                c_champ_unport.telemetry.asm_zmm_insns = 0
+                fake_v3_llm = _FakeLLMClient(
+                    [LLMResponse(text=f"DESIGN_SUMMARY: clean portable\n```c\n{c_good}\n```", model_label="Neon", latency_s=0.1, ok=True)]
+                )
+                sched_port2 = SwarmScheduler(adapter, bb_port, fake_v3_llm, bench_p)  # type: ignore[arg-type]
+                port_ok = sched_port2.ensure_portable_fallback_candidate()
+                self.assertEqual(len(fake_v3_llm.calls), 1, "Must trigger v3 lowering even when asm_zmm_insns == 0")
+                self.assertIsNotNone(port_ok)
+                assert port_ok is not None
+                self.assertEqual(port_ok.island, "portable_fallback")
+
+            # 5) Gen-2 with `scale_median_ms = None` & `throughput = None`: no TypeError, no false `balanced` convergence, no `frugal` unaudited skip
+            c_p1 = Candidate(
+                id="p1",
+                parent_id=None,
+                island="isl_1",
+                role="algo",
+                model_tier="Neon",
+                generation=1,
+                design_summary="p1",
+                code_path=cand.code_path,
+                code_sha256="sha_p1",
+                red_team_audited=True,
+                telemetry=Telemetry(
+                    compiled=True,
+                    ubsan_passed=True,
+                    guard_passed=True,
+                    correctness_passed=True,
+                    verified_ce_count=len(bb.counterexamples),
+                    median_ms=0.20,
+                    throughput=None,
+                    scale_median_ms=None,
+                    scaling_ratio=None,
+                    asm_ymm_insns=8,
+                ),
+            )
+            c_p2 = Candidate(
+                id="p2",
+                parent_id=None,
+                island="isl_2",
+                role="simd",
+                model_tier="Neon",
+                generation=1,
+                design_summary="p2",
+                code_path=cand.code_path,
+                code_sha256="sha_p2",
+                red_team_audited=False,
+                telemetry=Telemetry(
+                    compiled=True,
+                    ubsan_passed=True,
+                    guard_passed=True,
+                    correctness_passed=True,
+                    verified_ce_count=len(bb.counterexamples),
+                    median_ms=0.20,
+                    throughput=None,
+                    scale_median_ms=None,
+                    scaling_ratio=None,
+                    asm_ymm_insns=8,
+                ),
+            )
+            c_ss = Candidate(
+                id="ss_fast",
+                parent_id=None,
+                island="single_shot",
+                role="ss",
+                model_tier="Neon",
+                generation=0,
+                design_summary="ss",
+                code_path=cand.code_path,
+                code_sha256="sha_ss",
+                telemetry=Telemetry(
+                    compiled=True,
+                    ubsan_passed=True,
+                    guard_passed=True,
+                    correctness_passed=True,
+                    median_ms=2.0,
+                    throughput=None,
+                    scale_median_ms=None,
+                    scaling_ratio=None,
+                ),
+            )
+            bb_g2 = Blackboard(run_dir=tdir / "run_g2", spec=adapter)
+            bb_g2.single_shot_id = "ss_fast"
+            bb_g2.add_candidate(c_ss)
+            bb_g2.add_candidate(c_p1)
+            bb_g2.add_candidate(c_p2)
+            bb_g2.diagnose_candidate(c_p1)
+            sched_g2 = SwarmScheduler(adapter, bb_g2, fake_llm, bench_p, token_budget="balanced")  # type: ignore[arg-type]
+            g2_out = sched_g2.run_generation_2_evolve_and_crossover()
+            # Both refine AND crossover must run (no false gap=0 convergence on None scale_median_ms, no TypeError formatting!)
+            self.assertEqual(len(g2_out), 2)
+
+            # Frugal mode with `red_team_audited = False` (while has_simd=True, no_missed_vec=True, sp_vs_ss=10x>=3x) MUST NOT skip Gen-2!
+            bb_frugal = Blackboard(run_dir=tdir / "run_frugal", spec=adapter)
+            c_p1_unaudited = Candidate(
+                id="p1_unaud",
+                parent_id=None,
+                island="isl_1",
+                role="algo",
+                model_tier="Neon",
+                generation=1,
+                design_summary="p1 unaudited",
+                code_path=cand.code_path,
+                code_sha256="sha_p1_u",
+                red_team_audited=False,
+                telemetry=Telemetry(
+                    compiled=True,
+                    ubsan_passed=True,
+                    guard_passed=True,
+                    correctness_passed=True,
+                    verified_ce_count=len(bb.counterexamples),
+                    median_ms=0.20,
+                    throughput=10.0,
+                    scale_median_ms=0.40,
+                    scaling_ratio=2.0,
+                    asm_ymm_insns=8,
+                ),
+            )
+            bb_frugal.single_shot_id = "ss_fast"
+            bb_frugal.add_candidate(c_ss)
+            bb_frugal.add_candidate(c_p1_unaudited)
+            fake_frugal = _FakeLLMClient(
+                [LLMResponse(text=f"DESIGN_SUMMARY: frugal refine\n```c\n{c_good}\n```", model_label="Neon", latency_s=0.1, ok=True)]
+            )
+            sched_frugal = SwarmScheduler(adapter, bb_frugal, fake_frugal, bench_p, token_budget="frugal")  # type: ignore[arg-type]
+            frugal_out = sched_frugal.run_generation_2_evolve_and_crossover()
+            self.assertEqual(len(frugal_out), 1, "Frugal mode must not early-exit Gen-2 when champion is unaudited")
+
+            # Once champion IS Red-Team audited (and fastest), frugal mode early-exits Gen-2 cleanly with 0 LLM calls
+            c_p1_unaudited.telemetry.median_ms = 0.0001
+            c_p1_unaudited.red_team_audited = True
+            fake_frugal_skip = _FakeLLMClient([])
+            sched_frugal_skip = SwarmScheduler(adapter, bb_frugal, fake_frugal_skip, bench_p, token_budget="frugal")  # type: ignore[arg-type]
+            self.assertEqual(sched_frugal_skip.run_generation_2_evolve_and_crossover(), [])
+            self.assertEqual(len(fake_frugal_skip.calls), 0)
 
 
 if __name__ == "__main__":

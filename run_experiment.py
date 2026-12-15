@@ -92,15 +92,23 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
 
     if ss and ss.is_valid and ss.telemetry.median_ms:
         t = ss.telemetry
+        tp_s = f"{t.throughput:.1f}" if t.throughput is not None else "—"
+        sc_s = f"{t.scale_median_ms:.3f}" if t.scale_median_ms is not None else "—"
+        sr_s = f"{t.scaling_ratio:.2f}x" if t.scaling_ratio is not None else "—"
         lines.append(
-            f"| **Single-Shot LLM -> C `-O3`** (`{ss.id}`) | {t.median_ms:.3f} | {t.throughput:.1f} | "
-            f"{t.scale_median_ms:.3f} | {t.scaling_ratio:.2f}x | {py_prim/t.median_ms:.0f}x | 1.00x | "
+            f"| **Single-Shot LLM -> C `-O3`** (`{ss.id}`) | {t.median_ms:.3f} | {tp_s} | "
+            f"{sc_s} | {sr_s} | {py_prim/t.median_ms:.0f}x | 1.00x | "
             f"{t.asm_ymm_insns} / {t.asm_zmm_insns} | Baseline |"
         )
 
     for c in bb.valid_candidates(exclude_single_shot=True):
         t = c.telemetry
         vs_ss = f"{ss_prim / t.median_ms:.2f}x" if (ss_prim and t.median_ms) else "—"
+        vs_py = f"{py_prim / t.median_ms:.0f}x" if t.median_ms else "—"
+        med_s = f"{t.median_ms:.3f}" if t.median_ms is not None else "—"
+        tp_s = f"{t.throughput:.1f}" if t.throughput is not None else "—"
+        sc_s = f"{t.scale_median_ms:.3f}" if t.scale_median_ms is not None else "—"
+        sr_s = f"{t.scaling_ratio:.2f}x" if t.scaling_ratio is not None else "—"
         tag = "🏆 " if (champ and c.id == champ.id) else ""
         rt = (
             c.red_team_notes[:42]
@@ -108,8 +116,8 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
             else (c.red_team_notes[:42] if c.red_team_notes else f"Zone-1 ({t.verified_ce_count} CEs)")
         )
         lines.append(
-            f"| {tag}**{c.island}** (`{c.id}`, G{c.generation}) | {t.median_ms:.3f} | {t.throughput:.1f} | "
-            f"{t.scale_median_ms:.3f} | {t.scaling_ratio:.2f}x | {py_prim/t.median_ms:.0f}x | **{vs_ss}** | "
+            f"| {tag}**{c.island}** (`{c.id}`, G{c.generation}) | {med_s} | {tp_s} | "
+            f"{sc_s} | {sr_s} | {vs_py} | **{vs_ss}** | "
             f"{t.asm_ymm_insns} / {t.asm_zmm_insns} | {rt} |"
         )
 

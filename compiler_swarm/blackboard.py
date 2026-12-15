@@ -34,6 +34,10 @@ def _atomic_replace_with_retry(tmp: Path, dst: Path, retries: int = 6, base_dela
         raise last_exc
 
 
+def _fmt_opt(val: float | None, fmt: str = ".3f", suffix: str = "") -> str:
+    return f"{val:{fmt}}{suffix}" if val is not None else "N/A"
+
+
 def _summarize_expected(exp: dict[str, Any]) -> str:
     parts: list[str] = []
     for k, v in exp.items():
@@ -287,7 +291,7 @@ class Blackboard:
                     bottleneck_type="SIMD",
                     headline=(
                         f"Scalar execution only (0 YMM / 0 ZMM SIMD instructions on AVX-512 Tiger Lake CPU; "
-                        f"current {t.median_ms:.3f}ms, {t.throughput:.1f} {t.throughput_unit})"
+                        f"current {_fmt_opt(t.median_ms, '.3f', 'ms')}, {_fmt_opt(t.throughput, '.1f', ' ' + t.throughput_unit)})"
                     ),
                     evidence=[
                         f"Static ASM: {t.asm_total_insns} insns, {t.asm_branch_insns} branches, 0 YMM, 0 ZMM.",
@@ -303,11 +307,11 @@ class Blackboard:
                     bottleneck_type="MICROARCH",
                     headline=(
                         f"Vectorized candidate ({t.asm_ymm_insns} YMM, {t.asm_zmm_insns} ZMM insns; "
-                        f"{t.median_ms:.3f}ms, {t.throughput:.1f} {t.throughput_unit}) — micro-arch / crossover headroom"
+                        f"{_fmt_opt(t.median_ms, '.3f', 'ms')}, {_fmt_opt(t.throughput, '.1f', ' ' + t.throughput_unit)}) — micro-arch / crossover headroom"
                     ),
                     evidence=[
                         f"Static ASM: {t.asm_total_insns} insns, {t.asm_branch_insns} branches, {t.asm_ymm_insns} YMM, {t.asm_zmm_insns} ZMM.",
-                        f"Scaling {self.spec.scale_ratio_name} = {t.scaling_ratio:.2f}x.",
+                        f"Scaling {self.spec.scale_ratio_name} = {_fmt_opt(t.scaling_ratio, '.2f', 'x')}.",
                         "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation.",
                     ],
                     recommended_role="microarch_optimizer",
@@ -347,17 +351,17 @@ class Blackboard:
             ss = self.candidates[self.single_shot_id]
             if ss.is_valid:
                 lines.append(
-                    f"Single-Shot C -O3 baseline [{ss.id}]: {ss.telemetry.median_ms:.3f} ms "
-                    f"({ss.telemetry.throughput:.1f} {ss.telemetry.throughput_unit}, "
-                    f"{self.spec.scale_ratio_name}={ss.telemetry.scaling_ratio:.2f}x) — {ss.design_summary}"
+                    f"Single-Shot C -O3 baseline [{ss.id}]: {_fmt_opt(ss.telemetry.median_ms, '.3f', ' ms')} "
+                    f"({_fmt_opt(ss.telemetry.throughput, '.1f', ' ' + ss.telemetry.throughput_unit)}, "
+                    f"{self.spec.scale_ratio_name}={_fmt_opt(ss.telemetry.scaling_ratio, '.2f', 'x')}) — {ss.design_summary}"
                 )
 
         for idx, c in enumerate(self.valid_candidates()[:6], 1):
             t = c.telemetry
             lines.append(
                 f"#{idx} [{c.id}] island={c.island} role={c.role} | "
-                f"primary={t.median_ms:.3f}ms ({t.throughput:.1f} {t.throughput_unit}) | "
-                f"scale={t.scale_median_ms:.3f}ms ({self.spec.scale_ratio_name}={t.scaling_ratio:.2f}x) | "
+                f"primary={_fmt_opt(t.median_ms, '.3f', 'ms')} ({_fmt_opt(t.throughput, '.1f', ' ' + t.throughput_unit)}) | "
+                f"scale={_fmt_opt(t.scale_median_ms, '.3f', 'ms')} ({self.spec.scale_ratio_name}={_fmt_opt(t.scaling_ratio, '.2f', 'x')}) | "
                 f"ASM(insns={t.asm_total_insns}, ymm={t.asm_ymm_insns}, zmm={t.asm_zmm_insns}, br={t.asm_branch_insns}) | "
                 f"summary: {c.design_summary}"
             )
