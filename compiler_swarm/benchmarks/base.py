@@ -105,6 +105,8 @@ class BenchmarkSpec(ABC):
     def invoke_bench_hot(self, fn: Any, prepared: Any) -> int:
         """Zero-overhead hot-loop invocation returning a lightweight anti-DCE int sink."""
         rc, got = self.invoke_bench_prepared(fn, prepared)
+        if rc != 0:
+            raise RuntimeError(f"Unexpected non-zero rc={rc} during hot benchmark loop")
         return rc ^ hash(tuple(sorted(got.items())))
 
     def compare_outputs(self, expected: dict[str, Any], got: dict[str, Any]) -> tuple[bool, str]:

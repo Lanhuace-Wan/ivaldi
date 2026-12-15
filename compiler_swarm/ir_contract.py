@@ -74,6 +74,7 @@ class VerificationPolicy:
     mode: str = "exact"  # "exact" | "float_tol"
     all_finite: bool = True
     max_abs_err: float = 1e-5
+    max_rel_err: float = 0.0
     max_rmse: float = 1e-5
     min_pearson_corr: float = 0.99999
 
@@ -112,6 +113,7 @@ class GenericKernelSpec:
     throughput_work_expr: str  # e.g. "n_out / 1e6"
     verification: VerificationPolicy = field(default_factory=VerificationPolicy)
     compile_profile: CompileProfile = field(default_factory=CompileProfile)
+    seed_cases: list[dict[str, Any]] = field(default_factory=list)
     spec_dir: Path = field(default_factory=lambda: Path("."))
 
     @classmethod
@@ -139,6 +141,7 @@ class GenericKernelSpec:
             throughput_work_expr=raw.get("throughput_work_expr", "n / 1e6"),
             verification=ver,
             compile_profile=prof,
+            seed_cases=list(raw.get("seed_cases", [])),
             spec_dir=path.resolve().parent,
         )
 
@@ -165,9 +168,10 @@ class GenericKernelSpec:
     def render_rust_ffi(self) -> str:
         args = ",\n        ".join(p.rust_param_decl() for p in self.params)
         return (
-            f"//! Auto-generated Rust FFI binding for Swarm-compiled kernel `{self.symbol_name}`.\n"
-            f"//! Link statically via build.rs: `println!(\"cargo:rustc-link-lib=static={self.symbol_name}\");`\n\n"
+            f"// Auto-generated Rust FFI binding for Swarm-compiled kernel `{self.symbol_name}`.\n"
+            f"// Link statically via build.rs: `println!(\"cargo:rustc-link-lib=static={self.symbol_name}\");`\n\n"
             f"extern \"C\" {{\n"
+            f"    /// Invoke verified Ivaldi kernel `{self.symbol_name}` (returns 0 on success, -1 on DEOPT guard).\n"
             f"    pub fn {self.symbol_name}(\n"
             f"        {args},\n"
             f"    ) -> i32;\n"
@@ -208,9 +212,15 @@ class GenericKernelSpec:
 
         lines.append("\nVerification & Numerical Policy:")
         if self.verification.mode == "float_tol":
+            rel_clause = (
+                f" + {self.verification.max_rel_err} * |expected|"
+                if self.verification.max_rel_err > 0.0
+                else ""
+            )
             lines.append(
-                f"- Floating-point equivalence gate: `all_finite == true` (ZERO NaN/Inf), "
-                f"`max_abs_err <= {self.verification.max_abs_err}`, `rmse <= {self.verification.max_rmse}`, "
+                f"- Floating-point equivalence gate: `all_finite == {str(self.verification.all_finite).lower()}`, "
+                f"`|got - expected| <= {self.verification.max_abs_err}{rel_clause}`, "
+                f"`rmse <= {self.verification.max_rmse}`, "
                 f"`pearson_corr >= {self.verification.min_pearson_corr}`."
             )
         else:
@@ -221,7 +231,15 @@ class GenericKernelSpec:
             f"AND verified under `-fsanitize=undefined -fno-sanitize-recover=all`."
         )
         lines.append("- Target CPU: Intel Tiger Lake (SSE4.2, AVX2, FMA, BMI2, POPCNT, AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ).")
-        lines.append("- Single-threaded C (no pthreads/OpenMP). Do NOT rely on undefined behavior.")
+        lines.append(
+            "- Single-threaded C inside each call (no pthreads/OpenMP), AND 100% thread-safe / reentrant across concurrent callers: "
+            "NEVER use mutable file-scope `static` or global variables/scratch buffers (`static const` read-only lookup tables are fine; "
+            "use 64-byte-aligned stack buffers <= 192 KB for common sizes with `malloc`/`free` fallback for larger inputs)."
+        )
+        lines.append(
+            "- Never assume caller-provided pointers are 16/32/64-byte aligned (use unaligned SIMD loads/stores on caller buffers). "
+            "Do NOT rely on undefined behavior."
+        )
         return "\n".join(lines)
 
 
@@ -240,31 +258,55 @@ def export_static_library(c_source_path: Path, out_dir: Path, spec: GenericKerne
     hdr_path = out_dir / f"{spec.symbol_name}.h"
     rs_path = out_dir / f"{spec.symbol_name}_ffi.rs"
 
-    compile_cmd = [
-        "clang",
-        "-c",
-        "-O3",
-        "-march=native",
-        *spec.compile_profile.to_clang_flags(),
-        str(c_source_path),
-        "-o",
-        str(obj_path),
-    ]
-    c_proc = subprocess.run(
-        compile_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=30, creationflags=_LOW_PRIO_FLAGS,
-    )
-    if c_proc.returncode != 0:
-        raise RuntimeError(f"Static object compile failed:\n{c_proc.stderr}")
+    # Remove any stale artifacts first so a rejected/failed export never leaves stale binaries on disk
+    for stale in (obj_path, lib_path, hdr_path, rs_path):
+        stale.unlink(missing_ok=True)
 
-    ar_cmd = ["llvm-ar", "rcs", str(lib_path), str(obj_path)]
-    ar_proc = subprocess.run(
-        ar_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=15, creationflags=_LOW_PRIO_FLAGS,
-    )
-    if ar_proc.returncode != 0:
-        raise RuntimeError(f"llvm-ar failed:\n{ar_proc.stderr}")
+    try:
+        compile_cmd = [
+            "clang",
+            "-c",
+            "-O3",
+            "-march=native",
+            *spec.compile_profile.to_clang_flags(),
+            str(c_source_path),
+            "-o",
+            str(obj_path),
+        ]
+        try:
+            c_proc = subprocess.run(
+                compile_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=30, creationflags=_LOW_PRIO_FLAGS,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(f"Static object compile failed ({type(exc).__name__}): {exc}") from exc
+        if c_proc.returncode != 0 or not obj_path.is_file():
+            raise RuntimeError(f"Static object compile failed:\n{c_proc.stderr}")
 
-    hdr_path.write_text(spec.render_c_header(), encoding="utf-8")
-    rs_path.write_text(spec.render_rust_ffi(), encoding="utf-8")
-    return {"object": obj_path, "static_lib": lib_path, "header": hdr_path, "rust_ffi": rs_path}
+        from .toolchain import find_writable_globals
+
+        bad_globals = find_writable_globals(obj_path)
+        if bad_globals:
+            raise RuntimeError(
+                f"Refusing to export non-reentrant object with mutable static/global state (.bss/.data/.common/.sdata/.sbss): "
+                f"{', '.join(bad_globals)}"
+            )
+
+        ar_cmd = ["llvm-ar", "rcs", str(lib_path), str(obj_path)]
+        try:
+            ar_proc = subprocess.run(
+                ar_cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=15, creationflags=_LOW_PRIO_FLAGS,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(f"llvm-ar failed ({type(exc).__name__}): {exc}") from exc
+        if ar_proc.returncode != 0 or not lib_path.is_file():
+            raise RuntimeError(f"llvm-ar failed:\n{ar_proc.stderr}")
+
+        hdr_path.write_text(spec.render_c_header(), encoding="utf-8")
+        rs_path.write_text(spec.render_rust_ffi(), encoding="utf-8")
+        return {"object": obj_path, "static_lib": lib_path, "header": hdr_path, "rust_ffi": rs_path}
+    except BaseException:
+        for partial in (obj_path, lib_path, hdr_path, rs_path):
+            partial.unlink(missing_ok=True)
+        raise

@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .auto_fuzzer import (
-    CANARY_BYTES,
     CanaryBufferPool,
     build_auto_guard_cases,
     build_auto_seed_cases,
@@ -28,7 +27,12 @@ from .auto_fuzzer import (
 )
 from .benchmarks.base import BenchmarkSpec, IslandSpec
 from .blackboard import Counterexample
-from .float_metrics import compare_kernel_outputs, decode_typed_array, encode_typed_array
+from .float_metrics import (
+    compare_kernel_outputs,
+    decode_typed_array,
+    encode_typed_array,
+    is_expected_satisfiable,
+)
 from .ir_contract import DTYPE_INFO, GenericKernelSpec, eval_len_expr
 
 
@@ -123,7 +127,7 @@ Mission: saturate Intel Tiger Lake **AVX-512F FMA (`vfmadd231ps` / `vfmadd231pd`
                     prefix="micro",
                     island_name="island_cache_microarch",
                     role="cache_microarch_architect",
-                    tier="redteam",
+                    tier="frontier",
                     guidance="""
 Mission: co-design **L1D cache blocking / register tiling + multi-accumulator FMA + branch-free execution**!
 - Keep hot coefficient tables/state aligned to 64-byte cache lines (`__attribute__((aligned(64)))`) and compute 4 or 8 adjacent outputs simultaneously sharing loaded input vectors (register blocking cuts L1D load bandwidth by 4x!).
@@ -156,7 +160,7 @@ Mission: exploit Intel Tiger Lake AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ & BMI2 
                 prefix="micro",
                 island_name="island_microarch",
                 role="microarch_codesign_architect",
-                tier="redteam",
+                tier="frontier",
                 guidance="""
 Mission: combine algorithmic prefiltering / lookup tables / cache tiling with unrolled multi-accumulator SIMD or BMI2 port saturation to crush both primary and scaling workloads.
 """,
@@ -192,16 +196,24 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
             if p.direction == "out":
                 continue
             if p.kind == "scalar":
-                py_kwargs[p.name] = inputs[p.name]
+                v = inputs[p.name]
+                if p.dtype == "f32":
+                    py_kwargs[p.name] = ctypes.c_float(float(v)).value
+                elif p.dtype == "f64":
+                    py_kwargs[p.name] = float(v)
+                else:
+                    py_kwargs[p.name] = int(v)
             else:
                 binfo = inputs[p.name]
                 py_kwargs[p.name] = decode_typed_array(binfo["b64"], p.dtype, int(binfo["len"]))
 
         raw_out = self._oracle_fn(**py_kwargs)
+        if raw_out is None or (isinstance(raw_out, dict) and raw_out.get("__deopt__")):
+            return {"__deopt__": True}
         if not isinstance(raw_out, dict):
             raise TypeError(
                 f"Generic Python oracle `{self.kspec.oracle_func}` must return a dict mapping "
-                f"out/inout param names to values/lists, got {type(raw_out)}"
+                f"out/inout param names to values/lists (or None / {{'__deopt__': True}}), got {type(raw_out)}"
             )
 
         encoded: dict[str, Any] = {}
@@ -210,10 +222,15 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
                 continue
             val = raw_out[p.name]
             if p.kind == "scalar":
-                encoded[p.name] = float(val) if DTYPE_INFO[p.dtype]["is_float"] else int(val)
+                if p.dtype == "f32":
+                    encoded[p.name] = ctypes.c_float(float(val)).value
+                else:
+                    encoded[p.name] = float(val) if DTYPE_INFO[p.dtype]["is_float"] else int(val)
             else:
                 arr = list(val)
                 encoded[p.name] = {"len": len(arr), "b64": encode_typed_array(arr, p.dtype)}
+        if not is_expected_satisfiable(self.kspec.params, self.kspec.verification, encoded):
+            raise ValueError("Oracle output contains non-finite NaN/Inf under all_finite=True contract")
         return encoded
 
     def build_seed_counterexamples(self) -> list[Counterexample]:
@@ -244,7 +261,7 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
         for p in self.kspec.params:
             if p.kind == "buffer" and p.direction in ("in", "inout"):
                 expected_len = eval_len_expr(p.len_expr or "0", scalars)
-                if expected_len < 0 or expected_len > 2048:
+                if expected_len < 0 or expected_len > 32768:
                     return None
                 raw_arr = item.get(p.name)
                 if not isinstance(raw_arr, list) or len(raw_arr) != expected_len:
@@ -290,25 +307,28 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
         return fn
 
     def call_dll(self, fn: Any, inputs: dict[str, Any]) -> tuple[int, dict[str, Any]]:
-        pool = CanaryBufferPool(self.kspec, inputs)
+        pool = CanaryBufferPool(self.kspec, inputs, misalign=True)
         return pool.invoke(fn, check_canaries=True)
 
     def prepare_bench_buffers(self, inputs: dict[str, Any]) -> Any:
-        return CanaryBufferPool(self.kspec, inputs)
+        return CanaryBufferPool(self.kspec, inputs, misalign=False)
 
     def invoke_bench_prepared(self, fn: Any, prepared: Any) -> tuple[int, dict[str, Any]]:
         return prepared.invoke(fn, check_canaries=True)
 
     def invoke_bench_hot(self, fn: Any, prepared: Any) -> int:
         """Zero-overhead hot-loop invocation (skips base64 & canary copy inside inner timing loop)."""
+        if prepared.has_inout:
+            prepared.reset_inout()
         rc = int(fn(*prepared.call_args))
+        if rc != 0:
+            prepared.hot_bad_rc = rc
+            prepared.hot_bad_rc_count += 1
         sink = rc
         if prepared.out_scalars:
             sink ^= int(prepared.out_scalars[0][1].value) & 0xFFFF
-        elif prepared.out_buffers:
-            _, cbuf, blen = prepared.out_buffers[0]
-            if blen > 0:
-                sink ^= cbuf.raw[CANARY_BYTES]
+        elif prepared.hot_sink_byte is not None:
+            sink ^= int(prepared.hot_sink_byte.value)
         return sink
 
     def compare_outputs(self, expected: dict[str, Any], got: dict[str, Any]) -> tuple[bool, str]:
