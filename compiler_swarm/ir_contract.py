@@ -603,25 +603,28 @@ def export_static_library(
     arch = detect_host_arch_family()
     arch_tiers = default_tiers_for_arch(arch)
     blacklisted: set[tuple[str, str]] = set()
+    blacklist_reasons: dict[tuple[str, str], str] = {}
     tier_failure_re = re.compile(r"^\[tier:([^\]]+)\]")
 
     while True:
         tier_sources: dict[str, tuple[str, str]] = {}
-        tier_errors: dict[str, str] = {}
+        tier_errors: dict[str, list[str]] = {}
 
         for t in arch_tiers:
             for cid, c_txt in candidate_pool:
                 if (t.name, cid) in blacklisted:
+                    tier_errors.setdefault(t.name, []).append(
+                        f"{cid}: {blacklist_reasons.get((t.name, cid), 'blacklisted')}"
+                    )
                     continue
                 ok, err = try_compile_source_for_tier(c_txt, spec.symbol_name, spec.compile_profile, t)
                 if ok:
                     tier_sources[t.name] = (cid, c_txt)
                     break
-                if t.name not in tier_errors:
-                    tier_errors[t.name] = err
+                tier_errors.setdefault(t.name, []).append(f"{cid}: {err}")
 
         if "generic" not in tier_sources:
-            detail = "; ".join(f"{k}: {v}" for k, v in tier_errors.items())
+            detail = "; ".join(f"{k}=[{' | '.join(v)}]" for k, v in tier_errors.items())
             raise RuntimeError(
                 f"Cannot build cross-device portable library for `{spec.symbol_name}` — no candidate compiled & verified cleanly "
                 f"for baseline `generic` ISA tier without mutable globals or forbidden SIMD instructions ({detail})"
@@ -673,7 +676,7 @@ def export_static_library(
                     if failed_t in tier_sources and tier_sources[failed_t][0] != primary_id:
                         failed_cid = tier_sources[failed_t][0]
                         blacklisted.add((failed_t, failed_cid))
-                        tier_errors[failed_t] = f"Candidate `{failed_cid}` failed Zone-1 tier verification: {exc}"
+                        blacklist_reasons[(failed_t, failed_cid)] = f"failed Zone-1 tier verification: {exc}"
                         retry_tier = True
                     else:
                         raise

@@ -378,7 +378,8 @@ __declspec(dllexport) int32_t scale_monotone_inout_kernel(
             valid_c = tdir / "valid.c"
             valid_c.write_text(
                 "#include <stdint.h>\n"
-                "__declspec(dllexport) int32_t k_ok(float* x, int32_t n) {\n"
+                "#ifdef _WIN32\n#define T_EXP __declspec(dllexport)\n#else\n#define T_EXP __attribute__((visibility(\"default\")))\n#endif\n"
+                "T_EXP int32_t k_ok(float* x, int32_t n) {\n"
                 "    if (n < 0 || (n > 0 && !x)) return -1;\n"
                 "    for (int32_t i = 0; i < n; ++i) x[i] *= 2.0f;\n"
                 "    return 0;\n"
@@ -386,7 +387,8 @@ __declspec(dllexport) int32_t scale_monotone_inout_kernel(
                 encoding="utf-8",
             )
             valid_obj = tdir / "valid.o"
-            subprocess.run(["clang", "-c", "-O2", str(valid_c), "-o", str(valid_obj)], check=True)
+            pic_f = [] if sys.platform == "win32" else ["-fPIC"]
+            subprocess.run(["clang", "-c", "-O2", *pic_f, str(valid_c), "-o", str(valid_obj)], check=True)
             self.assertEqual(find_writable_globals(valid_obj), [])
 
             with self.assertRaises(RuntimeError):

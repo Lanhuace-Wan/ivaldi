@@ -235,7 +235,8 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
             safe_c = tdir / "safe.c"
             safe_c.write_text(
                 "#include <stdint.h>\n#include <math.h>\n"
-                "__declspec(dllexport) int32_t clamp_table_k(const float* x, const float* lut, int32_t n, float* y) {\n"
+                "#ifdef _WIN32\n#define T_EXP __declspec(dllexport)\n#else\n#define T_EXP __attribute__((visibility(\"default\")))\n#endif\n"
+                "T_EXP int32_t clamp_table_k(const float* x, const float* lut, int32_t n, float* y) {\n"
                 "    if (n < 0 || n > 1024) return -1;\n"
                 "    if (!lut) return -1;\n"
                 "    if (n > 0 && (!x || !y)) return -1;\n"
@@ -251,7 +252,9 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
                 encoding="utf-8",
             )
             safe_dll = tdir / "safe.dll"
-            subprocess.run(["clang", "-shared", "-O2", str(safe_c), "-o", str(safe_dll)], check=True)
+            pic_f = [] if sys.platform == "win32" else ["-fPIC"]
+            math_f = [] if sys.platform == "win32" else ["-lm"]
+            subprocess.run(["clang", "-shared", "-O2", *pic_f, str(safe_c), "-o", str(safe_dll), *math_f], check=True)
             res_safe = run_verify(f"spec:{sp_path}", safe_dll, cases_p)
             self.assertTrue(res_safe["guard_passed"] and res_safe["correctness_passed"], res_safe)
 
@@ -259,7 +262,8 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
             unsafe_c = tdir / "unsafe.c"
             unsafe_c.write_text(
                 "#include <stdint.h>\n"
-                "__declspec(dllexport) int32_t clamp_table_k(const float* x, const float* lut, int32_t n, float* y) {\n"
+                "#ifdef _WIN32\n#define T_EXP __declspec(dllexport)\n#else\n#define T_EXP __attribute__((visibility(\"default\")))\n#endif\n"
+                "T_EXP int32_t clamp_table_k(const float* x, const float* lut, int32_t n, float* y) {\n"
                 "    if (n < 0 || n > 1024 || !lut) return -1;\n"
                 "    if (n > 0 && (!x || !y)) return -1;\n"
                 "    for (int32_t i = 0; i < n; ++i) {\n"
@@ -273,7 +277,7 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
                 encoding="utf-8",
             )
             unsafe_dll = tdir / "unsafe.dll"
-            subprocess.run(["clang", "-shared", "-O2", str(unsafe_c), "-o", str(unsafe_dll)], check=True)
+            subprocess.run(["clang", "-shared", "-O2", *pic_f, str(unsafe_c), "-o", str(unsafe_dll), *math_f], check=True)
             res_unsafe = run_verify(f"spec:{sp_path}", unsafe_dll, cases_p)
             self.assertFalse(res_unsafe["correctness_passed"])
             self.assertIn("Out-of-domain memory safety failure", res_unsafe["failed_case"])
@@ -340,7 +344,8 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
             buggy_c = tdir / "buggy_deopt.c"
             buggy_c.write_text(
                 "#include <stdint.h>\n#include <math.h>\n"
-                "__declspec(dllexport) int32_t scale_deopt_k(float* buf, int32_t n, int32_t hop, int32_t block) {\n"
+                "#ifdef _WIN32\n#define T_EXP __declspec(dllexport)\n#else\n#define T_EXP __attribute__((visibility(\"default\")))\n#endif\n"
+                "T_EXP int32_t scale_deopt_k(float* buf, int32_t n, int32_t hop, int32_t block) {\n"
                 "    if (n < 1 || n > 256 || hop < 1 || hop > 64 || block < 4 || block > 64 || hop > block || !buf) return -1;\n"
                 "    for (int32_t i = 0; i < n; ++i) {\n"
                 "        if (!isfinite(buf[i]) || buf[i] < -5.0f || buf[i] > 5.0f) return -1;\n"
@@ -351,7 +356,9 @@ class TestPortabilityDomainAndTokens(unittest.TestCase):
                 encoding="utf-8",
             )
             buggy_dll = tdir / "buggy_deopt.dll"
-            subprocess.run(["clang", "-shared", "-O2", str(buggy_c), "-o", str(buggy_dll)], check=True)
+            pic_f = [] if sys.platform == "win32" else ["-fPIC"]
+            math_f = [] if sys.platform == "win32" else ["-lm"]
+            subprocess.run(["clang", "-shared", "-O2", *pic_f, str(buggy_c), "-o", str(buggy_dll), *math_f], check=True)
             res_buggy = run_verify(f"spec:{sp_path}", buggy_dll, cases_p)
             self.assertFalse(res_buggy["guard_passed"])
             self.assertIn("mutated", res_buggy["failed_case"])
