@@ -204,7 +204,16 @@ def stage_static_libraries(run_dirs: dict[str, Path]) -> dict[str, dict[str, Any
 
         champ = valid_swarm[0]
         exp_dir = rdir / "export"
-        export_static_library(Path(champ["code_path"]), exp_dir, kspec)
+        fallbacks = [
+            (c["id"], Path(c["code_path"]))
+            for c in cands.values()
+            if c["id"] != champ["id"]
+            and c["telemetry"]["compiled"]
+            and c["telemetry"]["ubsan_passed"]
+            and c["telemetry"]["guard_passed"]
+            and c["telemetry"]["correctness_passed"]
+        ]
+        export_static_library(Path(champ["code_path"]), exp_dir, kspec, fallback_sources=fallbacks)
 
         shutil.copy2(exp_dir / f"lib{sym}.a", LINK_STAGE_DIR / f"lib{sym}.a")
         shutil.copy2(exp_dir / f"{sym}_ffi.rs", LINK_STAGE_DIR / f"{sym}_ffi.rs")

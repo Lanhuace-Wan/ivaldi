@@ -318,11 +318,18 @@ class Blackboard:
         self.save()
         return diag
 
-    def format_brief_for_agent(self, focus_island: str | None = None, max_dead_ends: int = 8) -> str:
+    def format_brief_for_agent(
+        self,
+        focus_island: str | None = None,
+        max_dead_ends: int = 8,
+        *,
+        compact: bool = False,
+    ) -> str:
         lines: list[str] = []
         lines.append(f"=== BENCHMARK: {self.spec.id} ({self.spec.quadrant}: {self.spec.title}) ===")
         lines.append("=== ZONE 1: FROZEN CONTRACT & ADVERSARIAL COUNTEREXAMPLES ===")
-        lines.append(self.contract_spec.strip())
+        contract_txt = self.spec.compact_contract_spec if compact else self.contract_spec
+        lines.append(contract_txt.strip())
         red_ces = [ce for ce in self.counterexamples if ce.source == "red_team"]
         lines.append(
             f"Total test cases in oracle bank: {len(self.counterexamples)} "

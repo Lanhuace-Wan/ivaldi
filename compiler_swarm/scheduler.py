@@ -9,8 +9,16 @@ from pathlib import Path
 
 from .benchmarks.base import BenchmarkSpec
 from .blackboard import Blackboard, Candidate, Counterexample, DeadEnd
-from .evaluator import evaluate_candidate
-from .llm_client import LLMClient, extract_c_and_summary, extract_json_payload
+from .evaluator import evaluate_candidate, verify_candidate_incremental
+from .llm_client import (
+    LLMClient,
+    extract_c_and_summary,
+    extract_c_or_apply_patch,
+    extract_json_payload,
+)
+from .token_telemetry import estimate_tokens
+
+VALID_TOKEN_BUDGETS = ("balanced", "frugal", "max")
 
 
 def _output_protocol(symbol_name: str) -> str:
@@ -20,7 +28,24 @@ OUTPUT PROTOCOL (CRITICAL — overrides any brevity/30-line instruction):
    DESIGN_SUMMARY: <concise 1-sentence description of algorithm & SIMD/micro-arch technique>
 2. Follow with ONE complete, self-contained C source code block inside ```c ... ``` fences.
    Do NOT omit headers, helper functions, or contract guard checks. Do NOT paste placeholders.
-   Export the exact C ABI function `__declspec(dllexport) int32_t {symbol_name}(...)` specified in the contract.
+   Export the exact C ABI function `{symbol_name}(...)` specified in the contract (using `IVALDI_EXPORT` or `__declspec(dllexport)` on Windows).
+""".strip()
+
+
+def _repair_protocol(symbol_name: str, *, allow_patch: bool) -> str:
+    if not allow_patch:
+        return _output_protocol(symbol_name)
+    return f"""
+REPAIR OUTPUT PROTOCOL (TOKEN-EFFICIENT LOCALIZED PATCH PREFERRED):
+1. Start with a single line:
+   DESIGN_SUMMARY: <concise 1-sentence description of the exact bug fixed>
+2. If the fix modifies localized regions (< 50 lines total), emit ONLY one or more exact `SEARCH/REPLACE` blocks (do NOT re-emit the entire file!):
+<<<<<<< SEARCH
+<exact verbatim lines copied from BROKEN C SOURCE, uniquely matching 1 location>
+=======
+<replacement lines>
+>>>>>>> REPLACE
+3. Only if the repair restructures most of the file, emit ONE complete C file inside ```c ... ``` fences exporting `{symbol_name}`.
 """.strip()
 
 
@@ -32,15 +57,21 @@ class SwarmScheduler:
         llm: LLMClient,
         bench_payload_path: Path,
         max_fix_retries: int = 2,
+        token_budget: str = "balanced",
     ):
+        if token_budget not in VALID_TOKEN_BUDGETS:
+            raise ValueError(f"Unsupported token_budget={token_budget!r}; expected {VALID_TOKEN_BUDGETS}")
         self.spec = spec
         self.bb = blackboard
         self.llm = llm
         self.bench_payload_path = bench_payload_path
         self.max_fix_retries = max_fix_retries
+        self.token_budget = token_budget
         self._cand_seq = 0
         self._seq_lock = threading.Lock()
         self._proto = _output_protocol(spec.symbol_name)
+        # Map `code_sha256` -> `(survived, audited_ce_count, notes)` for zero-waste Red-Team deduplication
+        self._audited_shas: dict[str, tuple[bool, int, str]] = {}
 
     def _next_id(self, prefix: str) -> str:
         with self._seq_lock:
@@ -127,6 +158,11 @@ class SwarmScheduler:
             total_tokens=total_tokens,
             llm_latency_s=llm_latency_s,
         )
+        # Propagate Red-Team audit status automatically if identical code_sha256 already survived current Zone-1 bank
+        prior_audit = self._audited_shas.get(sha)
+        if prior_audit and prior_audit[0] and cand.is_valid and prior_audit[1] >= len(self.bb.counterexamples):
+            cand.red_team_audited = True
+            cand.red_team_notes = f"DEDUP-VERIFIED (SHA {sha}): {prior_audit[2]}"
         self.bb.add_candidate(cand)
         self.bb.diagnose_candidate(cand)
         return cand
@@ -141,6 +177,7 @@ class SwarmScheduler:
         tier: str,
         generation: int,
         prompt: str,
+        base_code_for_patch: str | None = None,
     ) -> Candidate | None:
         resp = self.llm.generate(tier, prompt, role=role, island=island, generation=generation)
         if not resp.ok:
@@ -153,17 +190,47 @@ class SwarmScheduler:
             self._sync_token_telemetry()
             return None
 
-        c_code, summary = extract_c_and_summary(resp.text, symbol_name=self.spec.symbol_name)
+        if base_code_for_patch is not None:
+            c_code, summary, mode = extract_c_or_apply_patch(
+                resp.text, base_code_for_patch, symbol_name=self.spec.symbol_name
+            )
+            if c_code and mode == "patch":
+                saved = max(0, estimate_tokens(c_code) - resp.completion_tokens)
+                self.llm.ledger.record_saving("diff_patch_repair", saved, f"{role}:{island}")
+        else:
+            c_code, summary = extract_c_and_summary(resp.text, symbol_name=self.spec.symbol_name)
+            mode = "full_c" if c_code else "failed:no_code_block"
+
         if not c_code:
-            print(f"    [PARSE ERROR] island={island} role={role}: no ```c block found (len={len(resp.text)})")
+            print(f"    [PARSE ERROR] island={island} role={role} ({mode}): len={len(resp.text)}")
             self.llm.ledger.update_call(resp.call_id, outcome="parse_error")
             self.bb.log_event(
                 "parse_error",
-                {"island": island, "role": role, "raw_head": resp.text[:400]},
+                {"island": island, "role": role, "mode": mode, "raw_head": resp.text[:400]},
                 persist=True,
             )
             self._sync_token_telemetry()
-            return None
+            # If initial call was a patch repair that failed to match, fall back once to explicit full-file repair!
+            if base_code_for_patch is not None and parent_id and parent_id in self.bb.candidates:
+                parent_cand = self.bb.candidates[parent_id]
+                err_p = (
+                    parent_cand.telemetry.compile_error
+                    or parent_cand.telemetry.ubsan_error
+                    or parent_cand.telemetry.failed_case
+                )
+                fb_prompt = self._build_fixer_prompt(parent_cand, base_code_for_patch, err_p, allow_patch=False)
+                fb_resp = self.llm.generate(tier, fb_prompt, role=role, island=island, generation=generation)
+                if not fb_resp.ok:
+                    self._sync_token_telemetry()
+                    return None
+                c_code, summary = extract_c_and_summary(fb_resp.text, symbol_name=self.spec.symbol_name)
+                if not c_code:
+                    self.llm.ledger.update_call(fb_resp.call_id, outcome="parse_error")
+                    self._sync_token_telemetry()
+                    return None
+                resp = fb_resp
+            else:
+                return None
 
         cand = self._register_and_eval(
             cid=self._next_id(prefix),
@@ -183,6 +250,7 @@ class SwarmScheduler:
         self._sync_token_telemetry()
 
         retries = 0
+        force_full_c = False
         while not cand.is_valid and retries < self.max_fix_retries:
             retries += 1
             err_detail = (
@@ -190,17 +258,31 @@ class SwarmScheduler:
                 or cand.telemetry.ubsan_error
                 or cand.telemetry.failed_case
             )
-            print(f"    [FastFixer #{retries}] repairing {cand.id} ({island}): {err_detail.splitlines()[0][:110]}")
-            fix_prompt = self._build_fixer_prompt(cand, c_code, err_detail)
+            allow_patch = (not force_full_c) and (len(c_code.splitlines()) >= 55)
+            print(
+                f"    [FastFixer #{retries} ({'patch' if allow_patch else 'full'})] repairing {cand.id} ({island}): "
+                f"{err_detail.splitlines()[0][:100]}"
+            )
+            fix_prompt = self._build_fixer_prompt(cand, c_code, err_detail, allow_patch=allow_patch)
             fix_resp = self.llm.generate("fast", fix_prompt, role="fast_fixer", island=island, generation=generation)
             if not fix_resp.ok:
                 self._sync_token_telemetry()
                 break
-            fixed_code, fixed_sum = extract_c_and_summary(fix_resp.text, symbol_name=self.spec.symbol_name)
+            fixed_code, fixed_sum, fix_mode = extract_c_or_apply_patch(
+                fix_resp.text, c_code, symbol_name=self.spec.symbol_name
+            )
             if not fixed_code:
                 self.llm.ledger.update_call(fix_resp.call_id, outcome="parse_error")
                 self._sync_token_telemetry()
+                if allow_patch:
+                    # Force full-file emission on next retry if patch failed to match uniquely
+                    force_full_c = True
+                    continue
                 break
+            if fix_mode == "patch":
+                saved_tok = max(0, estimate_tokens(fixed_code) - fix_resp.completion_tokens)
+                self.llm.ledger.record_saving("diff_patch_repair", saved_tok, cand.id)
+            force_full_c = False
             c_code = fixed_code
             cand = self._register_and_eval(
                 cid=self._next_id(f"{prefix}_fix"),
@@ -209,7 +291,7 @@ class SwarmScheduler:
                 role="fast_fixer",
                 model_tier=fix_resp.model_label,
                 generation=generation,
-                design_summary=f"{summary} [fixed: {fixed_sum[:70]}]",
+                design_summary=f"{summary} [fixed({fix_mode}): {fixed_sum[:64]}]",
                 c_code=fixed_code,
                 prompt_tokens=fix_resp.prompt_tokens,
                 completion_tokens=fix_resp.completion_tokens,
@@ -242,10 +324,10 @@ class SwarmScheduler:
         return cand
 
     def run_single_shot_baseline(self) -> Candidate | None:
-        print(f"\n[Baseline 1] Running Single-Shot LLM -> C (-O3 -march=native) for {self.spec.id}...")
+        print(f"\n[Baseline 1] Running Single-Shot LLM -> Portable C11 (-O3) for {self.spec.id}...")
         prompt = f"""
-You are a C compiler engineer translating a Python function directly into clean, faithful standard C.
-Translate the following Python reference faithfully into straightforward C (preserving the natural structure of the reference implementation cleanly and safely, without inventing exotic bit-parallel or manual SIMD tricks) so Clang `-O3 -march=native` serves as our clean Single-Shot ablation baseline.
+You are a C compiler engineer translating a Python function directly into clean, faithful, 100% ISA-portable standard C11.
+Translate the following Python reference faithfully into straightforward portable C11 (DO NOT `#include <immintrin.h>` or use architecture-specific intrinsics; write clean standard C so it compiles across x86-64 `generic`, `x86-64-v3`, `x86-64-v4`, and ARM64).
 
 === PYTHON REFERENCE ===
 ```python
@@ -318,6 +400,18 @@ You are the **{isl.role}** specialist on island `{isl.island_name}` in an LLM Bl
         return results
 
     def run_red_team_attack(self, champion: Candidate) -> tuple[bool, int]:
+        """White-box adversarial audit with `code_sha256` deduplication and fail-closed `unaudited` tracking."""
+        cur_ce_total = len(self.bb.counterexamples)
+        prior = self._audited_shas.get(champion.code_sha256)
+        if prior is not None and prior[0] and champion.telemetry.verified_ce_count >= cur_ce_total:
+            champion.red_team_audited = True
+            champion.red_team_notes = f"DEDUP-VERIFIED (SHA {champion.code_sha256}): {prior[2]}"
+            self.llm.ledger.record_saving("redteam_sha_dedup", 15000, champion.id)
+            self._sync_token_telemetry()
+            self.bb.save()
+            print(f"\n[Red-Team Gate] Deduplicated SHA `{champion.code_sha256}` for [{champion.id}] (saved ~15k tokens).")
+            return True, 0
+
         print(f"\n[Red-Team Gate] Claude Opus attacking champion [{champion.id}] ({champion.island})...")
         c_code = Path(champion.code_path).read_text(encoding="utf-8")
         prompt = f"""
@@ -327,7 +421,7 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
 {self.spec.red_team_hints.strip()}
 
 === CONTRACT ===
-{self.spec.contract_spec}
+{self.spec.compact_contract_spec}
 
 === CHAMPION C SOURCE ({champion.id} / {champion.island}) ===
 ```c
@@ -335,33 +429,50 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
 ```
 """.strip()
 
-        resp = self.llm.generate(
-            "redteam",
-            prompt,
-            timeout=240,
-            role="red_team_breaker",
-            island=f"red_team:{champion.island}",
-            generation=champion.generation,
-        )
-        if not resp.ok:
-            print(f"    [Red-Team] Warning: invocation failed ({resp.error})")
-            self._sync_token_telemetry()
-            return True, 0
-
-        parsed = extract_json_payload(resp.text)
-        if not isinstance(parsed, list):
-            print("    [Red-Team] Could not parse JSON attack cases; skipping.")
+        parsed = None
+        resp = None
+        for attempt in range(1, 3):
+            resp = self.llm.generate(
+                "redteam",
+                prompt,
+                timeout=240,
+                role="red_team_breaker",
+                island=f"red_team:{champion.island}",
+                generation=champion.generation,
+            )
+            if not resp.ok:
+                print(f"    [Red-Team] Attempt #{attempt} invocation failed ({resp.error[:140]})")
+                continue
+            cand_json = extract_json_payload(resp.text)
+            if isinstance(cand_json, list):
+                parsed = cand_json
+                break
             self.llm.ledger.update_call(resp.call_id, candidate_id=champion.id, outcome="parse_error")
+            print(f"    [Red-Team] Attempt #{attempt} could not parse JSON attack list.")
+
+        if parsed is None or resp is None:
+            # FAIL-CLOSED: never mark `red_team_audited = True` when Red-Team RPC or JSON parse failed!
+            champion.red_team_audited = False
+            champion.red_team_notes = "UNAUDITED: Red-Team invocation/parse failed (fail-closed)"
+            self.bb.log_event(
+                "red_team_unaudited",
+                {"candidate_id": champion.id, "island": champion.island},
+                persist=True,
+            )
             self._sync_token_telemetry()
+            self.bb.save()
+            print(f"    [Red-Team FAIL-CLOSED] {champion.id} marked UNAUDITED (will NOT claim Red-Team survival).")
             return True, 0
 
         added = 0
+        rejected_domain = 0
         for idx, item in enumerate(parsed[:8]):
             if not isinstance(item, dict):
                 continue
             try:
                 inputs = self.spec.parse_red_team_case(item)
                 if inputs is None:
+                    rejected_domain += 1
                     continue
                 expected = self.spec.run_python_oracle(inputs)
                 ce = Counterexample(
@@ -373,23 +484,57 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
                 )
                 if self.bb.add_counterexample(ce):
                     added += 1
-            except Exception:
+            except Exception as exc:
+                self.bb.log_event(
+                    "red_team_case_rejected",
+                    {"candidate_id": champion.id, "idx": idx, "reason": str(exc)[:200]},
+                )
                 continue
 
-        print(f"    [Red-Team] Added {added} verified adversarial counterexamples to Zone 1 (total={len(self.bb.counterexamples)}).")
-
-        tel = evaluate_candidate(
-            spec=self.spec,
-            c_source_path=Path(champion.code_path),
-            build_dir=self.bb.run_dir / "build",
-            candidate_id=f"{champion.id}_rt",
-            counterexamples=self.bb.counterexamples,
-            bench_payload_path=self.bench_payload_path,
+        print(
+            f"    [Red-Team] Added {added} verified adversarial counterexamples to Zone 1 "
+            f"(filtered_out_of_domain={rejected_domain}, total={len(self.bb.counterexamples)})."
         )
+
+        # Incrementally verify `champion` on newly added cases if pre-built DLLs exist, else full evaluate
+        total_now = len(self.bb.counterexamples)
+        prev_vce = champion.telemetry.verified_ce_count
+        inc_res = None
+        if added > 0 and 0 < prev_vce < total_now:
+            inc_res = verify_candidate_incremental(
+                spec=self.spec,
+                build_dir=self.bb.run_dir / "build",
+                candidate_id=champion.id,
+                new_counterexamples=self.bb.counterexamples[prev_vce:],
+            )
+
         champion.red_team_audited = True
-        if not (tel.ubsan_passed and tel.guard_passed and tel.correctness_passed):
-            champion.telemetry = tel
-            champion.red_team_notes = f"BROKEN by Red-Team: {tel.ubsan_error or tel.failed_case}"
+        if inc_res is not None:
+            passed_inc, err_inc = inc_res
+            if not passed_inc:
+                champion.telemetry.correctness_passed = False
+                champion.telemetry.failed_case = err_inc
+                broken_msg = err_inc
+            else:
+                broken_msg = ""
+        else:
+            tel = evaluate_candidate(
+                spec=self.spec,
+                c_source_path=Path(champion.code_path),
+                build_dir=self.bb.run_dir / "build",
+                candidate_id=f"{champion.id}_rt",
+                counterexamples=self.bb.counterexamples,
+                bench_payload_path=self.bench_payload_path,
+            )
+            if not (tel.ubsan_passed and tel.guard_passed and tel.correctness_passed):
+                champion.telemetry = tel
+                broken_msg = tel.ubsan_error or tel.failed_case
+            else:
+                broken_msg = ""
+
+        if broken_msg:
+            champion.red_team_notes = f"BROKEN by Red-Team: {broken_msg}"
+            self._audited_shas[champion.code_sha256] = (False, total_now, champion.red_team_notes)
             self.bb.add_dead_end(
                 DeadEnd(
                     candidate_id=champion.id,
@@ -407,39 +552,54 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
             print(f"    [Red-Team HIT!!] Champion {champion.id} BROKEN: {champion.red_team_notes[:160]}")
             return False, added
 
-        tel.verified_ce_count = len(self.bb.counterexamples)
-        champion.telemetry.verified_ce_count = len(self.bb.counterexamples)
+        champion.telemetry.verified_ce_count = total_now
         champion.red_team_notes = f"SURVIVED {added} adversarial Red-Team attacks."
+        self._audited_shas[champion.code_sha256] = (True, total_now, champion.red_team_notes)
         self.llm.ledger.update_call(resp.call_id, candidate_id=champion.id, outcome="red_team_pass")
         self._sync_token_telemetry()
         self.bb.save()
-        print(f"    [Red-Team PASS] Champion {champion.id} survived all {len(self.bb.counterexamples)} oracle tests!")
+        print(f"    [Red-Team PASS] Champion {champion.id} survived all {total_now} oracle tests!")
         return True, added
 
     def ensure_champion_verified_on_zone1(self) -> Candidate | None:
-        """Lazily re-verify surviving candidates in speed order against the full current Zone-1 bank.
-
-        Prevents a previously-evaluated runner-up from inheriting the crown if a later Red-Team pass
-        promoted new counterexamples that also break the runner-up.
-        """
+        """Lazily re-verify surviving candidates in speed order against newly appended Zone-1 counterexamples."""
         total_ces = len(self.bb.counterexamples)
         for cand in self.bb.valid_candidates(exclude_single_shot=True):
             if cand.telemetry.verified_ce_count >= total_ces:
                 return cand
-            tel = evaluate_candidate(
-                spec=self.spec,
-                c_source_path=Path(cand.code_path),
-                build_dir=self.bb.run_dir / "build",
-                candidate_id=f"{cand.id}_z1sync",
-                counterexamples=self.bb.counterexamples,
-                bench_payload_path=self.bench_payload_path,
-            )
-            if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
-                cand.telemetry.verified_ce_count = total_ces
-                self.bb.save()
-                return cand
-            cand.telemetry = tel
-            cand.red_team_notes = f"BROKEN by Zone-1 sync: {tel.ubsan_error or tel.failed_case}"
+            prev_vce = cand.telemetry.verified_ce_count
+            inc_res = None
+            if 0 < prev_vce < total_ces:
+                inc_res = verify_candidate_incremental(
+                    spec=self.spec,
+                    build_dir=self.bb.run_dir / "build",
+                    candidate_id=cand.id,
+                    new_counterexamples=self.bb.counterexamples[prev_vce:],
+                )
+            if inc_res is not None:
+                ok_inc, err_inc = inc_res
+                if ok_inc:
+                    cand.telemetry.verified_ce_count = total_ces
+                    self.bb.save()
+                    return cand
+                cand.telemetry.correctness_passed = False
+                cand.telemetry.failed_case = err_inc
+            else:
+                tel = evaluate_candidate(
+                    spec=self.spec,
+                    c_source_path=Path(cand.code_path),
+                    build_dir=self.bb.run_dir / "build",
+                    candidate_id=f"{cand.id}_z1sync",
+                    counterexamples=self.bb.counterexamples,
+                    bench_payload_path=self.bench_payload_path,
+                )
+                if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
+                    cand.telemetry.verified_ce_count = total_ces
+                    self.bb.save()
+                    return cand
+                cand.telemetry = tel
+
+            cand.red_team_notes = f"BROKEN by Zone-1 sync: {cand.telemetry.ubsan_error or cand.telemetry.failed_case}"
             self.bb.add_dead_end(
                 DeadEnd(
                     candidate_id=cand.id,
@@ -453,6 +613,108 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
             self.bb.save()
             print(f"    [Zone-1 Sync] Runner-up {cand.id} also broken by new Zone-1 cases: {cand.red_team_notes[:120]}")
         return None
+
+    def verify_single_shot_on_zone1(self) -> Candidate | None:
+        """Ensure `single_shot` baseline passes the full current Zone-1 bank before using it as a portable `generic` fallback."""
+        ss = self.bb.candidates.get(self.bb.single_shot_id or "")
+        if ss is None or not ss.is_valid:
+            return None
+        total_ces = len(self.bb.counterexamples)
+        if ss.telemetry.verified_ce_count >= total_ces:
+            return ss
+        inc_res = verify_candidate_incremental(
+            spec=self.spec,
+            build_dir=self.bb.run_dir / "build",
+            candidate_id=ss.id,
+            new_counterexamples=self.bb.counterexamples[ss.telemetry.verified_ce_count :],
+        )
+        if inc_res is not None:
+            ok_inc, err_inc = inc_res
+            if ok_inc:
+                ss.telemetry.verified_ce_count = total_ces
+                self.bb.save()
+                return ss
+            ss.telemetry.correctness_passed = False
+            ss.telemetry.failed_case = err_inc
+            self.bb.save()
+            return None
+        tel = evaluate_candidate(
+            spec=self.spec,
+            c_source_path=Path(ss.code_path),
+            build_dir=self.bb.run_dir / "build",
+            candidate_id=f"{ss.id}_z1sync",
+            counterexamples=self.bb.counterexamples,
+            bench_payload_path=self.bench_payload_path,
+        )
+        if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
+            ss.telemetry.verified_ce_count = total_ces
+            self.bb.save()
+            return ss
+        ss.telemetry = tel
+        self.bb.save()
+        return None
+
+    def ensure_portable_fallback_candidate(self) -> Candidate | None:
+        """Guarantee at least one Zone-1-verified candidate compiles cleanly on the baseline `generic` ISA tier."""
+        if not hasattr(self.spec, "kspec"):
+            return None
+        from .portability import detect_host_arch_family, get_tier_spec, try_compile_source_for_tier
+
+        kspec = self.spec.kspec
+        generic_tier = get_tier_spec("generic", detect_host_arch_family())
+        total_ces = len(self.bb.counterexamples)
+
+        # 1. Check all Zone-1-verified Swarm candidates in speed order first
+        for cand in self.bb.valid_candidates(exclude_single_shot=True):
+            if cand.telemetry.verified_ce_count < total_ces:
+                continue
+            c_txt = Path(cand.code_path).read_text(encoding="utf-8")
+            ok, _ = try_compile_source_for_tier(c_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
+            if ok:
+                return cand
+
+        # 2. Check Single-Shot baseline after verifying it against 100% of current Zone-1 counterexamples
+        ss_ok = self.verify_single_shot_on_zone1()
+        if ss_ok is not None:
+            ss_txt = Path(ss_ok.code_path).read_text(encoding="utf-8")
+            ok, _ = try_compile_source_for_tier(ss_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
+            if ok:
+                return ss_ok
+
+        # 3. Synthesize a dedicated Zone-1-verified portable C11 (+ `#ifdef __AVX2__`) fallback from the current champion
+        champ = self.bb.global_champion(exclude_single_shot=True)
+        if champ is None:
+            return None
+        print(f"\n[Portable Lowering] Synthesizing ISA-portable fallback from champion `{champ.id}`...")
+        champ_code = Path(champ.code_path).read_text(encoding="utf-8")
+        prompt = f"""
+You are the **Cross-Device ISA Portability Lowering Engineer** in Ivaldi.
+The current AVX-512 champion `{champ.id}` passed all {total_ces} Zone-1 adversarial tests, and we now need a **100% cross-device portable version** that compiles cleanly on baseline `generic` (`-march=x86-64 -mno-avx -mno-fma` AND `aarch64` — ZERO unguarded `<immintrin.h>` intrinsics!) as well as `x86-64-v3` (`#if defined(__AVX2__) && defined(__FMA__)`).
+
+Preserve the champion's algorithmic structure, stack/heap reentrant scratch buffers, and exact Zone-1 numerical/guard behavior, while providing a pure C11 `#else` implementation!
+
+=== CONTRACT ===
+{self.spec.compact_contract_spec}
+
+=== VERIFIED CHAMPION SOURCE ({champ.id}) ===
+```c
+{champ_code}
+```
+
+{self._proto}
+""".strip()
+        port_cand = self._run_with_fast_repair(
+            prefix="port",
+            parent_id=champ.id,
+            island="portable_fallback",
+            role="portable_tier_synthesizer",
+            tier="fast",
+            generation=3,
+            prompt=prompt,
+        )
+        if port_cand and port_cand.is_valid:
+            self._print_candidate_line("PortableFallback", port_cand)
+        return port_cand
 
     def best_repairable_broken_candidate(self, exclude_ids: set[str] | None = None) -> Candidate | None:
         """Select the most promising invalid Swarm candidate for recovery (fastest compiled+UBSan-clean first)."""
@@ -474,7 +736,7 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
         return broken[0]
 
     def run_generation_2_evolve_and_crossover(self) -> list[Candidate]:
-        print("\n[Swarm Gen 2] Running Telemetry-Driven Refinement & Cross-Island Crossover...")
+        print(f"\n[Swarm Gen 2] Running Telemetry-Driven Refinement & Crossover (budget={self.token_budget})...")
         valids = self.bb.valid_candidates(exclude_single_shot=True)
         if not valids:
             target = self.best_repairable_broken_candidate()
@@ -482,6 +744,7 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
                 return []
             c_code = Path(target.code_path).read_text(encoding="utf-8")
             err = target.telemetry.ubsan_error or target.telemetry.failed_case or target.telemetry.compile_error
+            allow_p = len(c_code.splitlines()) >= 55
             fixed = self._run_with_fast_repair(
                 prefix="recover",
                 parent_id=target.id,
@@ -489,14 +752,69 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
                 role="frontier_repair",
                 tier="frontier",
                 generation=2,
-                prompt=self._build_fixer_prompt(target, c_code, err),
+                prompt=self._build_fixer_prompt(target, c_code, err, allow_patch=allow_p),
+                base_code_for_patch=c_code if allow_p else None,
             )
             return [fixed] if fixed else []
 
-        brief = self.bb.format_brief_for_agent()
+        champ = valids[0]
+        distinct_islands: list[Candidate] = []
+        seen = set()
+        for c in valids:
+            if c.island not in seen:
+                distinct_islands.append(c)
+                seen.add(c.island)
+            if len(distinct_islands) == 2:
+                break
+
+        # Hardware-agnostic Gen-2 convergence gate (NO hardcoded wall-clock ms threshold!)
+        ss = self.bb.candidates.get(self.bb.single_shot_id or "")
+        sp_vs_ss = (
+            (ss.telemetry.median_ms / champ.telemetry.median_ms)
+            if (ss and ss.is_valid and ss.telemetry.median_ms and champ.telemetry.median_ms)
+            else 1.0
+        )
+        has_simd = (champ.telemetry.asm_ymm_insns + champ.telemetry.asm_zmm_insns) > 0
+        no_missed_vec = len(champ.telemetry.rpass_missed) == 0
+
+        if self.token_budget == "frugal" and has_simd and no_missed_vec and sp_vs_ss >= 3.0:
+            print(
+                f"  [TokenSaver:frugal] Skipping Gen-2 (`{champ.id}` already vectorized={has_simd}, "
+                f"0 missed-vectorize remarks, {sp_vs_ss:.2f}x vs Single-Shot)."
+            )
+            self.llm.ledger.record_saving("gen2_convergence_skip", 42000, champ.id)
+            self.bb.log_event("gen2_skipped", {"reason": "frugal_vectorized_speedup", "champion": champ.id}, persist=True)
+            self._sync_token_telemetry()
+            return []
+
+        if (
+            self.token_budget == "balanced"
+            and len(distinct_islands) == 2
+            and champ.red_team_audited
+            and has_simd
+            and no_missed_vec
+            and sp_vs_ss >= 3.5
+        ):
+            p1, p2 = distinct_islands
+            prim_gap = abs((p2.telemetry.median_ms or 1.0) - (p1.telemetry.median_ms or 1.0)) / max(
+                1e-9, p1.telemetry.median_ms or 1.0
+            )
+            scale_gap = abs((p2.telemetry.scale_median_ms or 1.0) - (p1.telemetry.scale_median_ms or 1.0)) / max(
+                1e-9, p1.telemetry.scale_median_ms or 1.0
+            )
+            if prim_gap <= 0.03 and scale_gap <= 0.03:
+                print(
+                    f"  [TokenSaver:balanced] Top-2 islands converged within <=3% ({p1.id} vs {p2.id}) "
+                    f"with 0 missed vectorizations & Red-Team pass; skipping Gen-2."
+                )
+                self.llm.ledger.record_saving("gen2_convergence_skip", 42000, f"{p1.id}+{p2.id}")
+                self.bb.log_event("gen2_skipped", {"reason": "multi_island_converged", "champion": champ.id}, persist=True)
+                self._sync_token_telemetry()
+                return []
+
+        brief = self.bb.format_brief_for_agent(compact=(self.token_budget != "max"))
         tasks: list[tuple[str, str | None, str, str, str]] = []
 
-        champ = valids[0]
         champ_code = Path(champ.code_path).read_text(encoding="utf-8")
         tasks.append(
             (
@@ -505,10 +823,10 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
                 champ.island,
                 "microarch_optimizer",
                 f"""
-You are the **Micro-Architecture & Hot-ASM Optimizer** targeting Intel Tiger Lake (AVX2, BMI2, POPCNT, AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ).
+You are the **Micro-Architecture & Hot-Loop ASM Optimizer** targeting modern SIMD (`x86-64-v4` AVX-512 & `x86-64-v3` AVX2+FMA, preserving `#if defined(...)` portable C11 fallback).
 Your mission: beat the current #1 champion `{champ.id}` ({champ.telemetry.median_ms:.3f} ms, {champ.telemetry.throughput:.1f} {champ.telemetry.throughput_unit}; scale={champ.telemetry.scale_median_ms:.3f} ms)!
 
-Analyze the champion's actual Clang optimization remarks and `llvm-objdump` disassembly below, locate wasted cycles (branch mispredictions, scalar fallbacks, missed AVX-512 saturation, redundant loads/multiplications, suboptimal tiling/unrolling), and emit a strictly faster, 100% UB-free implementation!
+Analyze the champion's Clang optimization remarks and inner hot-loop disassembly below, locate wasted cycles (branch mispredictions, scalar fallbacks, missed FMA accumulator unrolling, redundant loads/multiplications, suboptimal L1D tiling), and emit a strictly faster, 100% UB-free, thread-safe implementation!
 
 {brief}
 
@@ -521,7 +839,7 @@ Analyze the champion's actual Clang optimization remarks and `llvm-objdump` disa
 Vectorized: {champ.telemetry.rpass_vectorized[:5]}
 Missed: {champ.telemetry.rpass_missed[:5]}
 
-=== ACTUAL DISASSEMBLY SNIPPET (llvm-objdump Intel syntax) ===
+=== HOT INNER-LOOP DISASSEMBLY SNIPPET (llvm-objdump) ===
 ```asm
 {champ.telemetry.asm_snippet}
 ```
@@ -531,28 +849,32 @@ Missed: {champ.telemetry.rpass_missed[:5]}
             )
         )
 
-        distinct_islands: list[Candidate] = []
-        seen = set()
-        for c in valids:
-            if c.island not in seen:
-                distinct_islands.append(c)
-                seen.add(c.island)
-            if len(distinct_islands) == 2:
-                break
-
         if len(distinct_islands) == 2:
             p1, p2 = distinct_islands
-            code1 = Path(p1.code_path).read_text(encoding="utf-8")
-            code2 = Path(p2.code_path).read_text(encoding="utf-8")
-            tasks.append(
-                (
-                    "xover",
-                    p1.id,
-                    "crossover",
-                    "crossover_architect",
-                    f"""
+            laggard_limit = 1.8 if self.token_budget == "frugal" else (3.0 if self.token_budget == "balanced" else 1e9)
+            prim_ratio = (p2.telemetry.median_ms or 1e9) / max(1e-9, p1.telemetry.median_ms or 1e-9)
+            scale_ratio = (p2.telemetry.scale_median_ms or 1e9) / max(1e-9, p1.telemetry.scale_median_ms or 1e-9)
+            if p1.code_sha256 == p2.code_sha256:
+                print(f"  [TokenSaver] Skipping Crossover: `{p1.id}` and `{p2.id}` have identical code SHA.")
+                self.llm.ledger.record_saving("gen2_laggard_crossover_skip", 24000, f"{p1.id}=={p2.id}")
+            elif prim_ratio > laggard_limit and scale_ratio > laggard_limit:
+                print(
+                    f"  [TokenSaver] Skipping Crossover: Parent B `{p2.id}` is {prim_ratio:.2f}x slower (prim) "
+                    f"& {scale_ratio:.2f}x slower (scale) than `{p1.id}` (limit={laggard_limit:.1f}x)."
+                )
+                self.llm.ledger.record_saving("gen2_laggard_crossover_skip", 24000, f"{p2.id}_laggard")
+            else:
+                code1 = Path(p1.code_path).read_text(encoding="utf-8")
+                code2 = Path(p2.code_path).read_text(encoding="utf-8")
+                tasks.append(
+                    (
+                        "xover",
+                        p1.id,
+                        "crossover",
+                        "crossover_architect",
+                        f"""
 You are the **Cross-Island Crossover Architect** in an LLM Blackboard Superoptimizer.
-Your mission: synthesize a **hybrid champion** that fuses the best ideas of two distinct surviving islands to beat BOTH of them across primary AND scaling workloads!
+Your mission: synthesize a **hybrid champion** that fuses the best ideas of two distinct surviving islands (while preserving `#if defined(...)` multi-ISA portable fallback) to beat BOTH of them across primary AND scaling workloads!
 
 Parent A [{p1.id} / {p1.island}]: {p1.telemetry.median_ms:.3f} ms ({p1.telemetry.throughput:.1f} {p1.telemetry.throughput_unit}), scale={p1.telemetry.scale_median_ms:.3f} ms — {p1.design_summary}
 Parent B [{p2.id} / {p2.island}]: {p2.telemetry.median_ms:.3f} ms ({p2.telemetry.throughput:.1f} {p2.telemetry.throughput_unit}), scale={p2.telemetry.scale_median_ms:.3f} ms — {p2.design_summary}
@@ -571,8 +893,8 @@ Parent B [{p2.id} / {p2.island}]: {p2.telemetry.median_ms:.3f} ms ({p2.telemetry
 
 {self._proto}
 """.strip(),
+                    )
                 )
-            )
 
         out: list[Candidate] = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(tasks)) as ex:
@@ -596,24 +918,32 @@ Parent B [{p2.id} / {p2.island}]: {p2.telemetry.median_ms:.3f} ms ({p2.telemetry
                     self._print_candidate_line(f"Gen2/{cand.island}", cand)
         return out
 
-    def _build_fixer_prompt(self, cand: Candidate, broken_code: str, error_detail: str) -> str:
+    def _build_fixer_prompt(
+        self,
+        cand: Candidate,
+        broken_code: str,
+        error_detail: str,
+        *,
+        allow_patch: bool = True,
+    ) -> str:
+        proto = _repair_protocol(self.spec.symbol_name, allow_patch=allow_patch)
         return f"""
 You are the **Fast Repair Specialist** in an LLM Compiler.
 The candidate `{cand.id}` (island={cand.island}) failed verification or compilation.
-Fix the exact bug while preserving the core optimization strategy ({cand.design_summary}).
+Fix the exact bug while preserving the core optimization strategy ({cand.design_summary}) and ALL safety invariants (no mutable static/global state, zero output mutation before returning `-1` DEOPT, 64B canary bounds).
 
 === EXACT FAILURE DIAGNOSTIC ===
 {error_detail[:1800]}
 
-=== CONTRACT ===
-{self.spec.contract_spec}
+=== IMMUTABLE ABI & SAFETY CORE CONTRACT ===
+{self.spec.compact_contract_spec}
 
 === BROKEN C SOURCE ===
 ```c
 {broken_code}
 ```
 
-{self._proto}
+{proto}
 """.strip()
 
     def _print_candidate_line(self, tag: str, c: Candidate) -> None:

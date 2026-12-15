@@ -165,7 +165,7 @@ class LLMClient:
         else:
             raise ValueError(f"Unknown tier: {tier}")
 
-        with tempfile.TemporaryDirectory(prefix="swarm_llm_") as td:
+        with tempfile.TemporaryDirectory(prefix="swarm_llm_", ignore_cleanup_errors=True) as td:
             pfile = Path(td) / "prompt.txt"
             ofile = Path(td) / "output.txt"
             pfile.write_text(prompt, encoding="utf-8")
@@ -199,7 +199,7 @@ class LLMClient:
             except subprocess.TimeoutExpired:
                 return LLMResponse(text="", model_label=label, latency_s=0.0, ok=False, error="Timeout")
 
-            if ofile.exists():
+            if proc.returncode == 0 and ofile.exists():
                 content = ofile.read_text(encoding="utf-8", errors="replace").strip()
                 if content:
                     cleaned, actual_lbl = _strip_bridge_banner(content, label)
@@ -267,9 +267,13 @@ class LLMClient:
             "SWARM_FAST_MODEL" if tier == "fast" else "SWARM_FRONTIER_MODEL",
             "gemini-2.5-flash" if tier == "fast" else "gemini-2.5-pro",
         )
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         body = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
@@ -298,34 +302,122 @@ class LLMClient:
 _C_BLOCK_RE = re.compile(r"```(?:c|cpp|c\+\+)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 _JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
 _SUMMARY_RE = re.compile(r"DESIGN_SUMMARY\s*:\s*(.+)", re.IGNORECASE)
+_SEARCH_REPLACE_RE = re.compile(
+    r"<{5,9}\s*SEARCH\s*\r?\n(.*?)\r?\n={5,9}\r?\n(?:(.*?)\r?\n)?>{5,9}\s*REPLACE",
+    re.DOTALL,
+)
+_CONFLICT_MARKER_RE = re.compile(r"^<{5,9}\s*SEARCH\b|^>{5,9}\s*REPLACE\b", re.MULTILINE)
 
 
 def extract_c_and_summary(raw_text: str, symbol_name: str = "") -> tuple[str | None, str]:
-    """Extract the largest ```c ... ``` code block (preferring one containing `symbol_name`)."""
+    """Extract the largest ```c ... ``` code block (excluding `SEARCH/REPLACE` diff blocks, preferring `symbol_name`)."""
     summary_m = _SUMMARY_RE.search(raw_text)
     summary = summary_m.group(1).strip() if summary_m else "No summary provided"
-    blocks = _C_BLOCK_RE.findall(raw_text)
+    blocks = [b.strip() for b in _C_BLOCK_RE.findall(raw_text) if not _CONFLICT_MARKER_RE.search(b)]
     if not blocks:
         return None, summary
     if symbol_name:
-        matching = [b.strip() for b in blocks if symbol_name in b]
+        matching = [b for b in blocks if symbol_name in b]
         if matching:
             return max(matching, key=len), summary
-    return max((b.strip() for b in blocks), key=len), summary
+    return max(blocks, key=len), summary
+
+
+def apply_search_replace_blocks(
+    original_code: str,
+    raw_response: str,
+) -> tuple[str | None, str]:
+    """Apply `<<<<<<< SEARCH ... ======= ... >>>>>>> REPLACE` blocks with CRLF normalization & unique-match safety.
+
+    Fail-closed on ambiguity: EVERY `SEARCH` block must match **uniquely (`count == 1`)** in the current text
+    (first tried via exact LF-normalized substring, then via trailing-whitespace-normalized line sequence).
+    Returns `(patched_code, error_reason)` where `patched_code` is `None` if no blocks exist or any block fails.
+    """
+    matches = list(_SEARCH_REPLACE_RE.finditer(raw_response))
+    if not matches:
+        return None, "no_search_replace_blocks"
+
+    cur = original_code.replace("\r\n", "\n")
+    for idx, m in enumerate(matches):
+        search_txt = m.group(1).replace("\r\n", "\n")
+        raw_rep = m.group(2)
+        replace_txt = raw_rep.replace("\r\n", "\n") if raw_rep is not None else ""
+        if not search_txt.strip():
+            return None, f"block_{idx}_empty_search"
+
+        exact_cnt = cur.count(search_txt)
+        if exact_cnt == 1:
+            cur = cur.replace(search_txt, replace_txt, 1)
+            continue
+        if exact_cnt > 1:
+            return None, f"block_{idx}_ambiguous_exact_matches({exact_cnt})"
+
+        # Secondary fallback: line-by-line trailing-whitespace-stripped unique match
+        cur_lines = cur.split("\n")
+        s_lines = [ln.rstrip() for ln in search_txt.split("\n")]
+        n_s = len(s_lines)
+        hit_indices: list[int] = []
+        for i in range(len(cur_lines) - n_s + 1):
+            if [cur_lines[i + k].rstrip() for k in range(n_s)] == s_lines:
+                hit_indices.append(i)
+        if len(hit_indices) == 1:
+            h = hit_indices[0]
+            r_lines = replace_txt.split("\n") if raw_rep is not None else []
+            cur_lines = cur_lines[:h] + r_lines + cur_lines[h + n_s :]
+            cur = "\n".join(cur_lines)
+            continue
+        if len(hit_indices) > 1:
+            return None, f"block_{idx}_ambiguous_line_matches({len(hit_indices)})"
+        return None, f"block_{idx}_search_not_found"
+
+    if _CONFLICT_MARKER_RE.search(cur):
+        return None, "residual_conflict_markers"
+    return cur, ""
+
+
+def extract_c_or_apply_patch(
+    raw_text: str,
+    original_code: str,
+    *,
+    symbol_name: str = "",
+) -> tuple[str | None, str, str]:
+    """Extract a repair candidate via `SEARCH/REPLACE` diff blocks first, falling back to clean full ```c``` extraction.
+
+    Returns `(c_code, summary, mode)` where `mode` is `"patch"`, `"full_c"`, or `"failed:<reason>"`.
+    """
+    summary_m = _SUMMARY_RE.search(raw_text)
+    summary = summary_m.group(1).strip() if summary_m else "Localized repair"
+
+    if _CONFLICT_MARKER_RE.search(raw_text):
+        patched, err = apply_search_replace_blocks(original_code, raw_text)
+        if patched is not None and (not symbol_name or symbol_name in patched):
+            return patched, summary, "patch"
+        full_c, full_sum = extract_c_and_summary(raw_text, symbol_name=symbol_name)
+        if full_c:
+            return full_c, full_sum, "full_c"
+        return None, summary, f"failed:{err}"
+
+    full_c, full_sum = extract_c_and_summary(raw_text, symbol_name=symbol_name)
+    if full_c:
+        return full_c, full_sum, "full_c"
+    return None, summary, "failed:no_code_block"
 
 
 def extract_json_payload(raw_text: str) -> list | dict | None:
-    """Extract JSON block from Red-Team output."""
+    """Extract JSON block from Red-Team output (preferring outermost delimiter)."""
     blocks = _JSON_BLOCK_RE.findall(raw_text)
     candidates = [b.strip() for b in blocks] + [raw_text.strip()]
     for cand in candidates:
         try:
             return json.loads(cand)
         except Exception:
-            for open_ch, close_ch in (("[", "]"), ("{", "}")):
-                i = cand.find(open_ch)
+            pairs = sorted(
+                [(cand.find(o), o, c) for o, c in (("[", "]"), ("{", "}")) if cand.find(o) != -1],
+                key=lambda item: item[0],
+            )
+            for i, _, close_ch in pairs:
                 j = cand.rfind(close_ch)
-                if i != -1 and j > i:
+                if j > i:
                     try:
                         return json.loads(cand[i : j + 1])
                     except Exception:

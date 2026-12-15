@@ -20,7 +20,7 @@ from compiler_swarm.benchmarks.registry import BENCHMARKS, get_benchmark
 from compiler_swarm.blackboard import Blackboard, _summarize_expected
 from compiler_swarm.evaluator import CPU_EVAL_LOCK
 from compiler_swarm.llm_client import LLMClient
-from compiler_swarm.scheduler import SwarmScheduler
+from compiler_swarm.scheduler import VALID_TOKEN_BUDGETS, SwarmScheduler
 from compiler_swarm.token_telemetry import TokenLedger
 
 
@@ -140,6 +140,7 @@ def write_markdown_report(spec: BenchmarkSpec, bb: Blackboard, llm: LLMClient | 
         lines.append(
             f"- **Totals**: `{tok_sum['total_tokens']:,}` tokens (`prompt={tok_sum['prompt_tokens']:,}`, "
             f"`completion={tok_sum['completion_tokens']:,}`, `reasoning={tok_sum['reasoning_tokens']:,}`) | "
+            f"Est. Saved: `{tok_sum.get('estimated_tokens_saved', 0):,}` (`{tok_sum.get('token_optimizations', {})}`) | "
             f"Prompt/Completion Ratio: `{tok_sum['prompt_to_completion_ratio']:.2f}x` | "
             f"Raw Chars: `in={tok_sum['prompt_chars']:,} / out={tok_sum['completion_chars']:,}`"
         )
@@ -185,6 +186,9 @@ def run_single_benchmark(
     backend: str,
     run_name: str,
     verify_only: bool,
+    *,
+    token_budget: str = "balanced",
+    ensure_portable: bool = False,
 ) -> Path:
     stamp = run_name or f"{spec.id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
     run_dir = root / "runs" / stamp
@@ -222,21 +226,23 @@ def run_single_benchmark(
 
     ledger = TokenLedger(jsonl_path=run_dir / "token_ledger.jsonl")
     llm = LLMClient(backend=backend, ledger=ledger)
-    print(f"[Setup] LLM backend initialized: {llm.backend} (token ledger: {ledger.jsonl_path.name})")
-    sched = SwarmScheduler(spec, bb, llm, bench_path)
+    print(f"[Setup] LLM backend initialized: {llm.backend} (token_budget={token_budget}, ledger: {ledger.jsonl_path.name})")
+    sched = SwarmScheduler(spec, bb, llm, bench_path, token_budget=token_budget)
 
-    # 1. Baseline 1: Single-Shot LLM -> C (-O3)
+    # 1. Baseline 1: Single-Shot LLM -> Portable C11 (-O3)
     sched.run_single_shot_baseline()
 
     # 2. Swarm Gen 1: 3 Orthogonal Specialist Islands
     sched.run_generation_1_islands()
 
-    # 3. Mandatory White-Box Red-Team Gate on Gen 1 Champion
+    # 3. White-Box Red-Team Gate on Gen 1 Champion (deferred to single final pass when token_budget == 'frugal')
     champ1 = bb.global_champion(exclude_single_shot=True)
-    if champ1:
+    if champ1 and token_budget != "frugal":
         sched.run_red_team_attack(champ1)
+    elif champ1 and token_budget == "frugal":
+        ledger.record_saving("frugal_single_redteam_gate", 15000, champ1.id)
 
-    # 4. Swarm Gen 2: ASM-Guided Micro-arch Refinement & Cross-Island Crossover
+    # 4. Swarm Gen 2: Hot-Loop ASM-Guided Micro-arch Refinement & Cross-Island Crossover
     sched.run_generation_2_evolve_and_crossover()
 
     # 5. Final White-Box Red-Team Gate & Full Zone-1 Monotonic Verification on Champion
@@ -249,6 +255,7 @@ def run_single_benchmark(
             print("\n[Post-RedTeam Recovery] Repairing broken champion against new Zone 1 counterexamples...")
             c_code = Path(champ_final.code_path).read_text(encoding="utf-8")
             err = champ_final.telemetry.ubsan_error or champ_final.telemetry.failed_case or champ_final.telemetry.compile_error
+            allow_p = len(c_code.splitlines()) >= 55
             repaired = sched._run_with_fast_repair(
                 prefix="rtfix",
                 parent_id=champ_final.id,
@@ -256,10 +263,14 @@ def run_single_benchmark(
                 role="post_redteam_repair",
                 tier="frontier",
                 generation=3,
-                prompt=sched._build_fixer_prompt(champ_final, c_code, err),
+                prompt=sched._build_fixer_prompt(champ_final, c_code, err, allow_patch=allow_p),
+                base_code_for_patch=c_code if allow_p else None,
             )
             if repaired and repaired.is_valid:
                 sched._print_candidate_line("Recovered", repaired)
+                # Audit newly repaired champion if its SHA differs
+                if not repaired.red_team_audited:
+                    sched.run_red_team_attack(repaired)
             champ_final = sched.ensure_champion_verified_on_zone1()
 
     # Fallback Zone-1 recovery on best runner-up if all Swarm candidates were broken by Zone-1 sync
@@ -269,6 +280,7 @@ def run_single_benchmark(
             print(f"\n[Zone-1 Fallback Recovery] Repairing fastest broken runner-up `{fallback.id}` against full Zone-1 bank...")
             c_code = Path(fallback.code_path).read_text(encoding="utf-8")
             err = fallback.telemetry.ubsan_error or fallback.telemetry.failed_case or fallback.telemetry.compile_error
+            allow_p2 = len(c_code.splitlines()) >= 55
             repaired2 = sched._run_with_fast_repair(
                 prefix="z1fix",
                 parent_id=fallback.id,
@@ -276,11 +288,15 @@ def run_single_benchmark(
                 role="post_redteam_repair",
                 tier="frontier",
                 generation=3,
-                prompt=sched._build_fixer_prompt(fallback, c_code, err),
+                prompt=sched._build_fixer_prompt(fallback, c_code, err, allow_patch=allow_p2),
+                base_code_for_patch=c_code if allow_p2 else None,
             )
             if repaired2 and repaired2.is_valid:
                 sched._print_candidate_line("Zone1-Recovered", repaired2)
             sched.ensure_champion_verified_on_zone1()
+
+    if ensure_portable:
+        sched.ensure_portable_fallback_candidate()
 
     total_wall = time.perf_counter() - t_start
     report_path = write_markdown_report(spec, bb, llm, total_wall)
@@ -296,6 +312,7 @@ def main() -> None:
     parser.add_argument("--run-name", default="")
     parser.add_argument("--parallel", action="store_true", help="Run multiple benchmarks concurrently (LLM wait parallel, local CPU eval strictly serialized)")
     parser.add_argument("--verify-only", action="store_true", help="Verify oracles & CPython baselines without calling LLMs")
+    parser.add_argument("--token-budget", default="balanced", choices=list(VALID_TOKEN_BUDGETS), help="Token efficiency budget mode")
     args = parser.parse_args()
 
     if args.list:
@@ -316,7 +333,17 @@ def main() -> None:
             futs = {}
             for spec in targets:
                 rname = f"{args.run_name}_{spec.id}" if args.run_name else ""
-                futs[ex.submit(run_single_benchmark, spec, root, args.backend, rname, args.verify_only)] = spec.id
+                futs[
+                    ex.submit(
+                        run_single_benchmark,
+                        spec,
+                        root,
+                        args.backend,
+                        rname,
+                        args.verify_only,
+                        token_budget=args.token_budget,
+                    )
+                ] = spec.id
             for fut in concurrent.futures.as_completed(futs):
                 bid = futs[fut]
                 try:
@@ -327,7 +354,7 @@ def main() -> None:
     else:
         for spec in targets:
             rname = f"{args.run_name}_{spec.id}" if (args.run_name and len(targets) > 1) else args.run_name
-            run_single_benchmark(spec, root, args.backend, rname, args.verify_only)
+            run_single_benchmark(spec, root, args.backend, rname, args.verify_only, token_budget=args.token_budget)
 
 
 if __name__ == "__main__":

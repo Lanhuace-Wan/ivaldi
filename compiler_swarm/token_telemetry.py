@@ -102,10 +102,23 @@ class TokenLedger:
     def __init__(self, jsonl_path: Path | None = None):
         self._lock = threading.Lock()
         self._records: list[TokenCallRecord] = []
+        self._savings: list[dict[str, Any]] = []
         self._seq = 0
         self.jsonl_path = jsonl_path
         if self.jsonl_path is not None:
             self.jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def record_saving(self, kind: str, estimated_tokens_saved: int, detail: str = "") -> None:
+        """Log a concrete token-saving optimization triggered during compilation."""
+        with self._lock:
+            self._savings.append(
+                {
+                    "ts": round(time.time(), 3),
+                    "kind": kind,
+                    "estimated_tokens_saved": max(0, int(estimated_tokens_saved)),
+                    "detail": detail,
+                }
+            )
 
     def set_jsonl_path(self, path: Path) -> None:
         with self._lock:
@@ -284,12 +297,24 @@ class TokenLedger:
             else None
         )
 
+        with self._lock:
+            savings_copy = list(self._savings)
+        est_saved_total = sum(int(s.get("estimated_tokens_saved", 0)) for s in savings_copy)
+        savings_by_kind: dict[str, dict[str, int]] = {}
+        for s in savings_copy:
+            k = str(s["kind"])
+            entry = savings_by_kind.setdefault(k, {"events": 0, "estimated_tokens_saved": 0})
+            entry["events"] += 1
+            entry["estimated_tokens_saved"] += int(s.get("estimated_tokens_saved", 0))
+
         return {
             "total_calls": len(recs),
             "prompt_tokens": tot_p,
             "completion_tokens": tot_c,
             "reasoning_tokens": tot_r,
             "total_tokens": tot_all,
+            "estimated_tokens_saved": est_saved_total,
+            "token_optimizations": savings_by_kind,
             "prompt_chars": tot_p_chars,
             "completion_chars": tot_c_chars,
             "prompt_to_completion_ratio": round(tot_p / max(1, tot_c), 2),

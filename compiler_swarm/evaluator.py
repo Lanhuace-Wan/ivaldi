@@ -119,6 +119,39 @@ def _evaluate_candidate_locked(
     return tel
 
 
+def verify_candidate_incremental(
+    spec: BenchmarkSpec,
+    build_dir: Path,
+    candidate_id: str,
+    new_counterexamples: list[Counterexample],
+) -> tuple[bool, str] | None:
+    """Incrementally verify existing compiled UBSan & Release DLLs against newly appended Zone-1 cases.
+
+    Returns `None` if pre-built DLL artifacts are unavailable (caller should fall back to `evaluate_candidate`),
+    or `(passed, error_msg)` without re-compiling or re-running full timing benchmarks.
+    """
+    if not new_counterexamples:
+        return True, ""
+    ubsan_dll = build_dir / f"{candidate_id}_ub.dll"
+    release_dll = build_dir / f"{candidate_id}_rel.dll"
+    if not (ubsan_dll.is_file() and release_dll.is_file()):
+        return None
+
+    with CPU_EVAL_LOCK:
+        inc_path = build_dir / f"{candidate_id}_inc_cases.json"
+        inc_path.write_text(json.dumps([asdict(ce) for ce in new_counterexamples]), encoding="utf-8")
+        project_root = Path(__file__).resolve().parent.parent
+
+        for tag, dll in (("UBSan", ubsan_dll), ("Release", release_dll)):
+            res = _run_worker(project_root, "verify", spec.worker_spec_key, dll, inc_path, timeout=25)
+            if not res["ok"]:
+                return False, f"{tag} crash/error on new Zone-1 cases: {res['error']}"
+            data = res["data"]
+            if not data.get("guard_passed") or not data.get("correctness_passed"):
+                return False, str(data.get("failed_case", f"Failed {tag} incremental Zone-1 check"))
+        return True, ""
+
+
 def _run_worker(
     project_root: Path,
     mode: str,
