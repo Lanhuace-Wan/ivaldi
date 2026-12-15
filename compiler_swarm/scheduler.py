@@ -132,16 +132,17 @@ class SwarmScheduler:
         c_path.write_text(c_code, encoding="utf-8")
         sha = hashlib.sha256(c_code.encode("utf-8")).hexdigest()[:12]
 
+        snap_ces = list(self.bb.counterexamples)
         tel = evaluate_candidate(
             spec=self.spec,
             c_source_path=c_path,
             build_dir=self.bb.run_dir / "build",
             candidate_id=cid,
-            counterexamples=self.bb.counterexamples,
+            counterexamples=snap_ces,
             bench_payload_path=self.bench_payload_path,
         )
         if tel.compiled and tel.ubsan_passed and tel.guard_passed and tel.correctness_passed:
-            tel.verified_ce_count = len(self.bb.counterexamples)
+            tel.verified_ce_count = len(snap_ces)
         cand = Candidate(
             id=cid,
             parent_id=parent_id,
@@ -655,43 +656,69 @@ Read the candidate C source code carefully and hunt for SUBTLE BUGS specific to 
         return None
 
     def ensure_portable_fallback_candidate(self) -> Candidate | None:
-        """Guarantee at least one Zone-1-verified candidate compiles cleanly on the baseline `generic` ISA tier."""
+        """Guarantee Zone-1-verified candidates cover BOTH baseline `generic` (arch-neutral C11) AND `x86-64-v3` (AVX2+FMA)."""
         if not hasattr(self.spec, "kspec"):
             return None
         from .portability import detect_host_arch_family, get_tier_spec, try_compile_source_for_tier
 
         kspec = self.spec.kspec
-        generic_tier = get_tier_spec("generic", detect_host_arch_family())
+        arch = detect_host_arch_family()
+        generic_tier = get_tier_spec("generic", arch)
+        v3_tier = get_tier_spec("x86-64-v3", arch) if arch == "x86_64" else None
         total_ces = len(self.bb.counterexamples)
+        champ = self.bb.global_champion(exclude_single_shot=True)
+
+        generic_cand: Candidate | None = None
+        v3_swarm_cand: Candidate | None = None
 
         # 1. Check all Zone-1-verified Swarm candidates in speed order first
         for cand in self.bb.valid_candidates(exclude_single_shot=True):
             if cand.telemetry.verified_ce_count < total_ces:
                 continue
             c_txt = Path(cand.code_path).read_text(encoding="utf-8")
-            ok, _ = try_compile_source_for_tier(c_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
-            if ok:
-                return cand
+            if generic_cand is None:
+                ok_g, _ = try_compile_source_for_tier(c_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
+                if ok_g:
+                    generic_cand = cand
+            if v3_tier is not None and v3_swarm_cand is None:
+                ok_v3, _ = try_compile_source_for_tier(c_txt, kspec.symbol_name, kspec.compile_profile, v3_tier)
+                if ok_v3:
+                    v3_swarm_cand = cand
+            if generic_cand is not None and (v3_tier is None or v3_swarm_cand is not None):
+                return generic_cand
 
-        # 2. Check Single-Shot baseline after verifying it against 100% of current Zone-1 counterexamples
-        ss_ok = self.verify_single_shot_on_zone1()
-        if ss_ok is not None:
-            ss_txt = Path(ss_ok.code_path).read_text(encoding="utf-8")
-            ok, _ = try_compile_source_for_tier(ss_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
-            if ok:
-                return ss_ok
+        # 2. Check Single-Shot baseline for `generic` after verifying it against 100% of current Zone-1 counterexamples
+        if generic_cand is None:
+            ss_ok = self.verify_single_shot_on_zone1()
+            if ss_ok is not None:
+                ss_txt = Path(ss_ok.code_path).read_text(encoding="utf-8")
+                ok_ss, _ = try_compile_source_for_tier(ss_txt, kspec.symbol_name, kspec.compile_profile, generic_tier)
+                if ok_ss:
+                    generic_cand = ss_ok
 
-        # 3. Synthesize a dedicated Zone-1-verified portable C11 (+ `#ifdef __AVX2__`) fallback from the current champion
-        champ = self.bb.global_champion(exclude_single_shot=True)
+        # If both `generic` is covered AND either we're not on x86_64, or a Swarm candidate covers `x86-64-v3`,
+        # or the champion itself didn't need AVX-512 (`zmm == 0`), no extra LLM lowering call is needed!
+        needs_v3_lowering = (
+            v3_tier is not None
+            and v3_swarm_cand is None
+            and champ is not None
+            and champ.telemetry.asm_zmm_insns > 0
+        )
+        if generic_cand is not None and not needs_v3_lowering:
+            return generic_cand
+
+        # 3. Synthesize a dedicated Zone-1-verified AVX2+FMA (`x86-64-v3`) + arch-neutral C11 (`generic`) fallback from champion
         if champ is None:
-            return None
-        print(f"\n[Portable Lowering] Synthesizing ISA-portable fallback from champion `{champ.id}`...")
+            return generic_cand
+        print(f"\n[Portable Lowering] Synthesizing AVX2+FMA (`x86-64-v3`) + arch-neutral C11 (`generic`) fallback from `{champ.id}`...")
         champ_code = Path(champ.code_path).read_text(encoding="utf-8")
         prompt = f"""
 You are the **Cross-Device ISA Portability Lowering Engineer** in Ivaldi.
-The current AVX-512 champion `{champ.id}` passed all {total_ces} Zone-1 adversarial tests, and we now need a **100% cross-device portable version** that compiles cleanly on baseline `generic` (`-march=x86-64 -mno-avx -mno-fma` AND `aarch64` — ZERO unguarded `<immintrin.h>` intrinsics!) as well as `x86-64-v3` (`#if defined(__AVX2__) && defined(__FMA__)`).
+The current AVX-512 champion `{champ.id}` passed all {total_ces} Zone-1 adversarial tests, and we now need a **100% cross-device multi-ISA version** that:
+1. Guards `#include <immintrin.h>` strictly inside `#if defined(__AVX2__) || defined(__AVX512F__)` (NEVER include `<immintrin.h>` unconditionally, so `generic` compiles on both `x86-64` and `aarch64`!).
+2. Provides a fast `#if defined(__AVX2__) && defined(__FMA__)` 256-bit `__m256` / `__m256d` FMA path for `x86-64-v3` CPUs AND a clean, fast `#else` standard C11 path for `generic` (`x86-64` / `aarch64`)!
 
-Preserve the champion's algorithmic structure, stack/heap reentrant scratch buffers, and exact Zone-1 numerical/guard behavior, while providing a pure C11 `#else` implementation!
+Preserve the champion's algorithmic structure, stack/heap reentrant scratch buffers, and exact Zone-1 numerical/guard behavior!
 
 === CONTRACT ===
 {self.spec.compact_contract_spec}
@@ -714,7 +741,8 @@ Preserve the champion's algorithmic structure, stack/heap reentrant scratch buff
         )
         if port_cand and port_cand.is_valid:
             self._print_candidate_line("PortableFallback", port_cand)
-        return port_cand
+            return port_cand
+        return generic_cand
 
     def best_repairable_broken_candidate(self, exclude_ids: set[str] | None = None) -> Candidate | None:
         """Select the most promising invalid Swarm candidate for recovery (fastest compiled+UBSan-clean first)."""

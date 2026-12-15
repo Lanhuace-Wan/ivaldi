@@ -364,7 +364,16 @@ def run_benchmark(
                 t0 = time.perf_counter_ns()
                 spec.invoke_bench_hot(fn, prepared)
                 single_ns = max(1, time.perf_counter_ns() - t0)
+                if hasattr(prepared, "_check_all_canaries"):
+                    cal_corrupted = prepared._check_all_canaries()
+                    if cal_corrupted is not None:
+                        return {
+                            "ok": False,
+                            "failed_case": f"Post-hot-loop memory canary corrupted on {key}: {cal_corrupted}",
+                        }
                 reps = max(1, min(300, int(6_000_000 // single_ns)))
+                if reps > 1 and (reps % 2 == 1):
+                    reps += 1
 
                 samples_ms: list[float] = []
                 sink = 0

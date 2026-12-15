@@ -204,16 +204,32 @@ def stage_static_libraries(run_dirs: dict[str, Path]) -> dict[str, dict[str, Any
 
         champ = valid_swarm[0]
         exp_dir = rdir / "export"
-        fallbacks = [
-            (c["id"], Path(c["code_path"]))
+        total_ces = len(bb.get("counterexamples", []))
+        fallback_cands = [
+            c
             for c in cands.values()
             if c["id"] != champ["id"]
             and c["telemetry"]["compiled"]
             and c["telemetry"]["ubsan_passed"]
             and c["telemetry"]["guard_passed"]
             and c["telemetry"]["correctness_passed"]
+            and c["telemetry"].get("median_ms") is not None
         ]
-        export_static_library(Path(champ["code_path"]), exp_dir, kspec, fallback_sources=fallbacks)
+        fallback_cands.sort(
+            key=lambda c: (
+                0 if (c["island"] != "single_shot" and int(c["telemetry"].get("verified_ce_count", 0)) >= total_ces) else (1 if c["island"] != "single_shot" else 2),
+                c["telemetry"]["median_ms"],
+            )
+        )
+        fallbacks = [(c["id"], Path(c["code_path"])) for c in fallback_cands]
+        export_static_library(
+            Path(champ["code_path"]),
+            exp_dir,
+            kspec,
+            fallback_sources=fallbacks,
+            counterexamples=bb.get("counterexamples", []),
+            verify_tiers=True,
+        )
 
         shutil.copy2(exp_dir / f"lib{sym}.a", LINK_STAGE_DIR / f"lib{sym}.a")
         shutil.copy2(exp_dir / f"{sym}_ffi.rs", LINK_STAGE_DIR / f"{sym}_ffi.rs")

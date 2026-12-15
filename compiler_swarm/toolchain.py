@@ -42,9 +42,66 @@ _XMM_RE = re.compile(r"\bxmm\d+\b", re.IGNORECASE)
 _YMM_RE = re.compile(r"\bymm\d+\b", re.IGNORECASE)
 _ZMM_RE = re.compile(r"\bzmm\d+\b", re.IGNORECASE)
 _NM_WRITABLE_RE = re.compile(r"^(?:[0-9a-fA-F]+\s+)?([bBdDcCsSgGuvV])\s+(.+)$")
+_MACHO_NM_WRITABLE_RE = re.compile(
+    r"^(?:[0-9a-fA-F]+\s+)?(?:\(__DATA,(?!__const\b)[A-Za-z0-9_]+\)|\(common\))\s+(?:.*?\s+)?(\S+)$"
+)
 _NM_SECTION_HEADERS = frozenset({".bss", ".data", ".sdata", ".sbss", ".tdata", ".tbss"})
-_COVERAGE_PREFIXES = ("__covrec_", "__profc_", "__profd_")
+_COVERAGE_PREFIXES = ("__covrec_", "__profc_", "__profd_", "___covrec_", "___profc_", "___profd_")
 _COVERAGE_SECTIONS = frozenset({".lprfc", ".lprfd", ".lcovmap", "__llvm_prf_cnts", "__llvm_prf_data", "__llvm_covrec"})
+_MACHO_MAGICS = frozenset(
+    {
+        b"\xfe\xed\xfa\xce",
+        b"\xce\xfa\xed\xfe",
+        b"\xfe\xed\xfa\xcf",
+        b"\xcf\xfa\xed\xfe",
+        b"\xca\xfe\xba\xbe",
+        b"\xbe\xba\xfe\xca",
+    }
+)
+
+
+def _is_macho_binary(obj_path: Path) -> bool:
+    """Detect Mach-O `.o`/`.dylib` or `!<arch>` static archive containing Mach-O objects."""
+    try:
+        head = obj_path.read_bytes()[:4096]
+    except OSError:
+        return False
+    if len(head) >= 4 and head[:4] in _MACHO_MAGICS:
+        return True
+    if head.startswith(b"!<arch>\n"):
+        return any(m in head[8:] for m in _MACHO_MAGICS)
+    return False
+
+
+def _host_pic_flags() -> list[str]:
+    return [] if sys.platform == "win32" else ["-fPIC"]
+
+
+_CACHED_CLANG_TRIPLE: str | None = None
+
+
+def _host_math_libs() -> list[str]:
+    global _CACHED_CLANG_TRIPLE
+    if _CACHED_CLANG_TRIPLE is None:
+        try:
+            proc = subprocess.run(
+                ["clang", "--version"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+                creationflags=_LOW_PRIO_FLAGS,
+            )
+            triple = ""
+            for ln in (proc.stdout or "").splitlines():
+                if ln.strip().lower().startswith("target:"):
+                    triple = ln.split(":", 1)[1].strip().lower()
+                    break
+            _CACHED_CLANG_TRIPLE = triple
+        except (OSError, subprocess.SubprocessError):
+            _CACHED_CLANG_TRIPLE = ""
+    return [] if "msvc" in _CACHED_CLANG_TRIPLE else ["-lm"]
 
 
 def _find_nonempty_writable_sections(readobj_stdout: str) -> list[str]:
@@ -92,9 +149,11 @@ def find_writable_globals(
     """
     if not obj_path.is_file():
         raise RuntimeError(f"Object file not found for llvm-nm global-state inspection: {obj_path}")
+    is_macho = _is_macho_binary(obj_path)
+    nm_cmd = [nm_executable, "-m", "--no-sort", str(obj_path)] if is_macho else [nm_executable, "--no-sort", str(obj_path)]
     try:
         proc = subprocess.run(
-            [nm_executable, "--no-sort", str(obj_path)],
+            nm_cmd,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -114,14 +173,24 @@ def find_writable_globals(
         )
 
     bad: list[str] = []
-    for raw in proc.stdout.splitlines():
-        m = _NM_WRITABLE_RE.match(raw.strip())
-        if not m:
-            continue
-        sym = m.group(2).strip()
-        if sym in _NM_SECTION_HEADERS or sym.startswith(_COVERAGE_PREFIXES):
-            continue
-        bad.append(sym)
+    if is_macho:
+        for raw in proc.stdout.splitlines():
+            mm = _MACHO_NM_WRITABLE_RE.match(raw.strip())
+            if not mm:
+                continue
+            sym = mm.group(1).strip()
+            if sym == "ltmp0" or sym.startswith(("ltmp", "Ltmp")) or sym.startswith(_COVERAGE_PREFIXES):
+                continue
+            bad.append(sym)
+    else:
+        for raw in proc.stdout.splitlines():
+            m = _NM_WRITABLE_RE.match(raw.strip())
+            if not m:
+                continue
+            sym = m.group(2).strip()
+            if sym in _NM_SECTION_HEADERS or sym.startswith(_COVERAGE_PREFIXES):
+                continue
+            bad.append(sym)
 
     if readobj_executable:
         try:
@@ -225,10 +294,13 @@ def compile_and_analyze(
     isa_flags = _resolve_search_isa_flags(target_isa)
 
     # 1a. Compile Release object (.o) with Clang vectorization remarks & check for forbidden mutable globals
+    pic_flags = _host_pic_flags()
+    math_libs = _host_math_libs()
     obj_cmd = [
         "clang",
         "-c",
         "-O3",
+        *pic_flags,
         *isa_flags,
         *(extra_release_flags or []),
         "-Wall",
@@ -324,7 +396,7 @@ def compile_and_analyze(
         str(release_obj),
         "-o",
         str(release_dll),
-        "-lm",
+        *math_libs,
     ]
     try:
         rel_proc = subprocess.run(
@@ -377,6 +449,7 @@ def compile_and_analyze(
         "-shared",
         "-O1",
         "-g",
+        *pic_flags,
         *isa_flags,
         *(extra_release_flags or []),
         "-fsanitize=undefined",
@@ -384,7 +457,7 @@ def compile_and_analyze(
         str(c_source_path),
         "-o",
         str(ubsan_dll),
-        "-lm",
+        *math_libs,
     ]
     try:
         ub_proc = subprocess.run(

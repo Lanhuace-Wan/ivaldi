@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import math
 import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -77,6 +78,8 @@ class ParamSpec:
         if lo is not None and hi is not None and lo > hi:
             raise ValueError(f"Param `{self.name}` elem_min ({lo}) > elem_max ({hi})")
         if self.min_step is not None:
+            if self.kind != "buffer" or self.monotonic is None:
+                raise ValueError(f"Param `{self.name}` specifies min_step={self.min_step} without buffer `monotonic` mode")
             if self.min_step < 0:
                 raise ValueError(f"Param `{self.name}` min_step ({self.min_step}) must be >= 0")
             if self.monotonic in ("inc", "dec") and self.min_step == 0:
@@ -521,7 +524,14 @@ class GenericKernelSpec:
 
 def eval_len_expr(expr: str, scalar_env: dict[str, Any]) -> int:
     """Safely evaluate integer buffer length expressions like 'n', 'width * height * 3' via strict AST whitelist."""
-    allowed_names = {k: int(v) for k, v in scalar_env.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    allowed_names: dict[str, int] = {}
+    for k, v in scalar_env.items():
+        if isinstance(v, bool):
+            continue
+        if isinstance(v, int):
+            allowed_names[k] = v
+        elif isinstance(v, float) and math.isfinite(v):
+            allowed_names[k] = int(v)
     return int(safe_eval_expr(expr, allowed_names))
 
 
@@ -532,13 +542,15 @@ def export_static_library(
     *,
     fallback_sources: list[tuple[str, Path]] | None = None,
     counterexamples: list[Any] | None = None,
-    verify_tiers: bool = False,
+    verify_tiers: bool | None = None,
 ) -> dict[str, Path]:
     """Compile verified C candidate(s) into a cross-device portable multi-ISA `.a` archive + `.h` + `_ffi.rs` + `ivaldi.lock.json`.
 
     Automatically probes `c_source_path` (and optional `fallback_sources`, e.g. Blackboard runner-ups / `ss_01.c`)
     across all standard ISA tiers (`generic`, `x86-64-v3`, `x86-64-v4`), enforces fail-closed `find_writable_globals`
-    and `audit_object_isa_tier` disassembly checks on every tier, and packages a deterministic `llvm-ar rcsD` archive.
+    and `audit_object_isa_tier` disassembly checks on every tier, verifies every selected tier against `counterexamples`
+    (automatically falling back to the next candidate if an older runner-up fails a later Red-Team counterexample),
+    and packages a deterministic `llvm-ar rcsD` archive.
     """
     from .auto_fuzzer import build_auto_guard_cases
     from .float_metrics import compare_kernel_outputs
@@ -549,6 +561,8 @@ def export_static_library(
         try_compile_source_for_tier,
         verify_portable_bundle_tiers,
     )
+
+    should_verify = bool(counterexamples) if verify_tiers is None else bool(verify_tiers)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale_name in (
@@ -571,68 +585,89 @@ def export_static_library(
 
     arch = detect_host_arch_family()
     arch_tiers = default_tiers_for_arch(arch)
-    tier_sources: dict[str, tuple[str, str]] = {}
-    tier_errors: dict[str, str] = {}
+    blacklisted: set[tuple[str, str]] = set()
+    tier_failure_re = re.compile(r"^\[tier:([^\]]+)\]")
 
-    for t in arch_tiers:
-        for cid, c_txt in candidate_pool:
-            ok, err = try_compile_source_for_tier(c_txt, spec.symbol_name, spec.compile_profile, t)
-            if ok:
-                tier_sources[t.name] = (cid, c_txt)
-                break
-            if t.name not in tier_errors:
-                tier_errors[t.name] = err
+    while True:
+        tier_sources: dict[str, tuple[str, str]] = {}
+        tier_errors: dict[str, str] = {}
 
-    if "generic" not in tier_sources:
-        detail = "; ".join(f"{k}: {v}" for k, v in tier_errors.items())
-        raise RuntimeError(
-            f"Cannot build cross-device portable library for `{spec.symbol_name}` — no candidate compiled cleanly "
-            f"for baseline `generic` ISA tier without mutable globals or forbidden SIMD instructions ({detail})"
+        for t in arch_tiers:
+            for cid, c_txt in candidate_pool:
+                if (t.name, cid) in blacklisted:
+                    continue
+                ok, err = try_compile_source_for_tier(c_txt, spec.symbol_name, spec.compile_profile, t)
+                if ok:
+                    tier_sources[t.name] = (cid, c_txt)
+                    break
+                if t.name not in tier_errors:
+                    tier_errors[t.name] = err
+
+        if "generic" not in tier_sources:
+            detail = "; ".join(f"{k}: {v}" for k, v in tier_errors.items())
+            raise RuntimeError(
+                f"Cannot build cross-device portable library for `{spec.symbol_name}` — no candidate compiled & verified cleanly "
+                f"for baseline `generic` ISA tier without mutable globals or forbidden SIMD instructions ({detail})"
+            )
+
+        built = build_portable_bundle(
+            spec=spec,
+            tier_sources=tier_sources,
+            out_dir=out_dir,
+            counterexamples=counterexamples,
+            build_test_dll=should_verify,
         )
 
-    built = build_portable_bundle(
-        spec=spec,
-        tier_sources=tier_sources,
-        out_dir=out_dir,
-        counterexamples=counterexamples,
-        build_test_dll=verify_tiers,
-    )
-
-    test_dll = built.get("test_dll")
-    ubsan_dll = built.get("ubsan_dll")
-    try:
-        if verify_tiers and test_dll is not None:
-            ce_dicts = [
-                (c if isinstance(c, dict) else asdict(c))
-                for c in (counterexamples or [])
-            ]
-            guards = build_auto_guard_cases(spec)
-            cmp_fn = lambda exp, got: compare_kernel_outputs(spec.params, spec.verification, exp, got)
-            if ubsan_dll is not None and Path(ubsan_dll).is_file():
-                verify_portable_bundle_tiers(
-                    spec=spec,
-                    dll_path=Path(ubsan_dll),
-                    cases=ce_dicts,
-                    guard_cases=guards,
-                    compare_fn=cmp_fn,
-                    compiled_tiers=built["tiers"],
-                )
-            verify_portable_bundle_tiers(
-                spec=spec,
-                dll_path=Path(test_dll),
-                cases=ce_dicts,
-                guard_cases=guards,
-                compare_fn=cmp_fn,
-                compiled_tiers=built["tiers"],
-            )
-    finally:
-        for tmp_key in ("test_dll", "ubsan_dll"):
-            p = built.get(tmp_key)
-            if p is not None:
+        test_dll = built.get("test_dll")
+        ubsan_dll = built.get("ubsan_dll")
+        retry_tier = False
+        try:
+            if should_verify and test_dll is not None:
+                ce_dicts = [
+                    (c if isinstance(c, dict) else asdict(c))
+                    for c in (counterexamples or [])
+                ]
+                guards = build_auto_guard_cases(spec)
+                cmp_fn = lambda exp, got: compare_kernel_outputs(spec.params, spec.verification, exp, got)
                 try:
-                    Path(p).unlink(missing_ok=True)
-                except OSError:
-                    pass
+                    if ubsan_dll is not None and Path(ubsan_dll).is_file():
+                        verify_portable_bundle_tiers(
+                            spec=spec,
+                            dll_path=Path(ubsan_dll),
+                            cases=ce_dicts,
+                            guard_cases=guards,
+                            compare_fn=cmp_fn,
+                            compiled_tiers=built["tiers"],
+                        )
+                    verify_portable_bundle_tiers(
+                        spec=spec,
+                        dll_path=Path(test_dll),
+                        cases=ce_dicts,
+                        guard_cases=guards,
+                        compare_fn=cmp_fn,
+                        compiled_tiers=built["tiers"],
+                    )
+                except RuntimeError as exc:
+                    tm = tier_failure_re.match(str(exc))
+                    failed_t = tm.group(1) if tm else ""
+                    if failed_t in tier_sources and tier_sources[failed_t][0] != primary_id:
+                        failed_cid = tier_sources[failed_t][0]
+                        blacklisted.add((failed_t, failed_cid))
+                        tier_errors[failed_t] = f"Candidate `{failed_cid}` failed Zone-1 tier verification: {exc}"
+                        retry_tier = True
+                    else:
+                        raise
+        finally:
+            for tmp_key in ("test_dll", "ubsan_dll"):
+                p = built.get(tmp_key)
+                if p is not None:
+                    try:
+                        Path(p).unlink(missing_ok=True)
+                    except OSError:
+                        pass
+
+        if not retry_tier:
+            break
 
     return {
         "static_lib": built["static_lib"],

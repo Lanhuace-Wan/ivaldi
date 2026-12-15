@@ -67,8 +67,19 @@ def _export_from_run_dir(
         print(f"[Export] [{adapter.id}] No valid verified candidate found in {run_dir}.")
         return None, {}
 
-    swarm_valids.sort(key=lambda c: c["telemetry"]["median_ms"])
-    all_valids.sort(key=lambda c: (0 if c["island"] != "single_shot" else 1, c["telemetry"]["median_ms"]))
+    total_ces = len(counterexamples)
+    swarm_valids.sort(
+        key=lambda c: (
+            0 if int(c.get("telemetry", {}).get("verified_ce_count", 0)) >= total_ces else 1,
+            c["telemetry"]["median_ms"],
+        )
+    )
+    all_valids.sort(
+        key=lambda c: (
+            0 if (c["island"] != "single_shot" and int(c.get("telemetry", {}).get("verified_ce_count", 0)) >= total_ces) else (1 if c["island"] != "single_shot" else 2),
+            c["telemetry"]["median_ms"],
+        )
+    )
 
     champ = swarm_valids[0] if swarm_valids else all_valids[0]
     champ_path = _resolve_code_path(champ["code_path"], champ["id"])

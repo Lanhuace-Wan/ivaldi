@@ -191,6 +191,77 @@ _FORBIDDEN_TARGET_ATTR_RE = re.compile(
     r"__attribute__\s*\(\(\s*(?:__)?target(?:__)?\s*\(|#\s*pragma\s+(?:GCC\s+target|clang\s+attribute\b[^\n]*target)",
     re.IGNORECASE,
 )
+_X86_INTRIN_INCLUDE_RE = re.compile(
+    r"^\s*#\s*include\s*[<\"](?:imm|x86|avx[a-z0-9_]*|wmm|tmm|smm|pmm|nmm|emm|xmm|amm|bmm|fma[34]?|bmi2?)intrin\.h[>\"]",
+    re.IGNORECASE,
+)
+_X86_PP_GUARD_TOKEN_RE = re.compile(
+    r"\b(?:__x86_64__|__x86_64|_M_X64|__amd64__|__i386__|_M_IX86|__AVX[0-9A-Z_]*|__SSE[0-9A-Z_]*|__SSSE3__|__FMA__|__BMI2?__)\b"
+)
+_RAW_DLLEXPORT_RE = re.compile(r"__declspec\s*\(\s*dllexport\s*\)")
+_PP_DIRECTIVE_RE = re.compile(r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)$")
+
+
+def has_unguarded_x86_intrin_include(c_source: str) -> bool:
+    """Return True if `c_source` includes an x86-only `*intrin.h` header outside an x86/SIMD `#if` guard.
+
+    Prevents `generic` tier C sources from silently passing on `x86_64` hosts while failing to compile on `aarch64`/RISC-V.
+    """
+    # Stack of `(branch_has_x86_guard, any_prior_branch_had_x86_guard)`
+    guard_stack: list[tuple[bool, bool]] = []
+    lines = c_source.replace("\r\n", "\n").split("\n")
+    idx = 0
+    while idx < len(lines):
+        ln = lines[idx]
+        while ln.endswith("\\") and idx + 1 < len(lines):
+            idx += 1
+            ln = ln[:-1] + " " + lines[idx]
+        stripped = re.sub(r"/\*.*?\*/", " ", ln)
+        stripped = re.sub(r"//.*$", "", stripped)
+        pm = _PP_DIRECTIVE_RE.match(stripped)
+        if pm:
+            kw = pm.group(1)
+            cond = pm.group(2).strip()
+            if kw == "ifdef":
+                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond))
+                guard_stack.append((is_x86, is_x86))
+            elif kw == "ifndef":
+                guard_stack.append((False, False))
+            elif kw == "if":
+                # Guard must positively require x86/SIMD and not negate it (e.g. `#if !defined(__x86_64__)`)
+                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond)) and not re.search(
+                    r"!\s*(?:defined\s*\(\s*)?(?:__x86_64__|_M_X64|__AVX|__SSE)", cond
+                )
+                guard_stack.append((is_x86, is_x86))
+            elif kw == "elif" and guard_stack:
+                _, saw_any = guard_stack[-1]
+                is_x86 = bool(_X86_PP_GUARD_TOKEN_RE.search(cond)) and not re.search(
+                    r"!\s*(?:defined\s*\(\s*)?(?:__x86_64__|_M_X64|__AVX|__SSE)", cond
+                )
+                guard_stack[-1] = (is_x86, saw_any or is_x86)
+            elif kw == "else" and guard_stack:
+                _, saw_any = guard_stack[-1]
+                guard_stack[-1] = (False, saw_any)
+            elif kw == "endif" and guard_stack:
+                guard_stack.pop()
+            idx += 1
+            continue
+
+        if _X86_INTRIN_INCLUDE_RE.match(stripped):
+            if not any(active_x86 for active_x86, _ in guard_stack):
+                return True
+        idx += 1
+    return False
+
+
+def normalize_portable_c_source(c_source: str) -> str:
+    """Replace raw Windows-only `__declspec(dllexport)` with `IVALDI_EXPORT` for `.drectve`-free static objects."""
+    norm = c_source.replace("\r\n", "\n").replace("\r", "\n")
+    if _RAW_DLLEXPORT_RE.search(norm):
+        norm = _RAW_DLLEXPORT_RE.sub("IVALDI_EXPORT", norm)
+        if "#ifndef IVALDI_EXPORT" not in norm and "#define IVALDI_EXPORT" not in norm:
+            norm = render_portable_export_preamble() + "\n" + norm
+    return norm.rstrip() + "\n"
 
 
 def profile_flags_for_isa_tier(profile: CompileProfile, tier: ISATierSpec) -> list[str]:
@@ -412,12 +483,7 @@ def render_tier_wrapper_c(symbol_name: str, tier: ISATierSpec, inner_source_file
         "/* Auto-generated Ivaldi portable ISA tier translation unit wrapper */\n"
         "#define IVALDI_STATIC_OBJECT 1\n"
         + render_portable_export_preamble()
-        + "#if !defined(_WIN32) && !defined(__CYGWIN__) && !defined(_MSC_VER)\n"
-        "#  ifndef __declspec\n"
-        "#    define __declspec(x)\n"
-        "#  endif\n"
-        "#endif\n"
-        f"#define {symbol_name} {tiered_sym}\n"
+        + f"#define {symbol_name} {tiered_sym}\n"
         f"#include \"{inner_source_filename}\"\n"
     )
 
@@ -562,10 +628,18 @@ def _sha256_file(path: Path) -> str:
     return _sha256_bytes(path.read_bytes())
 
 
+def _sha256_text_lf(path: Path) -> str:
+    """Hash UTF-8 text artifact with CRLF/CR canonicalized to LF (immune to Windows `git clone` `core.autocrlf=true`)."""
+    raw = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return _sha256_bytes(raw)
+
+
 def _deterministic_obj_flags() -> list[str]:
     flags = ["-fno-ident", "-ffile-prefix-map=.=."]
     if sys.platform == "win32":
         flags.append("-mno-incremental-linker-compatible")
+    else:
+        flags.append("-fPIC")
     return flags
 
 
@@ -602,12 +676,19 @@ def try_compile_source_for_tier(
     """Quickly test whether `c_source` compiles cleanly, passes ISA purity, and has zero mutable/leaked globals on `tier`."""
     if tier.level < 4 and _FORBIDDEN_TARGET_ATTR_RE.search(c_source):
         return False, f"Source uses `__attribute__((target(...)))` / `#pragma target`, forbidden on `{tier.name}` tier"
+    if tier.name == "generic" and has_unguarded_x86_intrin_include(c_source):
+        return (
+            False,
+            "Source includes x86-only `*intrin.h` outside `#if defined(__x86_64__) / defined(__AVX...)` guard "
+            "(breaks `generic` compilation on `aarch64` / non-x86 targets)",
+        )
+    norm_source = normalize_portable_c_source(c_source)
     with tempfile.TemporaryDirectory(prefix=f"ivaldi_probe_{tier.c_ident}_") as td:
         td_p = Path(td)
         inner_name = f"src_{tier.c_ident}.c"
         wrap_name = f"wrap_{tier.c_ident}.c"
         obj_name = f"tier_{tier.c_ident}.o"
-        (td_p / inner_name).write_text(c_source, encoding="utf-8", newline="\n")
+        (td_p / inner_name).write_text(norm_source, encoding="utf-8", newline="\n")
         (td_p / wrap_name).write_text(render_tier_wrapper_c(symbol_name, tier, inner_name), encoding="utf-8", newline="\n")
         cmd = [
             "clang",
@@ -719,7 +800,11 @@ def build_portable_bundle(
                     raise RuntimeError(
                         f"Portable tier `{t.name}` rejected: source uses `__attribute__((target(...)))` / `#pragma target`"
                     )
-                norm_c = c_text.replace("\r\n", "\n").rstrip() + "\n"
+                if t.name == "generic" and has_unguarded_x86_intrin_include(c_text):
+                    raise RuntimeError(
+                        "Portable tier `generic` rejected: source includes x86-only `*intrin.h` outside `#if` architecture guard"
+                    )
+                norm_c = normalize_portable_c_source(c_text)
                 src_rel = f"sources/{spec.symbol_name}_{t.c_ident}.c"
                 persisted_src = out_dir / src_rel
                 persisted_src.write_text(norm_c, encoding="utf-8", newline="\n")
@@ -767,7 +852,7 @@ def build_portable_bundle(
                         c_ident=t.c_ident,
                         origin_candidate_id=origin_cid,
                         source_relpath=src_rel,
-                        source_sha256=_sha256_file(persisted_src),
+                        source_sha256=_sha256_text_lf(persisted_src),
                         clang_flags=full_flags,
                         object_sha256=_sha256_file(obj_p),
                         asm_total_insns=tot_i,
@@ -824,10 +909,11 @@ def build_portable_bundle(
 
             # 4. Optional shared DLL linking all compiled tiers + DLL-export dispatcher for live multi-tier verification
             if build_test_dll:
+                pic_flags = [] if sys.platform == "win32" else ["-fPIC"]
                 disp_dll_c = render_portable_dispatch_c(spec, selected_tiers, for_shared_dll=True)
                 (stage / "dispatch_dll.c").write_text(disp_dll_c, encoding="utf-8", newline="\n")
                 d2_proc = subprocess.run(
-                    ["clang", "-c", "-O3", *generic_tier.clang_flags, "dispatch_dll.c", "-o", "dispatch_dll.o"],
+                    ["clang", "-c", "-O3", *pic_flags, *generic_tier.clang_flags, "dispatch_dll.c", "-o", "dispatch_dll.o"],
                     cwd=str(stage),
                     capture_output=True,
                     text=True,
@@ -864,6 +950,7 @@ def build_portable_bundle(
                             "-c",
                             "-O1",
                             "-g",
+                            *pic_flags,
                             *t.clang_flags,
                             *t_prof_flags,
                             "-fsanitize=undefined",
@@ -937,7 +1024,7 @@ def build_portable_bundle(
             "dispatch_source": f"sources/{spec.symbol_name}_dispatch.c",
             "tiers": [asdict(r) for r in tier_records],
             "zone1_cases_file": ce_path.name if ce_path.is_file() else None,
-            "zone1_cases_sha256": _sha256_file(ce_path) if ce_path.is_file() else None,
+            "zone1_cases_sha256": _sha256_text_lf(ce_path) if ce_path.is_file() else None,
             "zone1_case_count": len(ce_list),
         }
         lock_path.write_text(json.dumps(lock_doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -1145,20 +1232,28 @@ def build_from_lockfile(
 
     spec = GenericKernelSpec.from_dict(spec_snapshot, spec_dir=bundle_dir)
 
-    tier_sources: dict[str, tuple[str, str]] = {}
+    all_locked_sources: dict[str, tuple[str, str]] = {}
     for t_entry in lock_doc["tiers"]:
         src_p = _resolve_contained_relpath(bundle_dir, str(t_entry["source_relpath"]), f"tier `{t_entry['tier']}` source")
         if not src_p.is_file():
             raise FileNotFoundError(f"Locked tier source missing: {src_p}")
-        actual_sha = _sha256_file(src_p)
+        actual_sha = _sha256_text_lf(src_p)
         if actual_sha != t_entry["source_sha256"]:
             raise RuntimeError(
                 f"Source SHA-256 tamper/mismatch for `{t_entry['tier']}` ({src_p}): "
                 f"expected {t_entry['source_sha256']}, got {actual_sha}"
             )
-        tier_sources[t_entry["tier"]] = (
+        all_locked_sources[t_entry["tier"]] = (
             t_entry.get("origin_candidate_id", "locked"),
             src_p.read_text(encoding="utf-8"),
+        )
+
+    host_arch = detect_host_arch_family()
+    supported_tier_names = {t.name for t in default_tiers_for_arch(host_arch)}
+    tier_sources = {k: v for k, v in all_locked_sources.items() if k in supported_tier_names}
+    if "generic" not in tier_sources:
+        raise RuntimeError(
+            f"Lockfile `{lock_path}` lacks mandatory `generic` tier source required to build on `{host_arch}`"
         )
 
     cases: list[dict[str, Any]] = []
@@ -1170,7 +1265,7 @@ def build_from_lockfile(
         expected_ce_sha = lock_doc.get("zone1_cases_sha256")
         if not expected_ce_sha:
             raise RuntimeError("Lockfile specifies `zone1_cases_file` without mandatory `zone1_cases_sha256`")
-        ce_sha = _sha256_file(ce_p)
+        ce_sha = _sha256_text_lf(ce_p)
         if ce_sha != expected_ce_sha:
             raise RuntimeError(
                 f"Zone-1 counterexamples SHA-256 mismatch ({ce_p}): expected {expected_ce_sha}, got {ce_sha}"
@@ -1226,13 +1321,19 @@ def build_from_lockfile(
                         pass
 
         cur_ver, cur_triple = query_clang_provenance()
-        same_arch = lock_doc.get("target_arch") == detect_host_arch_family()
+        same_arch = lock_doc.get("target_arch") == host_arch
+        same_tiers = set(tier_sources.keys()) == set(all_locked_sources.keys())
         same_toolchain = (
             same_arch
+            and same_tiers
             and cur_ver == lock_doc.get("clang_version")
             and cur_triple == lock_doc.get("clang_target_triple")
         )
-        repro_match = (built["archive_sha256"] == lock_doc.get("archive_sha256")) if same_arch else None
+        repro_match = (
+            (built["archive_sha256"] == lock_doc.get("archive_sha256"))
+            if (same_arch and same_tiers)
+            else None
+        )
         if same_toolchain and not repro_match and not allow_drift:
             raise RuntimeError(
                 f"Deterministic archive SHA-256 drift detected under identical toolchain `{cur_ver}` ({cur_triple}): "
@@ -1253,12 +1354,29 @@ def build_from_lockfile(
             final_lock = lock_path
         else:
             final_lock = target_out / "ivaldi.lock.json"
-            # Preserve the original trusted lockfile verbatim when copying into a fresh output dir
-            shutil.copy2(lock_path, final_lock)
             dst_sources = target_out / "sources"
             dst_sources.mkdir(parents=True, exist_ok=True)
-            for s_item in (stage_out / "sources").iterdir():
-                os.replace(s_item, dst_sources / s_item.name)
+            if same_arch and same_tiers:
+                # Preserve the original trusted lockfile & all locked sources verbatim on same-arch full-tier rebuilds
+                shutil.copy2(lock_path, final_lock)
+                for t_entry in lock_doc["tiers"]:
+                    src_orig = _resolve_contained_relpath(
+                        bundle_dir, str(t_entry["source_relpath"]), f"tier `{t_entry['tier']}` source"
+                    )
+                    shutil.copy2(src_orig, target_out / str(t_entry["source_relpath"]))
+                if (bundle_dir / "sources" / f"{spec.symbol_name}_dispatch.c").is_file():
+                    shutil.copy2(
+                        bundle_dir / "sources" / f"{spec.symbol_name}_dispatch.c",
+                        dst_sources / f"{spec.symbol_name}_dispatch.c",
+                    )
+                else:
+                    for s_item in (stage_out / "sources").iterdir():
+                        os.replace(s_item, dst_sources / s_item.name)
+            else:
+                # Cross-arch rebuild (e.g. x86_64 lockfile rebuilt on aarch64): emit the target-arch lockfile & sources
+                os.replace(built["lockfile"], final_lock)
+                for s_item in (stage_out / "sources").iterdir():
+                    os.replace(s_item, dst_sources / s_item.name)
             if (stage_out / "zone1_cases.json").is_file():
                 os.replace(stage_out / "zone1_cases.json", target_out / "zone1_cases.json")
 
