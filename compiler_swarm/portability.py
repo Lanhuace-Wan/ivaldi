@@ -31,7 +31,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .toolchain import _BRANCH_RE, _XMM_RE, _YMM_RE, _ZMM_RE, find_writable_globals
+from .toolchain import _BRANCH_RE, _XMM_RE, _YMM_RE, _ZMM_RE, _host_ubsan_flags, find_writable_globals
 
 if TYPE_CHECKING:
     from .blackboard import Counterexample
@@ -1305,6 +1305,7 @@ def build_portable_bundle(
                     raise RuntimeError(f"Portable verification DLL link failed:\n{l_proc.stderr}")
 
                 # 4b. Multi-tier UBSan DLL so every fallback tier (`generic`, `v3`, `v4`) is also UBSan-verified
+                ub_flags = _host_ubsan_flags()
                 ub_members: list[str] = []
                 for t in selected_tiers:
                     wrap_file = f"tier_{t.c_ident}.c"
@@ -1319,8 +1320,7 @@ def build_portable_bundle(
                             *pic_flags,
                             *t.clang_flags,
                             *t_prof_flags,
-                            "-fsanitize=undefined",
-                            "-fno-sanitize-recover=all",
+                            *ub_flags,
                             wrap_file,
                             "-o",
                             ub_obj,
@@ -1341,8 +1341,7 @@ def build_portable_bundle(
                     [
                         "clang",
                         "-shared",
-                        "-fsanitize=undefined",
-                        "-fno-sanitize-recover=all",
+                        *ub_flags,
                         "dispatch_dll.o",
                         *ub_members,
                         "-o",

@@ -127,7 +127,19 @@ def _is_macho_binary(obj_path: Path) -> bool:
 
 
 def _host_pic_flags() -> list[str]:
-    return [] if sys.platform == "win32" else ["-fPIC"]
+    # On non-Windows POSIX hosts, `-fPIC` is required for shared objects and `-fdeclspec`
+    # allows candidate C sources that still carry `__declspec(dllexport)` / `__declspec(align(...))`
+    # during search-time evaluation without errors (portable static export strips raw `dllexport`).
+    return [] if sys.platform == "win32" else ["-fPIC", "-fdeclspec", "-Wno-ignored-attributes"]
+
+
+def _host_ubsan_flags() -> list[str]:
+    if sys.platform.startswith("linux"):
+        # Linux ELF shared objects loaded via ctypes.CDLL into a non-UBSan python3 host
+        # cannot resolve static `__ubsan_handle_*` symbols; `-fsanitize-trap=undefined` keeps
+        # 100% of UB checks active via immediate hardware traps with zero external runtime symbols.
+        return ["-fsanitize=undefined", "-fsanitize-trap=undefined"]
+    return ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
 
 
 _CACHED_CLANG_TRIPLE: str | None = None
@@ -511,7 +523,8 @@ def compile_and_analyze(
         elif "[-Rpass-missed=loop-vectorize]" in line:
             rpass_missed.append(line.strip())
 
-    # 2. UBSan build (-fsanitize=undefined -fno-sanitize-recover=all, with Release ISA & math/profile flag parity)
+    # 2. UBSan build (with Release ISA & math/profile flag parity)
+    ub_flags = _host_ubsan_flags()
     ub_cmd = [
         "clang",
         "-shared",
@@ -520,8 +533,7 @@ def compile_and_analyze(
         *pic_flags,
         *isa_flags,
         *(extra_release_flags or []),
-        "-fsanitize=undefined",
-        "-fno-sanitize-recover=all",
+        *ub_flags,
         str(c_source_path),
         "-o",
         str(ubsan_dll),
