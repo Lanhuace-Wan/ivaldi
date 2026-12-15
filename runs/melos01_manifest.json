@@ -1,0 +1,29 @@
+{
+  "runs": [
+    {
+      "spec_id": "melos_lufs_kweight",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight",
+      "report_path": "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\report.md"
+    },
+    {
+      "spec_id": "melos_polyphase_resample",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample",
+      "report_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\report.md"
+    },
+    {
+      "spec_id": "melos_mel_drc",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc",
+      "report_path": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\report.md"
+    },
+    {
+      "spec_id": "melos_akima_pitch",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos01_melos_akima_pitch",
+      "report_path": "C:\\Project\\llvm\\runs\\melos01_melos_akima_pitch\\report.md"
+    },
+    {
+      "spec_id": "melos_growl_wave_mod",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod",
+      "report_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\report.md"
+    }
+  ]
+}

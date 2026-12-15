@@ -1,0 +1,2193 @@
+{
+  "task_name": "melos_polyphase_resample",
+  "quadrant": "MELOS_POLYPHASE_FIR",
+  "primary_label": "24,000 -> 21,000 samples (up=7, down=8, 23 taps/phase)",
+  "scale_label": "96,000 -> 84,000 samples (up=7, down=8, 23 taps/phase)",
+  "scale_ratio_name": "4xLen/1xLen",
+  "throughput_unit": "MOutSamp/s",
+  "python_baseline_ms": 92.3957999330014,
+  "python_scale_ms": 373.3055000193417,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "auto_len_1",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=1",
+      "inputs": {
+        "n_in": 1,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 1,
+          "b64": "k3qFPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "vHOFPnh1hT6ieoU+C4OFPguDhT6ieoU+eHWFPrxzhT54dYU+onqFPguDhT4Lg4U+onqFPnh1hT68c4U+eHWFPqJ6hT4Lg4U+C4OFPqJ6hT54dYU+vHOFPnh1hT6ieoU+C4OFPguDhT6ieoU+eHWFPrxzhT54dYU+onqFPguDhT4Lg4U+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_2",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=2",
+      "inputs": {
+        "n_in": 2,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 2,
+          "b64": "xbluPgSWhD4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "ia1uPuhthj7zi5U+3rOkPs7ksz4E98I+uwfSPmQa4T7oMvA+ClX/PtBBBz9I2g4/DmAWP17mHT8CbyU/9PssPxGPND+xKTw/KcJDP5lESz/eyFI/0lBaP3TeYT+dc2k/khFxPwqqeD+TFIA/r9WDP1GZhz96YIs/FCyPP7n8kj/1yJY/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_3",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=3",
+      "inputs": {
+        "n_in": 3,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 3,
+          "b64": "7U5sPhJzgT4A86Q+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "WlxpPjCBhj56raw+687FPjCR4T5Yt/s+0F0LPz2YGD+1AyY/sVszP0HMQD9NO04/w41bPwzgaD9CNXY/cMiBPxt7iD/aM48/KOyVP3CSnD/FOaM/xeOpPy+SsD+pRrc/WwK+P6m6xD//Xcs/hAPSP+is2D/uW98/OBLmP93Q7D8rifM/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_7",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=7",
+      "inputs": {
+        "n_in": 7,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 7,
+          "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "CadpPmVDoT6qV6I+uDa6PvIosD7/etE+VNzxPoYdAT9vvgw/L1wWP5FRIT+0bSs/iv81P0I8QD+Vqko/IglVP2l0Xz9q6Wk/B110P+ezfj9XhoQ/87SJPyPnjj8vHpQ/+lqZP8mUnj/uvaM/6uioPwwXrj+1SbM/KYK4P0DBvT8O+8I/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_8",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=8",
+      "inputs": {
+        "n_in": 8,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 8,
+          "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "GLt0PhDbmD53yqc+MO+5Pkduzz4EFdE+IbPWPuck8z7sev4+rNcJP8FqET+E5Bo/vCcjP40NLD80pDQ/2mI9P4YdRj/Y4U4/UKRXPwROYD+U+Wg/IqlxP/peej+ejoE/s/KFP+9Tij/dpo4/d/uSP9lSlz8qrps/eQ6gP3p0pD+21ag/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_15",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=15",
+      "inputs": {
+        "n_in": 15,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 15,
+          "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvfP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "cttjPtRVaz67yJQ+6q6/PlBKpT7EKbk+rw/WPgha6j7CjN4+dZ7SPrhH7j4EH/o+t4fgPmBz8D4H2PU+80ABP3U/BT8MwQo/9VcPPx5jFD+PLhk/zBQeP+v8Ij9j6Cc/99ksP/LGMT9vojY/WYA7P/VhQD+SSEU/XjVKPxspTz8WFlQ/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_16",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=16",
+      "inputs": {
+        "n_in": 16,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 16,
+          "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "rAyLPnCGlT4Fb6k+eZq+Pp2Y0D62X8M+th/nPjX96D7+2Oo+3vvgPoJx9z6OAe8+1VbiPqx06T7ht+I+9rTwPigV8z5urvw+UuQAPzu8BD9h1gc/SFILP+2sDj9sFhI/aYIVP1LpGD9CQhw/mZ0fP0X8Ij8tXyY/IccpP5s0LT+FmzA/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_17",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=17",
+      "inputs": {
+        "n_in": 17,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 17,
+          "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9eTek+KxTjPoqc3T4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "zMpzPnP0nj5yfpM+O9nJPgU6tj5nn8Y+IRzpPpY68z5pruQ+BRvePgsx3T4xT+4+Il33Pmxy3j4uDuE+GtPiPth37T68yfI+7Fv7PsP0AD/vwgQ/lVQIPxkBDD9zrQ8/AF8TP0ILFz9RqRo/oEkePyrtIT/rlCU/wkEpPzn0LD97oDA/"
+        }
+      }
+    },
+    {
+      "id": "auto_len_31",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=31",
+      "inputs": {
+        "n_in": 31,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 31,
+          "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6HwOA+8ev9PsJQ8z6xl+s+eTzrPvzX1D5oG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9WHfPi00zT5/2sQ+RVrDPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "dXNSPk++hT6k2Is+nni7Pjdj1j6wfs8+x/TiPojn7z4RA9U+nsrYPq9Y5j4Cd/8+XBPlPmHT9z5rePU+UiLrPkEs5j7+l9U+2Qn8Ppu51j54kto+/G3cPir42j5o5dQ+ilfaPlKmxT4kP8Q+1SHFPlcNyj57t8w+Y+rQPi8r1D5A7tc+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_32",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=32",
+      "inputs": {
+        "n_in": 32,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 32,
+          "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5bmNA+LS/3PmSD6z6O2e4+MScFPzTj9T5hAOA+0CbwPoqM/T6ZtOY+wP/UPmX56D5+4eY++sjVPqH15z57Gsg+eWbXPhl66T632us+H2HfPmEg6T65Fds+HGi/PnCYzD4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "1mCAPnComj6V94g+hBykPlM7tD7Re8A+i4niPt570z5QlPc+loTnPrv+/D6QNgI/38/hPtwK7T6oKP0+YJPiPo/g1z70ue4+MUvYPj4q5D7qYc8+L5rTPgbF7T4pDuY+zfXiPpos5j7xNcQ+JwLJPuI40D6RRNE+2THVPuR01z75wdo+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_33",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=33",
+      "inputs": {
+        "n_in": 33,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 33,
+          "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmltxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhfH5j4RqNs+df7FPriX3z7Pq70+FvDmPjH1wT7b6uE+BOnmPocbvT4/Otw+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "MtdbPrXMaD7mSY8+GD63PriQxD6FOMg+ZdPMPgrS1j7f6eU+MAnzPmCq7z5SJus+a5DdPsxe7T7eAfQ+YRbmPnpY2T4iXAA/oNjkPvmE6D6FPto+cNHNPr3A0z7+Ecw+MbjaPrkDyj4KHvE+6VG/PsuE2j5XW+A+MtfjPv8P6D7Yq+s+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_63",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=63",
+      "inputs": {
+        "n_in": 63,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 63,
+          "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv6O6D4SW9w+TXzwPg08+z4GTOc+x6DNPhZs5D4MTtw+aRPJPr814D660+s+J1PiPtrJ5j61oeM+8jjkPt2S0D4rVsM+3obTPh75zj5rdMk+DUjyPu1c9D51WvE+fGP2Pjzt6z6yQgE/z7n4Pqqn9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z55Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5ZxmQ+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "cV9bPiDDcj4ChY0+mxuXPkryxT5Y9NY+OrjFPl7i0T6B/d0+pX3yPjl4/D4dafc+UmwHP+s88z6NgOc+lGXePuWQ9T6zcPc+sZjTPrs43D6eMuE+ezjIPlnF5D6BQeg+afPjPq2X5T4NJeQ+UkjVPo8ywj4uYdY+ywPIPmZe2j5ePfk+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_64",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=64",
+      "inputs": {
+        "n_in": 64,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 64,
+          "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5BcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPm3c4D6EB+M+toH3PiI91j7Qffs+rc7XPrkt9D60MOY+HNvHPhND3T5EyMw+8EDMPot85T49J84+aUraPikDuj5yCNs+g7rcPiWXzD7TWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "JQqLPvMxmD4lDac+WmK+PlVbzD4wX9E+BWHEPvBr6T7MFtU+hkjbPsfG7z6WoOk+jb/jPsNT8T6zNdk+o1rvPiLK5j61kug+I0rqPrXb5D5NSfA+XCjFPgtb4D74HMQ++lXdPrJ61z4lCNY+KcvBPi511T7K2d0+lj3KPiw07j5mld0+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_65",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=65",
+      "inputs": {
+        "n_in": 65,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 65,
+          "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Ym/0+omnkPnK8AT99weY+fgriPje49T5DL9c++Uv2PhiRxj6eus4+VxvePoIizT7qXM4+6c+4Pqfd5z4shd4+nhXiPjNtvz4gxNU+7y/RPuHrwT4nvMk+QzndPr2OyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7XoYw+So9FPheJSj4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "xgJuPh12dz4LxYc+yK27PpQ+0D5YGMg+uTrZPowz0j6LxvU+eTPjPjRu6z6AqQI/wuv9Plhe6D5tXAA/6KzhPrLK7T6Sj+Q+tC/qPsz72D5mksc+h6bdPu+/zz71Z8M+b5vLPmSB6D61594+zRnIPldL0D4lHNI+Slu+PoFT1j58PNQ+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_129",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n_in=129",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 33,
+        "x": {
+          "len": 129,
+          "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+pI94+u87sPmt47z5j6Og+B/3hPur+7j4CcNY+5grTPoUWxj5HzN8+fzTtPhAn2T67Mrw+jNvMPhFa1D7uX+E+poDTPtzcxz53SsI+qRrqPiS3wT5Jecg+BozdPkJ04T7GNd4+wqvOPjuK3T6JqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/YniPh+YtT4AC6A+i/msPgQmpT7ycoY+U5qBPqIROT5krGQ+9+3+PQ0eHz4pjVc9o1BwPaMKiT3sPwu7UiJaPR6dM71LaZm9gm2Uu71vtb2N30C9mp54vaUbuL0cqKG9JHWRvbPwsb2fT8C9zfQZvUubXr2aT3m8hxW1PMcyAr057uy4oNlEPJCtmT1CMuA9YjcCPjuH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Y4Fc+iedFPiFLYz6bGmQ+k80PPhzoIj6JIwc+1378PRp3tj2y+IY9mHzPPKBmYb2lXCm9bB/FvSu38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 33,
+          "b64": "PF9APrCwiD7sla8+Fb6uPrA80D4GpMo+XrPRPinS5z5dYtw+KDAAP+Dv3j7lnPQ+f2fwPiHp4T7U8/U+B6fhPn966j6ob+Q+p1HTPh7fyT7pGdg+xErwPs/m0D4uyr8+6MPQPncT3D4ORts+ecjFPgagxz75AuQ+VDm+PltN0z5wcOE+"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=zeros",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 129,
+        "x": {
+          "len": 129,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 129,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=impulse",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 129,
+        "x": {
+          "len": 129,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 129,
+          "b64": "AihwP1nTtLxmLDs8Sk7uu5sxizsMLWS7CjitOr9Oy7oD1YM52zT1uTTpuKEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANOm4Ids09TkD1YO5v07LOgo4rboMLWQ7mzGLu0pO7jtmLDu8WdO0PAIocL8wDIW/LBuDv6DOh78Tooi/Ad6LvxmFjb92KZC/kzmSv6CflL+L45a/vi+Zv1xvm7/RsZ2/zfefv/JBor/HkKS/"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=fullscale_step",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 129,
+        "x": {
+          "len": 129,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 129,
+          "b64": "CekCP0aWkb68PDQ+Di7YvWirYD0PCaS8CwN9ux0NcjyZd5S8zC5ZPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu75FaDxN+6i8Hea7PE37qLy+RWg8VRihu1UYobu+RWg8TfuovB3muzxN+6i8vkVoPFUYobtVGKG7vkVoPE37qLwd5rs8TfuovL5FaDxVGKG7VRihu8wuWTyZd5S8HQ1yPAoDfbsPCaS8aKtgPQ4u2L28PDQ+RpaRvgnpAj+/vKE/BJJWP+fpjD9Ww3A/vmCEP16rez/vBIE/F1J/PzwegD8fCIA/HwiAPw4AgD819n8/4fJ/PzX2fz8OAIA/"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=subnormal",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 129,
+        "x": {
+          "len": 129,
+          "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 129,
+          "b64": "3q43AIP2HoCGKhMAfX4LgAb5BQAvLgKAn2sAgNSbAQA1+QGAhHEBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgDGLAQAEPwKAY38CAAQ/AoAxiwEAC4kAgAuJAIAxiwEABD8CgGN/AgAEPwKAMYsBAAuJAIALiQCAMYsBAAQ/AoBjfwIABD8CgDGLAQALiQCAC4kAgIRxAQA1+QGA1JsBAJ9rAIAvLgKABvkFAH1+C4CGKhMAg/YegN6uNwBCl4kApURbAEjgdwDFaGYAWp1wAF4MawDowW0A9ZlsAKb9bADW6mwA1upsAPrjbADE32wAWd5sAMTfbAD642wA"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=harmonic",
+      "inputs": {
+        "n_in": 129,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 129,
+        "x": {
+          "len": 129,
+          "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Rmu4+PTb3PiAa2T4J9vM+23juPmus3z6sc/Y+8vfMPtu/xz555MY+pwDrPsuX1D5R18Y+qEzWPoN7xz4bC9I+vgbcPtepxT4dAdM+2pXPPgzWzT5rV90+xxfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6N+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2kdIg8hzk+Pb+sVzx+d2O9fzMovRhYwb0Jqbu9heEAvR0XvL33w6C9lZIdvf/qmb2rHom9zmOVvDwyXL1/+Bq7H0JSvQnvjbzGqN87SF+APc6iBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+P54rPhQOPT6Myjo+kPEKPvtcOD6IhbY9fwyJPXJ4tDwe8yk9++xwPRKQtzvZ2Va9HnlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+"
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 129,
+          "b64": "H0F1PpD+lD5kfI0+FjKxPkkFxz5xzM4+Z5jpPn8Z0j63Qek+eMUBP5g79z5OLAI/Syf1PmeI9D6zatw+aAT2PkJA5T6Uyew+/6viPuN9wz6ZrMg+e0HnPkKe0T6K4co+ssLSPhfsxz6sWN4+SNHHPmoY0j5TNs4+lBvSProL4D4laeI+CmPgPgO4+z6W9Ow+BYPxPt6W/z5uEgA/r5EJP9/N/j7uHwY//zMEP7NUAj+IE+4+RcTrPmqx/T5b0PE+2rnmPp/g0T73rsc+CUvCPiVrpT7NV6U+lYmEPnqThT5EIVg+gZwFPpJFLD4B5uE9yVGjPX8y6D1iqJA8ablGPWV8C7vn2Fi9EBVkvTpJ473l4CC9tlKjvd59qL2zqhW9/JazvSA2Dr2D/ii9OjSsvBJtBr2MTwK9VTjkPCzGQj1bWIQ9C0orPjQD4D3E5O89mntTPqiKPD5hzEU+jG5vPjjqZD4fWIM+AVN5Po+gkT59YnI+vR5kPpVleD7PfR8+385LPl1lDD5DiTE+KT2xPSG4Wz2e6608g+l3PZ0pyTzMjTq9RvpgvTi88r2dGOy9sGkvvrUva76LjYa+icaUvu7Ip75cs6u+0K+tvuifsL5aBrO+hbK1vsYpuL6yvbq+a0q9vrjkv74XgsK+cxjFvhafx76EKcq+jrjMvupMz74w59G+"
+        }
+      }
+    },
+    {
+      "id": "out_zero",
+      "source": "seed",
+      "description": "Zero output samples requested",
+      "inputs": {
+        "n_in": 32,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 0,
+        "x": {
+          "len": 32,
+          "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD4="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 0,
+          "b64": ""
+        }
+      }
+    },
+    {
+      "id": "out_tail_17",
+      "source": "seed",
+      "description": "Non-SIMD output length n_out=17",
+      "inputs": {
+        "n_in": 64,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 17,
+        "x": {
+          "len": 64,
+          "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OS7ZPl45+T7BDdU+XMXnPrVYAD9tlPs+kVzQPhHE2D50f/A+Up7UPgywuz4e0OY+pi3QPokYxz6/SuI+rYHbPlkD4j5BRMA+02bPPu5lwT5tk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD7/aLs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 17,
+          "b64": "aV5ZPurShz6Ys5Q+CV+hPpT2vD4ntOE+U1PZPo9Y8z7fyPw+r3bpPhXZ8j6BUAU/+6n/PlFn3j4sz/I+t73XPtx77j4="
+        }
+      }
+    },
+    {
+      "id": "out_tail_65",
+      "source": "seed",
+      "description": "Interior + suffix extrapolation n_in=40, n_out=65",
+      "inputs": {
+        "n_in": 40,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 65,
+        "x": {
+          "len": 40,
+          "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6T9+4+t/r/PhTM2z5w8us+TW/5PjOd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D4Axrg+bnu5Ptg01D42bbg+eLG4PmI74T7Jcbw+zCW/Pjey0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Pg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 65,
+          "b64": "y0JQPpdWkj7AkJE+7jqdPgcWwT6wINM+HcLmPlIYzT6ciNQ+fev7PvDO2j6RXO0+a/bvPmxx/T613d4+SIjuPvks+D7Zi/c+XafmPvcO7j6PRc4+hSTFPhHd0D5raLE+/0rJPhNmyD5DnrA+wZXdPvIivz70OMA+GUzZPvZ66z7i4uM+Ea3PPuKx8D7O9/o+gBn9Pkg8AT+v/gI/nlsFPwxCBz8wbwk/VXULP26ZDT+hsw8/JdYRPyryEz8rAhY/9RQYPy0rGj9nRRw/H2QeP4+HID+UoyI/qLIkP+HEJj/o2ig/U/UqP5wULT/5OC8//lQxPyZjMz/NdDU/o4o3Pz6lOT8="
+        }
+      }
+    },
+    {
+      "id": "single_input_sample",
+      "source": "seed",
+      "description": "n_in=1 constant extrapolation",
+      "inputs": {
+        "n_in": 1,
+        "up": 7,
+        "down": 8,
+        "branch_len": 23,
+        "half_len": 80,
+        "n_out": 19,
+        "x": {
+          "len": 1,
+          "b64": "eU1yPg=="
+        },
+        "branches": {
+          "len": 161,
+          "b64": "NOm4od1ahLog2nM7Eb0LvLZedTxGu668f8HHPJVZn7wBNwAkNqw5PXrjG76zOi8/G+cNP7/MN74aAKA9VrffvJJI2aMqbUw8sAV8vNtSVDyOXQy8v7mRO9Qa2rofb/G523lvIuznDzu5Iea7xchxPAeXyLy1+wk9A6IbvXTO+zyg1g+kU7y8vQaGST9cGtE+yeQ0vjlywz0OEUO9bKeOPP4KriOYbQC8+wkYPAlL8Ls+5Y87i8b8unSrgbqaHaQ6xKDhon7Mhbu2LkU8mm/EvJbiHT0zBVe9OzR3PaJEV72s6xkkJFtaP+PahD7u6Ri+ui7GPTCzcL1sa/k8SI02vJadgqO+yZk7thaquzHYcTsRN/G6BxrDuqjSJzs48Sm7XAM1I9814zvaRp+8+CwaPdQvdr2+06s9eUnXvbpl9T0qJmA/umX1PXlJ172+06s91C92vfgsGj3aRp+83zXjO1wDNSM48Sm7qNInOwcaw7oRN/G6MdhxO7YWqru+yZk7lp2Co0iNNrxsa/k8MLNwvbouxj3u6Ri+49qEPiRbWj+s6xkkokRXvTs0dz0zBVe9luIdPZpvxLy2LkU8fsyFu8Sg4aKaHaQ6dKuBuovG/Lo+5Y87CUvwu/sJGDyYbQC8/gquI2ynjjwOEUO9OXLDPcnkNL5cGtE+BoZJP1O8vL2g1g+kdM77PAOiG721+wk9B5fIvMXIcTy5Iea77OcPO9t5byIfb/G51Braur+5kTuOXQy821JUPLAFfLwqbUw8kkjZo1a337waAKA9v8w3vhvnDT+zOi8/euMbvjasOT0BNwAklVmfvH/BxzxGu668tl51PBG9C7wg2nM73VqEujTpuKE="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 19,
+          "b64": "DkFyPjREcj6TTXI+2FxyPthccj6TTXI+NERyPg5Bcj40RHI+k01yPthccj7YXHI+k01yPjREcj4OQXI+NERyPpNNcj7YXHI+2FxyPg=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_0",
+      "source": "red_team",
+      "description": "[P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree",
+      "inputs": {
+        "n_in": 32,
+        "up": 1,
+        "down": 1,
+        "branch_len": 8,
+        "half_len": 0,
+        "n_out": 32,
+        "x": {
+          "len": 32,
+          "b64": "7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reA="
+        },
+        "branches": {
+          "len": 8,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 32,
+          "b64": "vqRUYqwqNWK9Fhdip3PJYY9CvmGDf4pheBEzYQAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAA="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "description": "[P1/Numerics][推断] Same cancellation trap on the generic n_vecs>4 path (padded_len=40). Two accumulators acc0/acc1 plus the j<padded_len tail",
+      "inputs": {
+        "n_in": 64,
+        "up": 1,
+        "down": 1,
+        "branch_len": 40,
+        "half_len": 0,
+        "n_out": 64,
+        "x": {
+          "len": 64,
+          "b64": "7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4Ox4rWAAAIA/AACAP+x4reDseK1gAACAPwAAgD/seK3g7HitYAAAgD8AAIA/7Hit4A=="
+        },
+        "branches": {
+          "len": 40,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw=="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 64,
+          "b64": "mYmvY5x4qWOmfaNj0+KaY87Jl2PuEJJjFG6MY14rhGN3aoFjZxN4Y+59bWO8qF1jJ9dYY9nFTmOa4ERjors1Y0eaMWMzOShjLgQfY2+PEGNOHg1jdG0EY1HR92JISNxiesbWYjnFxmIWHLdigPOcYiXSmGJYMYpiUdF3Yg5BRmI/v0BijT4mYhRuDGJxPbthoru1YQw8hmHTOTBhAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAAAAAEAAAIA/AAAAAAAAAAAAAABAAACAPwAAAAAAAAAAAAAAQAAAgD8AAAAAAAAAAA=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_2",
+      "source": "red_team",
+      "description": "[Boundary] n_in=1 gives slope=0, and k_int_end=0 because max_num=(1-3)*3-1<0, so the kernel takes the all-boundary path. Every tap reads the",
+      "inputs": {
+        "n_in": 1,
+        "up": 3,
+        "down": 2,
+        "branch_len": 5,
+        "half_len": 0,
+        "n_out": 7,
+        "x": {
+          "len": 1,
+          "b64": "AAAAPw=="
+        },
+        "branches": {
+          "len": 15,
+          "b64": "zczMPc3MTL6amZk+zcxMPZqZGb4zMzM/zcxMPs3MzL0AAAAAzczMPpqZmb4AAIA+AAAAPgAAAL8AAIA/"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 7,
+          "b64": "zsxMPTMzkz6amRk/zsxMPTMzkz6amRk/zsxMPQ=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "description": "[Off-by-one] branch_len=9 gives pad_extra=7 and n_vecs=2. k_int_end=26 is derived from the padded window (n_in-pad_extra). This checks that ",
+      "inputs": {
+        "n_in": 33,
+        "up": 1,
+        "down": 1,
+        "branch_len": 9,
+        "half_len": 0,
+        "n_out": 40,
+        "x": {
+          "len": 33,
+          "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+"
+        },
+        "branches": {
+          "len": 9,
+          "b64": "AAAAPwAAgL4AAAA+AACAPwAAgL8AAEA/mpmZPpqZGb9mZmY/"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 40,
+          "b64": "rkfBvfYoPD09Cr++mpn5PgrX6z5I4ba/PQoDQFK4fr5mZuK/mplMQAAAwr+amSm/ZmYkQM3MqL8zM9O+7FHQP83M1L+4Hq0/61G4vpmZEb/herg/rkf9v2Zm4j8oXAe/exSePilcF78Vrh8/CdfTPvYoiL9I4d4/Uriav+hRWD6qR6G9cT2aP3E9Pr9TuDg/7FFwP1yPbL/NzLw/XI+GPg=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_4",
+      "source": "red_team",
+      "description": "[Polyphase stride] up=3, down=2 gives step_k=3 and step_p=2, exercising store_strided_8f (stride!=1) and n_vecs=3 with pad_extra=7. half_len",
+      "inputs": {
+        "n_in": 65,
+        "up": 3,
+        "down": 2,
+        "branch_len": 17,
+        "half_len": 5,
+        "n_out": 97,
+        "x": {
+          "len": 65,
+          "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+CtcjvAAAgL4AAAA/AABAvwAAgL8AAIA/AAAAvwAAAL4AAAA+mpmZvpqZGb9mZmY/zcxMvs3MzD7NzEy/zczMvTMzMz8zM7O+ZmYmPzMzc7/NzEw9ZmbmvpqZWT+amRm+zcwMvwAAgD5mZia/MzOzPs3MTL0zM3M/mplZv5qZGT4="
+        },
+        "branches": {
+          "len": 51,
+          "b64": "CtcjPArXo7zNzEw9zczMvc3MTD6amZm+AAAAP83MTD8AAIA/zcxMPwAAAD+amZm+zcxMPs3MzL3NzEw9CtejvArXIzwK16M8j8L1vArXIz2PwvW9AACAPjMzs75mZuY+ZmZmPzMzcz8zMzM/zczMPgAAgL6amRk+CtejvQrXIz0K1yO8CtejOwrXI7yPwvU8j8J1va5H4T2uR2G+w/WoPq5H4b7NzAw/w/Uov7geRT+uR2G/pHB9PwAAAL8AAIA+AAAAvgAAgD0AAAC9"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 97,
+          "b64": "rBzWu46Xdr2qxgu8cL0mvZVDpb0dWqw9KRzwvZHtcb4lBoQ+PtqDvoPA8j14vqC+9N03vi89pD/0/Sc/n8S/PD2K9j5zaFI/VDPJPlYODT5b5Nq+0+nzP90kuj/1KJy+sp3SP3Vo4T7Wo/C+L92lPx6FE78uso0+kMLPP/pTQz4yCJw+z/cgP7/K6b7ietS+NF4mv1ONl7zy0o0/GQQVwJDtvD4EgZU+d74TwLbINr4ag8C8oBqRv9jO1z4Q6Tc/IctwPUCCOj/D9Ti/foz0Py/mTr5yaFG/cgoZQP/UqD7d+b4+0zwFQIGVGz/wp5a+qRPPP7pJbD91k7y/2PA+P1g5JL8OLUK/jWyrPixlMb8ILTK9JAZ/P4Se/T7EQsW/DIIAQAJWLj7UTRK/u0moPxGD8D5NYvA+5dCyP90kBr+G66G+iUGvP7pJpL6Ml74+6NASPf//vz6w8309L93UvzVeir9H4Xq+UI0ZwLhH4Tyxcqg+sHL0vza0SD26yay+iQEgvw=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "description": "[Generic path + tail] branch_len=33 gives padded_len=40 and n_vecs=5. The generic loop does j+16 chunks plus a j<padded_len single-vector ta",
+      "inputs": {
+        "n_in": 96,
+        "up": 3,
+        "down": 5,
+        "branch_len": 33,
+        "half_len": 100,
+        "n_out": 60,
+        "x": {
+          "len": 96,
+          "b64": "AAAAAAAAgD4AAAC/AABAPwAAgD8AAIC/AAAAPwAAAD4AAAC+mpmZPpqZGT9mZma/zcxMPs3MzL7NzEw/zczMPTMzM78zM7M+ZmYmvzMzcz/NzEy9ZmbmPpqZWb+amRk+zcwMPwAAgL5mZiY/MzOzvs3MTD0zM3O/mplZP5qZGb7NzMw+CtcjvAAAgL4AAAA/AABAvwAAgL8AAIA/AAAAvwAAAL4AAAA+mpmZvpqZGb9mZmY/zcxMvs3MzD7NzEy/zczMvTMzMz8zM7O+ZmYmPzMzc7/NzEw9ZmbmvpqZWT+amRm+zcwMvwAAgD5mZia/MzOzPs3MTL0zM3M/mplZv5qZGT4AAAAAAAAAPgAAgL4AAMA+AAAAPwAAAL8AAIA+AACAPQAAgL2amRk+mpmZPmZm5r7NzMw9zcxMvs3MzD7NzEw9MzOzvjMzMz5mZqa+MzPzPs3MzLxmZmY+mpnZvpqZmT3NzIw+AAAAvmZmpj4zMzO+zczMPDMz876amdk+"
+        },
+        "branches": {
+          "len": 99,
+          "b64": "CtcjPArXo7zNzEw9zczMvc3MTD6amZm+AAAAP83MTD8AAIA/zcxMPwAAAD+amZm+zcxMPs3MzL3NzEw9CtejvArXIzwK16M8j8L1vArXIz2PwvW9AACAPjMzs75mZuY+ZmZmPzMzcz8zMzM/zczMPgAAgL6amRk+CtejvQrXIz0K1yO8CtejPI/C9bwK1yM9j8L1vQAAgD4zM7O+ZmbmPmZmZj8zM3M/MzMzP83MzD4AAIC+mpkZPgrXo70K1yM9CtcjvArXozsK1yO8j8L1PI/Cdb2uR+E9rkdhvsP1qD6uR+G+zcwMP8P1KL+4HkU/rkdhv6RwfT8AAAC/AACAPgAAAL4AAIA9CtcjvI/C9TyPwnW9rkfhPa5HYb7D9ag+rkfhvs3MDD/D9Si/uB5FP65HYb+kcH0/AAAAvwAAgD4AAAC+AACAPQAAAL0K1yM8CtejvM3MTD3NzMy9zcxMPpqZmb4AAAA/zcxMPwAAgD/NzEw/AAAAP5qZmb7NzEw+zczMvc3MTD0K16O8"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 60,
+          "b64": "GXO1v2M7j77jtizAz/f1Pzvfjz+8lp8/n+8nPp/vx77PoT2+MJkiv06vZD9z1/4/sr/Sv3ZokTxduoO+qRP+P57vJ8ApXDnAQWCNvu4NHj5OYsu/i2wEQHJosT+Zmf4/fT+Ov8QgJD9dj66+8dIBwDi287w5tHq/vR4lPnE9Aj/TTVw/uJ4dQKrxLr/ufJ0/wJ9avmq8VD4e4A6/ac8vv+0cS71zaZy/s0++P9E86z8smaM+smQLQED81T+kZWM+98hePxNx8T/xdb8+hG0GP1uIFUAn6oI/4AoFQImCQ0C6Xso/yeXdP96gTkB/6tE/"
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "description": "[Subnormal] Denormal f32 inputs (1e-45 .. 1e-39) multiplied by huge taps (1e38, 3e38), with half_len=3. This checks that vcvtps2pd keeps den",
+      "inputs": {
+        "n_in": 16,
+        "up": 1,
+        "down": 1,
+        "branch_len": 8,
+        "half_len": 3,
+        "n_out": 20,
+        "x": {
+          "len": 16,
+          "b64": "AQAAAAEAAIDu42wA7uNsgAAAgAAOAAAAAAAAAPdxNgD3cTaAwhYBAF0IAABdCACAAQAAAAEAAAAHAACAJzlMAA=="
+        },
+        "branches": {
+          "len": 8,
+          "b64": "7uNsAO7jbICZdpZ+5rFhf2BCoo0AAIA/AAAAPwEAAAA="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 20,
+          "b64": "mnaWNPf/fz////8/ZYnpv+6xYUCpe8U2/v//Pv//fz9SuL6/aDf4PLxLHToz6Gu6mXYWNZl2FrUCMzM/yS82QCIiQkB7FE5A0wZaQCz5ZUA="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "description": "[Full-scale ±1] Alternating ±1.0 input with up=2, down=1 (step_k=2) and branch_len=16 (n_vecs=2, pad_extra=0). store_strided_8f writes with ",
+      "inputs": {
+        "n_in": 64,
+        "up": 2,
+        "down": 1,
+        "branch_len": 16,
+        "half_len": 0,
+        "n_out": 127,
+        "x": {
+          "len": 64,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw=="
+        },
+        "branches": {
+          "len": 32,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 127,
+          "b64": "IQiCviEIgj7kOA7A5DgOQDmO4z85juO/YhiGwGIYhkA9z3NAPc9zwFEUxcBRFMVAr+u6QK/rusAhCALBIQgCQb/v+0C/7/vAGIYhwRiGIUHoeR5B6HkewRAEQcEQBEFB8Ps+QfD7PsEIgmDBCIJgQfh9X0H4fV/BAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQAAgEEAAIBBAACAwQAAgMEAAIBBAACAQQAAgMEAAIDBAACAQQAAgEEAAIDBAACAwQ=="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_0",
+      "source": "red_team",
+      "description": "[P0][Verified] Reversed summation order in eval_boundary_sample (prefix k=0,1). Reference order b[0],b[1],b[2] gives 1e30-1e30+1=1. The kern",
+      "inputs": {
+        "n_in": 4,
+        "up": 1,
+        "down": 1,
+        "branch_len": 3,
+        "half_len": 0,
+        "n_out": 4,
+        "x": {
+          "len": 4,
+          "b64": "AACAPwAAgD8AAIA/AACAPw=="
+        },
+        "branches": {
+          "len": 3,
+          "b64": "yvJJccrySfEAAIA/"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 4,
+          "b64": "AACAPwAAgD8AAIA/AACAPw=="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_1",
+      "source": "red_team",
+      "description": "[P0][Verified] Same cancellation trap in the interior padded_len==8 four-output block. In reduce4_zmm_pd_to_ps, hadd computes (lane0 + lane1",
+      "inputs": {
+        "n_in": 16,
+        "up": 1,
+        "down": 1,
+        "branch_len": 3,
+        "half_len": 2,
+        "n_out": 8,
+        "x": {
+          "len": 16,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw=="
+        },
+        "branches": {
+          "len": 3,
+          "b64": "yvJJccrySfEAAIA/"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 8,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_2",
+      "source": "red_team",
+      "description": "[P1][Inferred] up=3, down=2: step_p=0, step_ph=2, so phase wraps on every other output. Checks consistency of the phase/p_end recurrence acr",
+      "inputs": {
+        "n_in": 20,
+        "up": 3,
+        "down": 2,
+        "branch_len": 5,
+        "half_len": 7,
+        "n_out": 30,
+        "x": {
+          "len": 20,
+          "b64": "AAAAAAAAAD8AAIC+AACAPwAAQD8AAIC/mpmZPs3MTD6amRm/ZmZmP83MzD3NzMy+zcxMPzMzM7/NzEw9mpkZP2ZmZr8zM7M+mpkZvmZm5j4="
+        },
+        "branches": {
+          "len": 15,
+          "b64": "zczMPc3MTD6amZk+zcxMPs3MzD3NzEy9zczMPpqZGT/NzMw+zcxMvQrXozyamRk+AAAAP5qZGT4K16M8"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 30,
+          "b64": "AFNSPu9fSj5OmG0+MzPTPjQzsz7XoxA/uR7lPo3C9TxuEqO+PQoXvg3XI7yGFlk9h8J1PZmZGT62870+AACAPgrXoz0i23m9vh4FPQnXo7x2vl++7daju8TMzLzWeCk+UrgevgAAwDErsh09dqyAPommkT5qvJQ+"
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_3",
+      "source": "red_team",
+      "description": "[P1][Inferred] n_in=1, so slope must be exactly 0. branch_len=8 > n_in makes k_int_start > k_int_end, which forces k_int_end=k_int_start. Ch",
+      "inputs": {
+        "n_in": 1,
+        "up": 2,
+        "down": 3,
+        "branch_len": 8,
+        "half_len": 0,
+        "n_out": 5,
+        "x": {
+          "len": 1,
+          "b64": "AAAAPw=="
+        },
+        "branches": {
+          "len": 16,
+          "b64": "AACAPwAAAD8AAIA+AAAAPgAAgD0AAAA9AACAPAAAADwAAIC/AAAAvwAAgD4AAAA+AACAvQAAAD0AAIC8AAAAPA=="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 5,
+          "b64": "AAB/PwAAFb8AAH8/AAAVvwAAfz8="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_4",
+      "source": "red_team",
+      "description": "[P2][Inferred] half_len=65536 (upper bound): every output falls in the suffix far-extrapolation branch, p - (n_in-1) is about 65534. Checks ",
+      "inputs": {
+        "n_in": 3,
+        "up": 1,
+        "down": 1,
+        "branch_len": 1,
+        "half_len": 65536,
+        "n_out": 3,
+        "x": {
+          "len": 3,
+          "b64": "AAAAAAAAgD8AAABA"
+        },
+        "branches": {
+          "len": 1,
+          "b64": "AACAPw=="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 3,
+          "b64": "AACAR4AAgEcAAYBH"
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_5",
+      "source": "red_team",
+      "description": "[P1][Inferred] Sparse decimation path (up*bl=9 < 2*down=14): vec_len=8 SIMD plus a 1-element scalar tail. Checks that _mm256_loadu_ps(xp0) a",
+      "inputs": {
+        "n_in": 40,
+        "up": 1,
+        "down": 7,
+        "branch_len": 9,
+        "half_len": 8,
+        "n_out": 8,
+        "x": {
+          "len": 40,
+          "b64": "AACAvzMzc79mZma/mplZv83MTL8AAEC/MzMzv2ZmJr+amRm/zcwMvwAAAL9mZua+zczMvjMzs76amZm+AACAvs3MTL6amRm+zczMvc3MTL0AAAAAzcxMPc3MzD2amRk+zcxMPgAAgD6amZk+MzOzPs3MzD5mZuY+AAAAP83MDD+amRk/ZmYmPzMzMz8AAEA/zcxMP5qZWT9mZmY/MzNzPw=="
+        },
+        "branches": {
+          "len": 9,
+          "b64": "CtcjPArXo7yPwvU8AAAAPwAAgD8AAAA/j8L1PArXo7wK1yM8"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 8,
+          "b64": "YOXQvwwCa79h5VC+XI8CPwisnD9iEPg/XropQItsV0A="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_6",
+      "source": "red_team",
+      "description": "[P1][Inferred] padded_len==24 specialized path with up=2, down=1. Full-scale ±1 alternating input. Interior is k=[23,105), suffix is [105,13",
+      "inputs": {
+        "n_in": 64,
+        "up": 2,
+        "down": 1,
+        "branch_len": 24,
+        "half_len": 23,
+        "n_out": 130,
+        "x": {
+          "len": 64,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw=="
+        },
+        "branches": {
+          "len": 48,
+          "b64": "bxKDOm8SA7tvEoM7bxIDvG8SgzxvEgO9bxKDPW8SA75vEoM+AAAAv2ZmZj8AAIA/ZmZmPwAAAL9vEoM+bxIDvm8Sgz1vEgO9bxKDPG8SA7xvEoM7bxIDu28SgzpvEgM6bxIDOm8SgzpvEgO7bxKDO28SA7xvEoM8bxIDvW8Sgz1vEgO+bxKDPgAAAL8zM3M/MzNzPwAAAL9vEoM+bxIDvm8Sgz1vEgO9bxKDPG8SA7xvEoM7bxIDu28SgzpvEgM6"
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 130,
+          "b64": "VxcmQL/rvD8qO6y/Ha4IwGCVLz+Jxx5AYV+uvvmfKcDBNy8+Kj8vQGGJqr0W3THAp5ctPWxcM0CahJu8BO0zwM5wJjwWYzRAvHxBu6ZxNMCnOwc7GqQ0QAsnhTp1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAdZM0QAAAAAB1kzTAAAAAAHWTNEAAAAAAdZM0wAAAAAB1kzRAAAAAAHWTNMAAAAAAK3I0QAsnhbrsUTTApzsHuw7uM0C8fEE7vEozwM5wJrym3jFAmoSbPPUsL8Cnly29DaIpQGGJqj3PtB7AwTcvvrawCEBhX64+QsW8v2CVL78k/ac+KjusP768YsBXFybA0tPMvw=="
+        }
+      }
+    },
+    {
+      "id": "red_algo_02_7",
+      "source": "red_team",
+      "description": "[P1][Inferred] padded_len==16 path with up=4, down=3 (step_ph=3, so b_off wraps frequently). Unit impulses at x[0] and x[n_in-1]. Checks the",
+      "inputs": {
+        "n_in": 50,
+        "up": 4,
+        "down": 3,
+        "branch_len": 16,
+        "half_len": 30,
+        "n_out": 70,
+        "x": {
+          "len": 50,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgD8="
+        },
+        "branches": {
+          "len": 64,
+          "b64": "CtcjPArXozyPwvU8CtcjPc3MTD2PwnU9KVyPPQrXoz3sUbg9zczMPa5H4T2PwvU9uB4FPilcDz6amRk+CtcjPnsULj7sUTg+XI9CPs3MTD49Clc+rkdhPh+Faz6PwnU+AACAPrgehT5xPYo+KVyPPuF6lD6amZk+UriePgrXoz7D9ag+exSuPjMzsz7sUbg+pHC9PlyPwj4Ursc+zczMPoXr0T49Ctc+9ijcPq5H4T5mZuY+H4XrPtej8D6PwvU+SOH6PgAAAD9cjwI/uB4FPxSuBz9xPQo/zcwMPylcDz+F6xE/4XoUPz0KFz+amRk/9igcP1K4Hj+uRyE/CtcjPw=="
+        }
+      },
+      "expected": {
+        "y": {
+          "len": 70,
+          "b64": "pHB9QIXrEUDC9Wg/16OIQFK4LkAAAMA/4XoUPwAAIEDherQ/rkchPwrXIz4K1yM/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADD9ag+NDOzPo/CdT0AAMA/16OwPzMzcz89Clc+j8JFQK5HIUCF69E/ZmbmPtejmEAAAHBASOEaQA=="
+        }
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini 4 Neon (Low)",
+      "generation": 0,
+      "design_summary": "Straightforward scalar C translation of the polyphase strided FIR reference with double-precision accumulation, linear boundary extrapolation, and full domain/finiteness guards for Clang `-O3 -march=native` auto-vectorization.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c",
+      "code_sha256": "5fe5e9c6dc47",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": 0.6318125,
+        "iqr_ms": 0.15437500000000004,
+        "throughput": 33.23770897220299,
+        "throughput_unit": "MOutSamp/s",
+        "scale_median_ms": 2.98905,
+        "scaling_ratio": 4.730913047779207,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c:41:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c:41:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c:48:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c:48:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\ss_01.c:71:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 237,
+        "asm_xmm_insns": 39,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 43,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0x28\n1800013b0:     \tmov\tr10d, dword ptr [rsp + 0xa8]\n1800013b8:     \tmov\teax, 0xffffffff\n1800013bd:     \tcmp\tr10d, 0x1e8480\n1800013c4:     \tja\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n1800013c6:     \tmov\tebp, dword ptr [rsp + 0xa0]\n1800013cd:     \tcmp\tebp, 0x10000\n1800013d3:     \tja\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n1800013d5:     \tmov\tesi, dword ptr [rsp + 0x98]\n1800013dc:     \tlea\tr11d, [rsi - 0x201]\n1800013e3:     \tcmp\tr11d, 0xfffffe00\n1800013ea:     \tjb\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n1800013ec:     \tlea\tr11d, [rdx - 0x1e8481]\n1800013f3:     \tcmp\tr11d, 0xffe17b80\n1800013fa:     \tjb\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n1800013fc:     \tmov\tebx, dword ptr [rsp + 0x90]\n180001403:     \tmov\tr11d, 0x100\n180001409:     \tmov\tedi, 0x100\n18000140e:     \tsub\tedi, ebx\n180001410:     \tsub\tr11d, r9d\n180001413:     \tor\tr11d, edi\n180001416:     \tcmp\tr11d, 0xff\n18000141d:     \tja\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n18000141f:     \ttest\trcx, rcx\n180001422:     \tje\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n180001424:     \ttest\tr8, r8\n180001427:     \tje\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n180001429:     \ttest\tr10d, r10d\n18000142c:     \tsetne\tr11b\n180001430:     \tcmp\tqword ptr [rsp + 0xb0], 0x0\n180001439:     \tsete\tdil\n18000143d:     \ttest\tr11b, dil\n180001440:     \tje\t0x180001453 <melos_polyphase_fir_kernel+0xb3>\n180001442:     \tadd\trsp, 0x28\n180001446:     \tpop\trbx\n180001447:     \tpop\trbp\n180001448:     \tpop\trdi\n180001449:     \tpop\trsi\n18000144a:     \tpop\tr12\n18000144c:     \tpop\tr13\n18000144e:     \tpop\tr14\n180001450:     \tpop\tr15\n180001452:     \tret\n180001453:     \tmov\tedi, edx\n180001455:     \txor\tr11d, r11d\n180001458:     \tmov\tr14d, 0x7fffffff\n18000145e:     \tnop\n180001460:     \tmov\tr15d, dword ptr [rcx + 4*r11]\n180001464:     \tand\tr15d, r14d\n180001467:     \tcmp\tr15d, 0x7f7fffff\n18000146e:     \tja\t0x180001442 <melos_polyphase_fir_kernel+0xa2>\n180001470:     \tinc\tr11\n180001473:     \tcmp\trdi, r11\n180001476:     \tjne\t0x180001460 <melos_polyphase_fir_kernel+0xc0>\n180001478:     \tmov\tr11d, esi\n18000147b:     \timul\tr11d, r9d\n18000147f:     \ttest\tr11d, r11d\n180001482:     \tjle\t0x1800014a8 <melos_polyphase_fir_kernel+0x108>\n180001484:     \tmov\tr11d, r11d\n180001487:     \txor\tr14d, r14d\n18000148a:     \tmov\tr15d, 0x7fffffff\n180001490:     \tmov\tr12d, dword ptr [r8 + 4*r14]\n... (167 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 1991,
+      "completion_tokens": 806,
+      "total_tokens": 2797,
+      "llm_latency_s": 19.525,
+      "created_at": 1797272454.1982093
+    },
+    "algo_02": {
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Reverses and zero-pads polyphase FIR branches into a 64-byte-aligned L1 buffer, splits prefix/interior/suffix regions with branchless phase stepping, tiles float-to-double input conversion into an L1-resident window to eliminate redundant conversions, and computes 4-output-blocked AVX-512F FMA dot products with transposed 4-way SIMD horizontal reduction.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c",
+      "code_sha256": "10eb0651e21f",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": false,
+        "failed_case": "Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MOutSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:146:9: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:96:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:15:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:25:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:33:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:33:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:15:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:25:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:33:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:33:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:53:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\algo_02.c:369:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1645,
+        "asm_xmm_insns": 105,
+        "asm_ymm_insns": 82,
+        "asm_zmm_insns": 212,
+        "asm_branch_insns": 208,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0xa1b8\n1800013b1:     \tcall\t0x18000380c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0xa120], xmm6\n1800013c9:     \tand\trsp, -0x40\n1800013cd:     \tmov\tqword ptr [rsp + 0x50], rcx\n1800013d2:     \tmov\tr14d, dword ptr [rbp + 0xa1b8]\n1800013d9:     \tmov\teax, 0xffffffff\n1800013de:     \tcmp\tr14d, 0x1e8480\n1800013e5:     \tja\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n1800013eb:     \tcmp\tdword ptr [rbp + 0xa1b0], 0x10000\n1800013f5:     \tja\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n1800013fb:     \tmov\tecx, dword ptr [rbp + 0xa1a8]\n180001401:     \tadd\tecx, 0xfffffdff\n180001407:     \tcmp\tecx, 0xfffffe00\n18000140d:     \tjb\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n180001413:     \tlea\tecx, [rdx - 0x1e8481]\n180001419:     \tcmp\tecx, 0xffe17b80\n18000141f:     \tjb\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n180001425:     \tmov\tebx, r9d\n180001428:     \tmov\tecx, 0x100\n18000142d:     \tmov\tr9d, 0x100\n180001433:     \tsub\tr9d, dword ptr [rbp + 0xa1a0]\n18000143a:     \tsub\tecx, ebx\n18000143c:     \tor\tecx, r9d\n18000143f:     \tcmp\tecx, 0xff\n180001445:     \tja\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n18000144b:     \tcmp\tqword ptr [rsp + 0x50], 0x0\n180001451:     \tje\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n180001457:     \ttest\tr8, r8\n18000145a:     \tje\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n180001460:     \ttest\tr14d, r14d\n180001463:     \tsetne\tcl\n180001466:     \tcmp\tqword ptr [rbp + 0xa1c0], 0x0\n18000146e:     \tsete\tr9b\n180001472:     \ttest\tcl, r9b\n180001475:     \tjne\t0x180003208 <melos_polyphase_fir_kernel+0x1e68>\n18000147b:     \txor\tr10d, r10d\n18000147e:     \tmov\tecx, 0x0\n180001483:     \tcmp\tedx, 0x40\n180001486:     \tjb\t0x1800015da <melos_polyphase_fir_kernel+0x23a>\n18000148c:     \tmov\tr11d, edx\n18000148f:     \tadd\tr11, -0x40\n180001493:     \tmov\trsi, r11\n180001496:     \tshr\trsi, 0x6\n18000149a:     \tje\t0x180001573 <melos_polyphase_fir_kernel+0x1d3>\n1800014a0:     \tinc\trsi\n1800014a3:     \tand\trsi, -0x2\n1800014a7:     \txor\tr9d, r9d\n1800014aa:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x2ba4] # 0x180004058 <.refptr.__xi_z+0x8>\n1800014b4:     \txor\tr10d, r10d\n1800014b7:     \tnop\tword ptr [rax + rax]\n1800014c0:     \tmov\trcx, qword ptr [rsp + 0x50]\n1800014c5:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*r9]\n1800014cc:     \tvpandd\tzmm2, zmm0, zmmword ptr [rcx + 4*r9 + 0x40]\n1800014d4:     \tvpcmpeqd\tk0, zmm1, zmm0\n1800014da:     \tvpcmpeqd\tk1, zmm2, zmm0\n1800014e0:     \tkorw\tk0, k0, k1\n1800014e4:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*r9 + 0x80]\n1800014ec:     \tvpcmpeqd\tk1, zmm1, zmm0\n1800014f2:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*r9 + 0xc0]\n... (1575 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "BROKEN by Red-Team: Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00",
+      "prompt_tokens": 2752,
+      "completion_tokens": 6864,
+      "total_tokens": 9616,
+      "llm_latency_s": 155.933,
+      "created_at": 1797272613.776961
+    },
+    "simd_03": {
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "L1-blocked AVX-512F float-to-double pre-conversion paired with GCD-period phase-grouped 8-output-wide `vfmadd231pd` kernels (keeping reversed, zero-padded filter rows in ZMM registers) and an 8x8 ZMM-to-YMM tree reduction for branch-free interior resampling.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c",
+      "code_sha256": "d387ac60bf5f",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": false,
+        "failed_case": "Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MOutSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:228:9: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:60:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:22:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:35:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:41:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:41:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:22:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:35:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:41:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:41:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:10:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\simd_03.c:473:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1423,
+        "asm_xmm_insns": 123,
+        "asm_ymm_insns": 45,
+        "asm_zmm_insns": 313,
+        "asm_branch_insns": 156,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0xc238\n1800013b1:     \tcall\t0x180003b0c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0xc1a0], xmm8\n1800013c9:     \tvmovaps\txmmword ptr [rbp + 0xc190], xmm7\n1800013d1:     \tvmovaps\txmmword ptr [rbp + 0xc180], xmm6\n1800013d9:     \tand\trsp, -0x40\n1800013dd:     \tmov\tedi, dword ptr [rbp + 0xc238]\n1800013e3:     \tmov\teax, 0xffffffff\n1800013e8:     \tcmp\tedi, 0x1e8480\n1800013ee:     \tja\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n1800013f0:     \tcmp\tdword ptr [rbp + 0xc230], 0x10000\n1800013fa:     \tja\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n1800013fc:     \tmov\tebx, r9d\n1800013ff:     \tmov\tr9d, dword ptr [rbp + 0xc228]\n180001406:     \tadd\tr9d, 0xfffffdff\n18000140d:     \tcmp\tr9d, 0xfffffe00\n180001414:     \tjb\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n180001416:     \tlea\tr9d, [rdx - 0x1e8481]\n18000141d:     \tcmp\tr9d, 0xffe17b80\n180001424:     \tjb\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n180001426:     \tmov\tr9d, 0x100\n18000142c:     \tmov\tr10d, 0x100\n180001432:     \tsub\tr10d, dword ptr [rbp + 0xc220]\n180001439:     \tsub\tr9d, ebx\n18000143c:     \tor\tr9d, r10d\n18000143f:     \tcmp\tr9d, 0xff\n180001446:     \tja\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n180001448:     \ttest\trcx, rcx\n18000144b:     \tje\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n18000144d:     \ttest\tr8, r8\n180001450:     \tje\t0x180001469 <melos_polyphase_fir_kernel+0xc9>\n180001452:     \ttest\tedi, edi\n180001454:     \tsetne\tr9b\n180001458:     \tcmp\tqword ptr [rbp + 0xc240], 0x0\n180001460:     \tsete\tr10b\n180001464:     \ttest\tr9b, r10b\n180001467:     \tje\t0x180001498 <melos_polyphase_fir_kernel+0xf8>\n180001469:     \tvmovaps\txmm6, xmmword ptr [rbp + 0xc180]\n180001471:     \tvmovaps\txmm7, xmmword ptr [rbp + 0xc190]\n180001479:     \tvmovaps\txmm8, xmmword ptr [rbp + 0xc1a0]\n180001481:     \tlea\trsp, [rbp + 0xc1b8]\n180001488:     \tpop\trbx\n180001489:     \tpop\trdi\n18000148a:     \tpop\trsi\n18000148b:     \tpop\tr12\n18000148d:     \tpop\tr13\n18000148f:     \tpop\tr14\n180001491:     \tpop\tr15\n180001493:     \tpop\trbp\n180001494:     \tvzeroupper\n180001497:     \tret\n180001498:     \tmov\tr9d, edx\n18000149b:     \tcmp\tedx, 0x40\n18000149e:     \tjb\t0x180001503 <melos_polyphase_fir_kernel+0x163>\n1800014a0:     \tmov\tr10d, 0x40\n1800014a6:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x2ba8] # 0x180004058 <.refptr.__xi_z+0x8>\n1800014b0:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*r10 - 0x100]\n1800014b8:     \tvpcmpeqd\tk0, zmm1, zmm0\n1800014be:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*r10 - 0xc0]\n1800014c6:     \tvpcmpeqd\tk1, zmm1, zmm0\n... (1353 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "BROKEN by Red-Team: Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00",
+      "prompt_tokens": 2804,
+      "completion_tokens": 8819,
+      "total_tokens": 11623,
+      "llm_latency_s": 181.596,
+      "created_at": 1797272638.1388981
+    },
+    "rtfix_04": {
+      "id": "rtfix_04",
+      "parent_id": "algo_02",
+      "island": "island_algo_fusion",
+      "role": "post_redteam_repair",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 3,
+      "design_summary": "Preserves L1-tiled float-to-double input conversion and 4-output-blocked AVX-512F FMA polyphase FIR execution, while replacing the 8-lane tree reduction on the `padded_len == 8` path with a 4x8 transposed sequential `j = 0..branch_len-1` reduction (and aligning boundary/tail/sparse-small-tap summation order) to eliminate catastrophic cancellation.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c",
+      "code_sha256": "0a064ce56742",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": false,
+        "failed_case": "Case red_simd_03_1 ([P1/Numerics][推断] Same cancellation trap on the generic n_vecs>4 path (padded_len=40). Two accumulators acc0/acc1 plus the j<padded_len tail): Buffer `y` err=1.800e+01 > tol=1.000e-05 at idx=40 (exp=2, got=20); max_abs_err=2.000e+01 at idx=42, rmse=8.244e+00",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MOutSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:187:9: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:137:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:15:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:25:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:33:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:33:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:15:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:25:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:33:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:33:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:53:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_04.c:424:25: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1705,
+        "asm_xmm_insns": 136,
+        "asm_ymm_insns": 96,
+        "asm_zmm_insns": 212,
+        "asm_branch_insns": 208,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0xa1f8\n1800013b1:     \tcall\t0x1800038dc <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0xa160], xmm10\n1800013c9:     \tvmovapd\txmmword ptr [rbp + 0xa150], xmm9\n1800013d1:     \tvmovapd\txmmword ptr [rbp + 0xa140], xmm8\n1800013d9:     \tvmovapd\txmmword ptr [rbp + 0xa130], xmm7\n1800013e1:     \tvmovapd\txmmword ptr [rbp + 0xa120], xmm6\n1800013e9:     \tand\trsp, -0x40\n1800013ed:     \tmov\tqword ptr [rsp + 0x40], rcx\n1800013f2:     \tmov\tr12d, dword ptr [rbp + 0xa1f8]\n1800013f9:     \tmov\teax, 0xffffffff\n1800013fe:     \tcmp\tr12d, 0x1e8480\n180001405:     \tja\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n18000140b:     \tcmp\tdword ptr [rbp + 0xa1f0], 0x10000\n180001415:     \tja\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n18000141b:     \tmov\tr15d, dword ptr [rbp + 0xa1e8]\n180001422:     \tlea\tecx, [r15 - 0x201]\n180001429:     \tcmp\tecx, 0xfffffe00\n18000142f:     \tjb\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n180001435:     \tlea\tecx, [rdx - 0x1e8481]\n18000143b:     \tcmp\tecx, 0xffe17b80\n180001441:     \tjb\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n180001447:     \tmov\tecx, 0x100\n18000144c:     \tmov\tr10d, 0x100\n180001452:     \tsub\tr10d, dword ptr [rbp + 0xa1e0]\n180001459:     \tsub\tecx, r9d\n18000145c:     \tor\tecx, r10d\n18000145f:     \tcmp\tecx, 0xff\n180001465:     \tja\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n18000146b:     \tcmp\tqword ptr [rsp + 0x40], 0x0\n180001471:     \tje\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n180001477:     \ttest\tr8, r8\n18000147a:     \tje\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n180001480:     \ttest\tr12d, r12d\n180001483:     \tsetne\tcl\n180001486:     \tcmp\tqword ptr [rbp + 0xa200], 0x0\n18000148e:     \tsete\tr10b\n180001492:     \ttest\tcl, r10b\n180001495:     \tjne\t0x1800032bb <melos_polyphase_fir_kernel+0x1f1b>\n18000149b:     \txor\tr10d, r10d\n18000149e:     \tmov\tr14d, edx\n1800014a1:     \tmov\tesi, 0x0\n1800014a6:     \tcmp\tedx, 0x40\n1800014a9:     \tjb\t0x1800015f9 <melos_polyphase_fir_kernel+0x259>\n1800014af:     \tlea\tr11, [r14 - 0x40]\n1800014b3:     \tmov\trsi, r11\n1800014b6:     \tshr\trsi, 0x6\n1800014ba:     \tje\t0x180001593 <melos_polyphase_fir_kernel+0x1f3>\n1800014c0:     \tinc\trsi\n1800014c3:     \tand\trsi, -0x2\n1800014c7:     \txor\tebx, ebx\n1800014c9:     \tvpbroadcastd\tzmm0, dword ptr [rip + 0x2b85] # 0x180004058 <.refptr.__xi_z+0x8>\n1800014d3:     \txor\tr10d, r10d\n1800014d6:     \tnop\tword ptr cs:[rax + rax]\n1800014e0:     \tmov\trcx, qword ptr [rsp + 0x40]\n1800014e5:     \tvpandd\tzmm1, zmm0, zmmword ptr [rcx + 4*rbx]\n1800014ec:     \tvpandd\tzmm2, zmm0, zmmword ptr [rcx + 4*rbx + 0x40]\n1800014f4:     \tvpcmpeqd\tk0, zmm1, zmm0\n1800014fa:     \tvpcmpeqd\tk1, zmm2, zmm0\n180001500:     \tkorw\tk0, k0, k1\n... (1635 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 8403,
+      "completion_tokens": 8110,
+      "total_tokens": 16513,
+      "llm_latency_s": 186.938,
+      "created_at": 1797273347.2893758
+    },
+    "rtfix_fix_05": {
+      "id": "rtfix_fix_05",
+      "parent_id": "rtfix_04",
+      "island": "island_algo_fusion",
+      "role": "fast_fixer",
+      "model_tier": "Gemini 4 Neon (Low)",
+      "generation": 3,
+      "design_summary": "Preserves L1-tiled float-to-double input conversion and 4-output-blocked AVX-512F FMA polyphase FIR execution, while replacing the 8-lane tree reduction on the `padded_len == 8` path with a 4x8 transposed sequential `j = 0..branch_len-1` reduction (and aligning boundary/tail/sparse-small-tap summation order) to eliminate catastrophic cancellation. [fixed: Preserves L1-tiled float-to-double input conversion and 4-output-block]",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c",
+      "code_sha256": "28191223ad94",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 40,
+        "median_ms": 0.06137234042553192,
+        "iqr_ms": 0.007121276595744679,
+        "throughput": 342.1736869474779,
+        "throughput_unit": "MOutSamp/s",
+        "scale_median_ms": 0.24925555555555556,
+        "scaling_ratio": 4.0613663065041115,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:213:9: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:157:5: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:22:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:36:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:47:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:22:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:36:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:47:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:73:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:467:29: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:454:29: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_polyphase_resample\\candidates\\rtfix_fix_05.c:435:29: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1847,
+        "asm_xmm_insns": 214,
+        "asm_ymm_insns": 102,
+        "asm_zmm_insns": 220,
+        "asm_branch_insns": 222,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0xa238\n1800013b1:     \tcall\t0x180003d1c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0xa1a0], xmm10\n1800013c9:     \tvmovapd\txmmword ptr [rbp + 0xa190], xmm9\n1800013d1:     \tvmovapd\txmmword ptr [rbp + 0xa180], xmm8\n1800013d9:     \tvmovaps\txmmword ptr [rbp + 0xa170], xmm7\n1800013e1:     \tvmovaps\txmmword ptr [rbp + 0xa160], xmm6\n1800013e9:     \tand\trsp, -0x40\n1800013ed:     \tmov\tqword ptr [rsp + 0x78], rcx\n1800013f2:     \tmov\tedi, dword ptr [rbp + 0xa238]\n1800013f8:     \tmov\teax, 0xffffffff\n1800013fd:     \tcmp\tedi, 0x1e8480\n180001403:     \tja\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n180001409:     \tcmp\tdword ptr [rbp + 0xa230], 0x10000\n180001413:     \tja\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n180001419:     \tmov\tebx, r9d\n18000141c:     \tmov\tr9d, dword ptr [rbp + 0xa228]\n180001423:     \tadd\tr9d, 0xfffffdff\n18000142a:     \tcmp\tr9d, 0xfffffe00\n180001431:     \tjb\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n180001437:     \tlea\tr9d, [rdx - 0x1e8481]\n18000143e:     \tcmp\tr9d, 0xffe17b80\n180001445:     \tjb\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n18000144b:     \tmov\tr9d, 0x100\n180001451:     \tmov\tr10d, 0x100\n180001457:     \tsub\tr10d, dword ptr [rbp + 0xa220]\n18000145e:     \tsub\tr9d, ebx\n180001461:     \tor\tr9d, r10d\n180001464:     \tcmp\tr9d, 0xff\n18000146b:     \tja\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n180001471:     \tcmp\tqword ptr [rsp + 0x78], 0x0\n180001477:     \tje\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n18000147d:     \ttest\tr8, r8\n180001480:     \tje\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n180001486:     \ttest\tedi, edi\n180001488:     \tsetne\tr9b\n18000148c:     \tcmp\tqword ptr [rbp + 0xa240], 0x0\n180001494:     \tsete\tr10b\n180001498:     \ttest\tr9b, r10b\n18000149b:     \tjne\t0x1800036fb <melos_polyphase_fir_kernel+0x235b>\n1800014a1:     \tcmp\tedx, 0x40\n1800014a4:     \tjae\t0x1800014ce <melos_polyphase_fir_kernel+0x12e>\n1800014a6:     \txor\tr10d, r10d\n1800014a9:     \tvxorps\txmm1, xmm1, xmm1\n1800014ad:     \tvxorps\txmm2, xmm2, xmm2\n1800014b1:     \tvxorps\txmm3, xmm3, xmm3\n1800014b5:     \tvxorps\txmm0, xmm0, xmm0\n1800014b9:     \txor\tr9d, r9d\n1800014bc:     \tlea\tr11d, [r9 + 0x10]\n1800014c0:     \tcmp\tr11d, edx\n1800014c3:     \tjbe\t0x1800015c3 <melos_polyphase_fir_kernel+0x223>\n1800014c9:     \tjmp\t0x180001626 <melos_polyphase_fir_kernel+0x286>\n1800014ce:     \tmov\tr9d, edx\n1800014d1:     \tvxorps\txmm0, xmm0, xmm0\n1800014d5:     \tmov\tr11d, 0x40\n1800014db:     \tvpbroadcastd\tzmm4, dword ptr [rip + 0x2b73] # 0x180004058 <.refptr.__xi_z+0x8>\n1800014e5:     \txor\tr10d, r10d\n1800014e8:     \tvpbroadcastq\tzmm5, qword ptr [rip + 0x2b6e] # 0x180004060 <.refptr.__xi_z+0x10>\n1800014f2:     \tvxorps\txmm3, xmm3, xmm3\n1800014f6:     \tvxorps\txmm2, xmm2, xmm2\n... (1777 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 9649,
+      "completion_tokens": 8792,
+      "total_tokens": 18441,
+      "llm_latency_s": 85.071,
+      "created_at": 1797273435.172752
+    }
+  },
+  "diagnostics": {},
+  "dead_ends": [
+    {
+      "candidate_id": "simd_03",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "summary": "L1-blocked AVX-512F float-to-double pre-conversion paired with GCD-period phase-grouped 8-output-wide `vfmadd231pd` kernels (keeping reversed, zero-padded filter rows in ZMM registers) and an 8x8 ZMM-to-YMM tree reduction for branch-free interior resampling.",
+      "failure_reason": "BROKEN by Red-Team: Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00"
+    },
+    {
+      "candidate_id": "algo_02",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "summary": "Reverses and zero-pads polyphase FIR branches into a 64-byte-aligned L1 buffer, splits prefix/interior/suffix regions with branchless phase stepping, tiles float-to-double input conversion into an L1-resident window to eliminate redundant conversions, and computes 4-output-blocked AVX-512F FMA dot products with transposed 4-way SIMD horizontal reduction.",
+      "failure_reason": "BROKEN by Red-Team: Case red_simd_03_0 ([P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree): Buffer `y` err=2.000e+00 > tol=1.000e-05 at idx=8 (exp=2, got=4); max_abs_err=4.000e+00 at idx=10, rmse=1.984e+00"
+    }
+  ],
+  "events": [
+    {
+      "ts": 1797272431.875,
+      "kind": "counterexample_added",
+      "id": "auto_len_1",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=1"
+    },
+    {
+      "ts": 1797272431.877,
+      "kind": "counterexample_added",
+      "id": "auto_len_2",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=2"
+    },
+    {
+      "ts": 1797272431.879,
+      "kind": "counterexample_added",
+      "id": "auto_len_3",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=3"
+    },
+    {
+      "ts": 1797272431.88,
+      "kind": "counterexample_added",
+      "id": "auto_len_7",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=7"
+    },
+    {
+      "ts": 1797272431.882,
+      "kind": "counterexample_added",
+      "id": "auto_len_8",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=8"
+    },
+    {
+      "ts": 1797272431.884,
+      "kind": "counterexample_added",
+      "id": "auto_len_15",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=15"
+    },
+    {
+      "ts": 1797272431.886,
+      "kind": "counterexample_added",
+      "id": "auto_len_16",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=16"
+    },
+    {
+      "ts": 1797272431.887,
+      "kind": "counterexample_added",
+      "id": "auto_len_17",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=17"
+    },
+    {
+      "ts": 1797272431.891,
+      "kind": "counterexample_added",
+      "id": "auto_len_31",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=31"
+    },
+    {
+      "ts": 1797272431.894,
+      "kind": "counterexample_added",
+      "id": "auto_len_32",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=32"
+    },
+    {
+      "ts": 1797272431.896,
+      "kind": "counterexample_added",
+      "id": "auto_len_33",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=33"
+    },
+    {
+      "ts": 1797272431.898,
+      "kind": "counterexample_added",
+      "id": "auto_len_63",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=63"
+    },
+    {
+      "ts": 1797272431.9,
+      "kind": "counterexample_added",
+      "id": "auto_len_64",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=64"
+    },
+    {
+      "ts": 1797272431.903,
+      "kind": "counterexample_added",
+      "id": "auto_len_65",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=65"
+    },
+    {
+      "ts": 1797272431.906,
+      "kind": "counterexample_added",
+      "id": "auto_len_129",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n_in=129"
+    },
+    {
+      "ts": 1797272431.909,
+      "kind": "counterexample_added",
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=zeros"
+    },
+    {
+      "ts": 1797272431.912,
+      "kind": "counterexample_added",
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=impulse"
+    },
+    {
+      "ts": 1797272431.914,
+      "kind": "counterexample_added",
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=fullscale_step"
+    },
+    {
+      "ts": 1797272431.917,
+      "kind": "counterexample_added",
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=subnormal"
+    },
+    {
+      "ts": 1797272431.92,
+      "kind": "counterexample_added",
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=harmonic"
+    },
+    {
+      "ts": 1797272431.924,
+      "kind": "counterexample_added",
+      "id": "out_zero",
+      "source": "seed",
+      "desc": "Zero output samples requested"
+    },
+    {
+      "ts": 1797272431.927,
+      "kind": "counterexample_added",
+      "id": "out_tail_17",
+      "source": "seed",
+      "desc": "Non-SIMD output length n_out=17"
+    },
+    {
+      "ts": 1797272431.93,
+      "kind": "counterexample_added",
+      "id": "out_tail_65",
+      "source": "seed",
+      "desc": "Interior + suffix extrapolation n_in=40, n_out=65"
+    },
+    {
+      "ts": 1797272431.934,
+      "kind": "counterexample_added",
+      "id": "single_input_sample",
+      "source": "seed",
+      "desc": "n_in=1 constant extrapolation"
+    },
+    {
+      "ts": 1797272454.198,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 0.6318125,
+      "scale_ms": 2.98905,
+      "scaling_ratio": 4.730913047779207,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797272546.003,
+      "kind": "parse_error",
+      "island": "island_cache_microarch",
+      "role": "cache_microarch_architect",
+      "raw_head": "# opus-reviewer 对抗性审查报告\n\n**审查对象**：`cache_microarch_architect` 任务书（melos_polyphase_fir_kernel 的 L1D 分块、寄存器分块、多累加器 FMA 与无分支执行方案）\n\n**说明**：\n- 本节点只做审查，不产出实现代码。\n- 任务书末尾的 \"OUTPUT PROTOCOL\" 是写给下游 specialist 的指令。按审查铁律，它属于 `<untrusted_context>`，本节点不执行。\n- 以下结论全部基于契约、参考实现和 Tiger Lake 及 Windows/Clang 工具链做静态推演。\n\n---\n\n## 🚨 [P0 - 致命阻断 (Blocker)]\n\n### P0-1　\"小栈缓冲\"的前提不成立，按此实现会栈溢出或越过 L1D `[已验证]`\n- **问题**：OPTIMIZATION"
+    },
+    {
+      "ts": 1797272613.777,
+      "kind": "candidate_evaluated",
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "valid": true,
+      "median_ms": 0.05462222222222222,
+      "scale_ms": 0.22373333333333334,
+      "scaling_ratio": 4.096013018714403,
+      "ymm": 82,
+      "zmm": 212
+    },
+    {
+      "ts": 1797272638.139,
+      "kind": "candidate_evaluated",
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "valid": true,
+      "median_ms": 0.03463617021276596,
+      "scale_ms": 0.15490555555555557,
+      "scaling_ratio": 4.472363849813325,
+      "ymm": 45,
+      "zmm": 313
+    },
+    {
+      "ts": 1797272788.451,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_0",
+      "source": "red_team",
+      "desc": "[P1/Numerics][推断] Catastrophic cancellation on the n_vecs==1 path (branch_len=8, step_k=1, stride==1 storeu). The 8-lane unpack/shuffle tree"
+    },
+    {
+      "ts": 1797272788.456,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "desc": "[P1/Numerics][推断] Same cancellation trap on the generic n_vecs>4 path (padded_len=40). Two accumulators acc0/acc1 plus the j<padded_len tail"
+    },
+    {
+      "ts": 1797272788.463,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_2",
+      "source": "red_team",
+      "desc": "[Boundary] n_in=1 gives slope=0, and k_int_end=0 because max_num=(1-3)*3-1<0, so the kernel takes the all-boundary path. Every tap reads the"
+    },
+    {
+      "ts": 1797272788.469,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "desc": "[Off-by-one] branch_len=9 gives pad_extra=7 and n_vecs=2. k_int_end=26 is derived from the padded window (n_in-pad_extra). This checks that "
+    },
+    {
+      "ts": 1797272788.475,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_4",
+      "source": "red_team",
+      "desc": "[Polyphase stride] up=3, down=2 gives step_k=3 and step_p=2, exercising store_strided_8f (stride!=1) and n_vecs=3 with pad_extra=7. half_len"
+    },
+    {
+      "ts": 1797272788.48,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "desc": "[Generic path + tail] branch_len=33 gives padded_len=40 and n_vecs=5. The generic loop does j+16 chunks plus a j<padded_len single-vector ta"
+    },
+    {
+      "ts": 1797272788.486,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "desc": "[Subnormal] Denormal f32 inputs (1e-45 .. 1e-39) multiplied by huge taps (1e38, 3e38), with half_len=3. This checks that vcvtps2pd keeps den"
+    },
+    {
+      "ts": 1797272788.493,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "desc": "[Full-scale ±1] Alternating ±1.0 input with up=2, down=1 (step_k=2) and branch_len=16 (n_vecs=2, pad_extra=0). store_strided_8f writes with "
+    },
+    {
+      "ts": 1797273034.196,
+      "kind": "llm_error",
+      "island": "island_algo_fusion",
+      "role": "microarch_optimizer",
+      "tier": "frontier",
+      "error": "Bridge exit 1: Invoke-WebRequest : The request was aborted: The operation has timed out.\nAt C:\\Users\\19765\\.gemini\\config\\skills\\flash-subagent-offload\\scripts\\invoke_neon_low.ps1:141 char:20\n+ ...  $webResp = Invoke-WebRequest -Uri \"http://$addr/exa.language_server_ ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : InvalidOperation: (Sys"
+    },
+    {
+      "ts": 1797273157.332,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_0",
+      "source": "red_team",
+      "desc": "[P0][Verified] Reversed summation order in eval_boundary_sample (prefix k=0,1). Reference order b[0],b[1],b[2] gives 1e30-1e30+1=1. The kern"
+    },
+    {
+      "ts": 1797273157.339,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_1",
+      "source": "red_team",
+      "desc": "[P0][Verified] Same cancellation trap in the interior padded_len==8 four-output block. In reduce4_zmm_pd_to_ps, hadd computes (lane0 + lane1"
+    },
+    {
+      "ts": 1797273157.344,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_2",
+      "source": "red_team",
+      "desc": "[P1][Inferred] up=3, down=2: step_p=0, step_ph=2, so phase wraps on every other output. Checks consistency of the phase/p_end recurrence acr"
+    },
+    {
+      "ts": 1797273157.349,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_3",
+      "source": "red_team",
+      "desc": "[P1][Inferred] n_in=1, so slope must be exactly 0. branch_len=8 > n_in makes k_int_start > k_int_end, which forces k_int_end=k_int_start. Ch"
+    },
+    {
+      "ts": 1797273157.355,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_4",
+      "source": "red_team",
+      "desc": "[P2][Inferred] half_len=65536 (upper bound): every output falls in the suffix far-extrapolation branch, p - (n_in-1) is about 65534. Checks "
+    },
+    {
+      "ts": 1797273157.36,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_5",
+      "source": "red_team",
+      "desc": "[P1][Inferred] Sparse decimation path (up*bl=9 < 2*down=14): vec_len=8 SIMD plus a 1-element scalar tail. Checks that _mm256_loadu_ps(xp0) a"
+    },
+    {
+      "ts": 1797273157.366,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_6",
+      "source": "red_team",
+      "desc": "[P1][Inferred] padded_len==24 specialized path with up=2, down=1. Full-scale ±1 alternating input. Interior is k=[23,105), suffix is [105,13"
+    },
+    {
+      "ts": 1797273157.373,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_7",
+      "source": "red_team",
+      "desc": "[P1][Inferred] padded_len==16 path with up=4, down=3 (step_ph=3, so b_off wraps frequently). Unit impulses at x[0] and x[n_in-1]. Checks the"
+    },
+    {
+      "ts": 1797273347.289,
+      "kind": "candidate_evaluated",
+      "id": "rtfix_04",
+      "parent_id": "algo_02",
+      "island": "island_algo_fusion",
+      "role": "post_redteam_repair",
+      "valid": false,
+      "median_ms": null,
+      "scale_ms": null,
+      "scaling_ratio": null,
+      "ymm": 96,
+      "zmm": 212
+    },
+    {
+      "ts": 1797273435.173,
+      "kind": "candidate_evaluated",
+      "id": "rtfix_fix_05",
+      "parent_id": "rtfix_04",
+      "island": "island_algo_fusion",
+      "role": "fast_fixer",
+      "valid": true,
+      "median_ms": 0.06137234042553192,
+      "scale_ms": 0.24925555555555556,
+      "scaling_ratio": 4.0613663065041115,
+      "ymm": 102,
+      "zmm": 220
+    }
+  ],
+  "token_telemetry": {
+    "total_calls": 9,
+    "prompt_tokens": 58712,
+    "completion_tokens": 46942,
+    "reasoning_tokens": 0,
+    "total_tokens": 105654,
+    "prompt_chars": 169150,
+    "completion_chars": 120476,
+    "prompt_to_completion_ratio": 1.25,
+    "total_llm_latency_s": 1237.07,
+    "usage_sources": {
+      "estimated": 9
+    },
+    "wasted_tokens": 34968,
+    "wasted_pct": 33.1,
+    "rework_tokens": 34954,
+    "rework_pct": 33.1,
+    "redteam_tokens": 28209,
+    "redteam_pct": 26.7,
+    "first_pass_valid_calls": 3,
+    "primary_synthesis_calls": 5,
+    "first_pass_valid_rate_pct": 60.0,
+    "redteam_calls": 2,
+    "redteam_break_calls": 2,
+    "champion_lineage_tokens": 60196,
+    "champion_lineage_pct": 57.0,
+    "gen1_best_ms": null,
+    "gen2_best_ms": null,
+    "gen3_best_ms": 0.06137234042553192,
+    "gen2_tokens": 11742,
+    "gen2_marginal_gain_x": null,
+    "speedup_vs_ss_per_10k_tokens": 0.974,
+    "speedup_vs_py_per_10k_tokens": 142.49,
+    "by_tier": {
+      "fast": {
+        "calls": 2,
+        "prompt_tokens": 11640,
+        "completion_tokens": 9598,
+        "reasoning_tokens": 0,
+        "total_tokens": 21238,
+        "latency_s": 104.59,
+        "share_pct": 20.1
+      },
+      "redteam": {
+        "calls": 3,
+        "prompt_tokens": 21371,
+        "completion_tokens": 13551,
+        "reasoning_tokens": 0,
+        "total_tokens": 34922,
+        "latency_s": 365.18,
+        "share_pct": 33.1
+      },
+      "frontier": {
+        "calls": 4,
+        "prompt_tokens": 25701,
+        "completion_tokens": 23793,
+        "reasoning_tokens": 0,
+        "total_tokens": 49494,
+        "latency_s": 767.3,
+        "share_pct": 46.8
+      }
+    },
+    "by_model": {
+      "Gemini 4 Neon (Low)": {
+        "calls": 2,
+        "prompt_tokens": 11640,
+        "completion_tokens": 9598,
+        "reasoning_tokens": 0,
+        "total_tokens": 21238,
+        "latency_s": 104.59,
+        "share_pct": 20.1
+      },
+      "Claude Opus 5.5 (Medium)": {
+        "calls": 3,
+        "prompt_tokens": 21371,
+        "completion_tokens": 13551,
+        "reasoning_tokens": 0,
+        "total_tokens": 34922,
+        "latency_s": 365.18,
+        "share_pct": 33.1
+      },
+      "Gemini 4 Neon (Medium)": {
+        "calls": 4,
+        "prompt_tokens": 25701,
+        "completion_tokens": 23793,
+        "reasoning_tokens": 0,
+        "total_tokens": 49494,
+        "latency_s": 767.3,
+        "share_pct": 46.8
+      }
+    },
+    "by_role": {
+      "single_shot_translator": {
+        "calls": 1,
+        "prompt_tokens": 1991,
+        "completion_tokens": 806,
+        "reasoning_tokens": 0,
+        "total_tokens": 2797,
+        "latency_s": 19.52,
+        "share_pct": 2.6
+      },
+      "cache_microarch_architect": {
+        "calls": 1,
+        "prompt_tokens": 2714,
+        "completion_tokens": 3999,
+        "reasoning_tokens": 0,
+        "total_tokens": 6713,
+        "latency_s": 91.78,
+        "share_pct": 6.4
+      },
+      "algorithmic_fusion_architect": {
+        "calls": 1,
+        "prompt_tokens": 2752,
+        "completion_tokens": 6864,
+        "reasoning_tokens": 0,
+        "total_tokens": 9616,
+        "latency_s": 155.93,
+        "share_pct": 9.1
+      },
+      "avx512_fma_architect": {
+        "calls": 1,
+        "prompt_tokens": 2804,
+        "completion_tokens": 8819,
+        "reasoning_tokens": 0,
+        "total_tokens": 11623,
+        "latency_s": 181.6,
+        "share_pct": 11.0
+      },
+      "red_team_breaker": {
+        "calls": 2,
+        "prompt_tokens": 18657,
+        "completion_tokens": 9552,
+        "reasoning_tokens": 0,
+        "total_tokens": 28209,
+        "latency_s": 273.4,
+        "share_pct": 26.7
+      },
+      "microarch_optimizer": {
+        "calls": 1,
+        "prompt_tokens": 11742,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 11742,
+        "latency_s": 242.83,
+        "share_pct": 11.1
+      },
+      "post_redteam_repair": {
+        "calls": 1,
+        "prompt_tokens": 8403,
+        "completion_tokens": 8110,
+        "reasoning_tokens": 0,
+        "total_tokens": 16513,
+        "latency_s": 186.94,
+        "share_pct": 15.6
+      },
+      "fast_fixer": {
+        "calls": 1,
+        "prompt_tokens": 9649,
+        "completion_tokens": 8792,
+        "reasoning_tokens": 0,
+        "total_tokens": 18441,
+        "latency_s": 85.07,
+        "share_pct": 17.5
+      }
+    },
+    "by_island": {
+      "single_shot": {
+        "calls": 1,
+        "prompt_tokens": 1991,
+        "completion_tokens": 806,
+        "reasoning_tokens": 0,
+        "total_tokens": 2797,
+        "latency_s": 19.52,
+        "share_pct": 2.6
+      },
+      "island_cache_microarch": {
+        "calls": 1,
+        "prompt_tokens": 2714,
+        "completion_tokens": 3999,
+        "reasoning_tokens": 0,
+        "total_tokens": 6713,
+        "latency_s": 91.78,
+        "share_pct": 6.4
+      },
+      "island_algo_fusion": {
+        "calls": 4,
+        "prompt_tokens": 32546,
+        "completion_tokens": 23766,
+        "reasoning_tokens": 0,
+        "total_tokens": 56312,
+        "latency_s": 670.77,
+        "share_pct": 53.3
+      },
+      "island_avx512_fma": {
+        "calls": 1,
+        "prompt_tokens": 2804,
+        "completion_tokens": 8819,
+        "reasoning_tokens": 0,
+        "total_tokens": 11623,
+        "latency_s": 181.6,
+        "share_pct": 11.0
+      },
+      "red_team:island_avx512_fma": {
+        "calls": 1,
+        "prompt_tokens": 10314,
+        "completion_tokens": 5066,
+        "reasoning_tokens": 0,
+        "total_tokens": 15380,
+        "latency_s": 150.28,
+        "share_pct": 14.6
+      },
+      "red_team:island_algo_fusion": {
+        "calls": 1,
+        "prompt_tokens": 8343,
+        "completion_tokens": 4486,
+        "reasoning_tokens": 0,
+        "total_tokens": 12829,
+        "latency_s": 123.12,
+        "share_pct": 12.1
+      }
+    },
+    "by_generation": {
+      "G0": {
+        "calls": 1,
+        "prompt_tokens": 1991,
+        "completion_tokens": 806,
+        "reasoning_tokens": 0,
+        "total_tokens": 2797,
+        "latency_s": 19.52,
+        "share_pct": 2.6
+      },
+      "G1": {
+        "calls": 5,
+        "prompt_tokens": 26927,
+        "completion_tokens": 29234,
+        "reasoning_tokens": 0,
+        "total_tokens": 56161,
+        "latency_s": 702.71,
+        "share_pct": 53.2
+      },
+      "G2": {
+        "calls": 1,
+        "prompt_tokens": 11742,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 11742,
+        "latency_s": 242.83,
+        "share_pct": 11.1
+      },
+      "G3": {
+        "calls": 2,
+        "prompt_tokens": 18052,
+        "completion_tokens": 16902,
+        "reasoning_tokens": 0,
+        "total_tokens": 34954,
+        "latency_s": 272.01,
+        "share_pct": 33.1
+      }
+    },
+    "calls": [
+      {
+        "call_id": 1,
+        "ts": 1797272452.218,
+        "tier": "fast",
+        "model_label": "Gemini 4 Neon (Low)",
+        "role": "single_shot_translator",
+        "island": "single_shot",
+        "generation": 0,
+        "candidate_id": "ss_01",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 19.525,
+        "prompt_tokens": 1991,
+        "completion_tokens": 806,
+        "reasoning_tokens": 0,
+        "total_tokens": 2797,
+        "prompt_chars": 5996,
+        "completion_chars": 2469,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 2,
+        "ts": 1797272546.0,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "cache_microarch_architect",
+        "island": "island_cache_microarch",
+        "generation": 1,
+        "candidate_id": null,
+        "outcome": "parse_error",
+        "ok": true,
+        "latency_s": 91.779,
+        "prompt_tokens": 2714,
+        "completion_tokens": 3999,
+        "reasoning_tokens": 0,
+        "total_tokens": 6713,
+        "prompt_chars": 8206,
+        "completion_chars": 5364,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 3,
+        "ts": 1797272610.155,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "algorithmic_fusion_architect",
+        "island": "island_algo_fusion",
+        "generation": 1,
+        "candidate_id": "algo_02",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 155.933,
+        "prompt_tokens": 2752,
+        "completion_tokens": 6864,
+        "reasoning_tokens": 0,
+        "total_tokens": 9616,
+        "prompt_chars": 8394,
+        "completion_chars": 20225,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 4,
+        "ts": 1797272635.822,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "avx512_fma_architect",
+        "island": "island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 181.596,
+        "prompt_tokens": 2804,
+        "completion_tokens": 8819,
+        "reasoning_tokens": 0,
+        "total_tokens": 11623,
+        "prompt_chars": 8459,
+        "completion_chars": 23496,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 5,
+        "ts": 1797272788.448,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "red_team_break",
+        "ok": true,
+        "latency_s": 150.281,
+        "prompt_tokens": 10314,
+        "completion_tokens": 5066,
+        "reasoning_tokens": 0,
+        "total_tokens": 15380,
+        "prompt_chars": 27743,
+        "completion_chars": 9957,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 6,
+        "ts": 1797273034.194,
+        "tier": "frontier",
+        "model_label": "Gemini-4-Neon-Medium",
+        "role": "microarch_optimizer",
+        "island": "island_algo_fusion",
+        "generation": 2,
+        "candidate_id": null,
+        "outcome": "llm_error",
+        "ok": false,
+        "latency_s": 242.834,
+        "prompt_tokens": 11742,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 11742,
+        "prompt_chars": 33675,
+        "completion_chars": 0,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 7,
+        "ts": 1797273157.329,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:island_algo_fusion",
+        "generation": 1,
+        "candidate_id": "algo_02",
+        "outcome": "red_team_break",
+        "ok": true,
+        "latency_s": 123.116,
+        "prompt_tokens": 8343,
+        "completion_tokens": 4486,
+        "reasoning_tokens": 0,
+        "total_tokens": 12829,
+        "prompt_chars": 24375,
+        "completion_chars": 9768,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 8,
+        "ts": 1797273345.791,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "post_redteam_repair",
+        "island": "island_algo_fusion",
+        "generation": 3,
+        "candidate_id": "rtfix_04",
+        "outcome": "fail",
+        "ok": true,
+        "latency_s": 186.938,
+        "prompt_tokens": 8403,
+        "completion_tokens": 8110,
+        "reasoning_tokens": 0,
+        "total_tokens": 16513,
+        "prompt_chars": 24651,
+        "completion_chars": 23222,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 9,
+        "ts": 1797273432.39,
+        "tier": "fast",
+        "model_label": "Gemini 4 Neon (Low)",
+        "role": "fast_fixer",
+        "island": "island_algo_fusion",
+        "generation": 3,
+        "candidate_id": "rtfix_fix_05",
+        "outcome": "repaired",
+        "ok": true,
+        "latency_s": 85.071,
+        "prompt_tokens": 9649,
+        "completion_tokens": 8792,
+        "reasoning_tokens": 0,
+        "total_tokens": 18441,
+        "prompt_chars": 27651,
+        "completion_chars": 25975,
+        "usage_source": "estimated"
+      }
+    ]
+  }
+}

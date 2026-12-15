@@ -1,0 +1,1797 @@
+{
+  "task_name": "melos_lufs_kweight",
+  "quadrant": "MELOS_IIR_RECURRENCE",
+  "primary_label": "44,100 samples (1.0s @ 44.1kHz), 400ms/100ms BS.1770-4",
+  "scale_label": "264,600 samples (6.0s vocal @ 44.1kHz), 400ms/100ms BS.1770-4",
+  "scale_ratio_name": "6xLen/1xLen",
+  "throughput_unit": "MSamp/s",
+  "python_baseline_ms": 27.32979995198548,
+  "python_scale_ms": 194.6046999655664,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "auto_len_0",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=0",
+      "inputs": {
+        "n": 0,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 0,
+          "b64": ""
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "auto_len_1",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=1",
+      "inputs": {
+        "n": 1,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 1,
+          "b64": "k3qFPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.669549975973645,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_2",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=2",
+      "inputs": {
+        "n": 2,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 2,
+          "b64": "xbluPgSWhD4="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -9.501933700956757,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_3",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=3",
+      "inputs": {
+        "n": 3,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 3,
+          "b64": "7U5sPhJzgT4A86Q+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.979382551479619,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_7",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=7",
+      "inputs": {
+        "n": 7,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 7,
+          "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.164694727637277,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_8",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=8",
+      "inputs": {
+        "n": 8,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 8,
+          "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -7.919729277350561,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_15",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=15",
+      "inputs": {
+        "n": 15,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 15,
+          "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvfP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.48556498529685,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_16",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=16",
+      "inputs": {
+        "n": 16,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 16,
+          "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.141725245185022,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_17",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=17",
+      "inputs": {
+        "n": 17,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 17,
+          "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9eTek+KxTjPoqc3T4="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -8.341680025249781,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_31",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=31",
+      "inputs": {
+        "n": 31,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 31,
+          "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6HwOA+8ev9PsJQ8z6xl+s+eTzrPvzX1D5oG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9WHfPi00zT5/2sQ+RVrDPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -9.23300060881315,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_32",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=32",
+      "inputs": {
+        "n": 32,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 32,
+          "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5bmNA+LS/3PmSD6z6O2e4+MScFPzTj9T5hAOA+0CbwPoqM/T6ZtOY+wP/UPmX56D5+4eY++sjVPqH15z57Gsg+eWbXPhl66T632us+H2HfPmEg6T65Fds+HGi/PnCYzD4="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -9.234001609802675,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_33",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=33",
+      "inputs": {
+        "n": 33,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 33,
+          "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmltxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhfH5j4RqNs+df7FPriX3z7Pq70+FvDmPjH1wT7b6uE+BOnmPocbvT4/Otw+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -9.3898409831786,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_63",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=63",
+      "inputs": {
+        "n": 63,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 63,
+          "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv6O6D4SW9w+TXzwPg08+z4GTOc+x6DNPhZs5D4MTtw+aRPJPr814D660+s+J1PiPtrJ5j61oeM+8jjkPt2S0D4rVsM+3obTPh75zj5rdMk+DUjyPu1c9D51WvE+fGP2Pjzt6z6yQgE/z7n4Pqqn9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z55Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5ZxmQ+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -10.394715623967299,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_64",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=64",
+      "inputs": {
+        "n": 64,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 64,
+          "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5BcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPm3c4D6EB+M+toH3PiI91j7Qffs+rc7XPrkt9D60MOY+HNvHPhND3T5EyMw+8EDMPot85T49J84+aUraPikDuj5yCNs+g7rcPiWXzD7TWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -10.641631857396973,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_65",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=65",
+      "inputs": {
+        "n": 65,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 65,
+          "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Ym/0+omnkPnK8AT99weY+fgriPje49T5DL9c++Uv2PhiRxj6eus4+VxvePoIizT7qXM4+6c+4Pqfd5z4shd4+nhXiPjNtvz4gxNU+7y/RPuHrwT4nvMk+QzndPr2OyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7XoYw+So9FPheJSj4="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -10.582531185989518,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_len_129",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=129",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+pI94+u87sPmt47z5j6Og+B/3hPur+7j4CcNY+5grTPoUWxj5HzN8+fzTtPhAn2T67Mrw+jNvMPhFa1D7uX+E+poDTPtzcxz53SsI+qRrqPiS3wT5Jecg+BozdPkJ04T7GNd4+wqvOPjuK3T6JqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/YniPh+YtT4AC6A+i/msPgQmpT7ycoY+U5qBPqIROT5krGQ+9+3+PQ0eHz4pjVc9o1BwPaMKiT3sPwu7UiJaPR6dM71LaZm9gm2Uu71vtb2N30C9mp54vaUbuL0cqKG9JHWRvbPwsb2fT8C9zfQZvUubXr2aT3m8hxW1PMcyAr057uy4oNlEPJCtmT1CMuA9YjcCPjuH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Y4Fc+iedFPiFLYz6bGmQ+k80PPhzoIj6JIwc+1378PRp3tj2y+IY9mHzPPKBmYb2lXCm9bB/FvSu38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -11.799912347576115,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=zeros",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=impulse",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -15.0208118461893,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=fullscale_step",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 3.35477759759564,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=subnormal",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=harmonic",
+      "inputs": {
+        "n": 129,
+        "block_samples": 17640,
+        "hop_samples": 4410,
+        "audio": {
+          "len": 129,
+          "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Rmu4+PTb3PiAa2T4J9vM+23juPmus3z6sc/Y+8vfMPtu/xz555MY+pwDrPsuX1D5R18Y+qEzWPoN7xz4bC9I+vgbcPtepxT4dAdM+2pXPPgzWzT5rV90+xxfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6N+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2kdIg8hzk+Pb+sVzx+d2O9fzMovRhYwb0Jqbu9heEAvR0XvL33w6C9lZIdvf/qmb2rHom9zmOVvDwyXL1/+Bq7H0JSvQnvjbzGqN87SF+APc6iBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+P54rPhQOPT6Myjo+kPEKPvtcOD6IhbY9fwyJPXJ4tDwe8yk9++xwPRKQtzvZ2Va9HnlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -11.722409809390793,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "short_block_exact",
+      "source": "seed",
+      "description": "n equals block_samples (1 block)",
+      "inputs": {
+        "n": 64,
+        "block_samples": 64,
+        "hop_samples": 16,
+        "audio": {
+          "len": 64,
+          "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD7fC74+yeXaPqo86z69v8I+YNDtPvIW3z4vIOI+elfmPqZA8z7xngM/XicCP8sn/j6P3gg/LxIKP2yI6D7g/+0+ML73Pt0o6z4aYwY/Klb5Pq/3+j4yWNk+FlTVPqjG6z4JJNY+cMfMPq1nwT5hJq4+4J+uPvcXnT4YNHY+WFpiPg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -10.50662559564061,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "multi_block_small",
+      "source": "seed",
+      "description": "Multi-block dual gating on small window",
+      "inputs": {
+        "n": 250,
+        "block_samples": 40,
+        "hop_samples": 10,
+        "audio": {
+          "len": 250,
+          "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OS7ZPl45+T7BDdU+XMXnPrVYAD9tlPs+kVzQPhHE2D50f/A+Up7UPgywuz4e0OY+pi3QPokYxz6/SuI+rYHbPlkD4j5BRMA+02bPPu5lwT5tk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD7/aLs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPlc+Rz4CDzs+dh/2PTKcND5XYKk94U1EPYQIoT2co5s9SUhIvOZtLL05p1y8fOIZvTL4OL06UvS8ss+lvavvor060a69AjAqvSrua73vqLG9QhNNOYZPn72hlce79iX0PECui7yOlV49fbmaPC511T3KgJs9M2wTPs12tz2mYzE+hhBXPvw2SD7yNSk+8sSDPp2SPj79L1Y+AV6GPpTwez7UQWA+P+xZPm56iD5/Fzg+RohTPg6Jdj7UGnE+FupTPndn7T3u98g9+2fGPWB8vj0bDaw9M0YnPdb5J73Aneu7Hi2OvYhIlr15mOO9X+A2vlYMXL4n9kq+Z6JCvq0Ehr5F53C+kDqfvtKGmr5w4py+vLa9vpP1s77ig7S+YkCtvqkru77vi7C+xE/cvuuExb45MNi+PbLhvvP8tb6gieK+mue9viNIsr7WtL++cPnLvjN/0r5b98C+LZDLvriz1L7LEeq+0GHXvnPf475eafC+mE/nvv62374nmQC/Ycnxvhx0/77vPhi/TqMXv2Y0FL+BJBu/wF4iv67rFL+xoCW/ASscvwscIL8nwjO/Fds7v5WUN78ElyS/Fewtv7mNLr8h7im/Htoov1kMMb/Vchu/gBoRv9BiC7+kOA6/x4/+vh0l+L7lnva+qATUvv/Frb6fnLW+opl9vlE6Wb7+mii+YDL8vU3ox71EtNi8HUBLvDYnhjzOF7c9aywzPlgZUD5CCYE+nNmDPn3hgz4ETLU+/MG0Pnj4wT6HgbE+qErSPlk61z6BKtU+K1fpPoHQ7D7IXd0+qYX3PkabAj+TUvU+QR0DPwiV8T65ygI/hN7aPqvC7T5BJc4+4e/hPvPV1z6lMeo+HwnMPhc/vD65h+Y+WIfAPndsvj6l4tw+JaroPk5M5T68Pro+17/BPsa6yT6ycdg+1bzKPhL+zT7bkc8+D6fgPuIu5D6re+I+99rfPvH49j7LLgM/ZYEBP4jTAD+AAQI/jb76Pg=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -9.221192849542001,
+        "out_gated_blocks": 22
+      }
+    },
+    {
+      "id": "near_gate_quiet",
+      "source": "seed",
+      "description": "Very quiet signal near -70 LUFS absolute gate",
+      "inputs": {
+        "n": 200,
+        "block_samples": 40,
+        "hop_samples": 10,
+        "audio": {
+          "len": 200,
+          "b64": "AAAAAOqnpjd6VSM4BtRsOMNwljgheLA4eHbDOO6pzjgzoNE4DDvMOImxvjjSjak4p6eNOIo3WDgUgQw4lcJsNwLfw7YJXda3RZs5uN9QgLiGtp64Xsi2uL+Qx7hhZNC4LunQuNsZybgcRrm4eg+iuN9ihLhH3kK4BWTqt6BmC7eBiUM3gKsCOAQ/Tzizx4k4uHGmOAZ5vDjL/Mo442jROMR7zzgWScU47jizOKUDmjgBVXU449osOD/5ujfbQyY2ZDySt2a2GbjSLWS4PMaSuJibrbghhcG4nbfNuJG20bg0Wc24E8zAuEaPrLhYcZG4FA5huJRAFrg664q39aNhNls0wjcYOzA4aVV4OKFEmzjmLbQ4R+jFONS+zzgmTdE4W4PKOLymuzj2TqU4EGCIOKkCTDgsRv4318c0N7ExGrfEgvG37SVGuBfShbh2O6O45CK6uKOeybiqENG4/yzQuLP8xriQ3bW4Un6duG6vfbghRTa4MS3Pt8s2prbFc3s3Kf8POMJjWzilBI84x6OqOGB1vzj3pMw4+avROBdXzjhQyMI4nHWvOC0klThAwWk4dugfOFRfnze8mW21KO2ttze/JrgN4m+4VLqXuB13sbizIMS4oPjOuDmQ0bgIzcu43um9uHd0qLjTR4y4+wZVuC4ACbilDF63S4PhNpSI3Tex7Tw4dMeBOIzrnziCr7c4yiDIOJaX0DiBvdA4C5HIOJ1luDg/4KA4/vCCOLqSPziTQOM3iDH5Nj5HUrdLMQa4N3dSuJMsi7gkkae4iEe9uChyy7htgNG4izTPuPGlxLheQLK4kr+YuK5Pcrg2dym4Yrqzt9nA1bWgipk3IikdOP1IZzgvGJQ4b6SuOE06wjjlEc44XLLROK32zDgnD8A4fn+rOIkZkDjS6V04vscSOEaXgzfEf462k2vJt8SXM7jVUHu4f4KcuEEftbh/g8a4uf3PuDYt0bjcBcq4r9C6uOMopLix9Ya4N8JIuD8w97eOAia3qvkoN6uc+DeYaUk4oT6HOCtkpDjx+7o4Xx/KOPUz0Thv8c84qmTGOBzvtDg="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "loud_burst_then_quiet",
+      "source": "seed",
+      "description": "Loud burst followed by -20 dB tail gated out by -10 LU relative gate",
+      "inputs": {
+        "n": 240,
+        "block_samples": 40,
+        "hop_samples": 10,
+        "audio": {
+          "len": 240,
+          "b64": "AAAAAG1OFz5pjJA+HYjIPh2a7j7VW/8+FE75Pkr73D4o66w+idFaPsOBkD0WiKG9CpJivnERsL6XH9++aj/6vqUE/74xAu2+5dPFvrr5jL6MDw++Tr0JPFmCHz6hFJQ+0S3LPsQg8D6JoP8+s0r4Pv7G2j5auKk+MgFTPvbhfj24grK9JUJqvv0qs76+M+G+ox77vgCb/r4dWeu+WxHDvthcib5Rxga+UriJPLuqJz4hkpc+0cTNPgqW8T690v8+WTX3Pt2C2D5EeaY+lSFLPvKtXD1vcMO9S+FxvpA3tr6YN+O+r+v7vu0e/r4Bn+m+s0DAvgS2hb6q5vy9BYjOPPnGLz6pBJs+7EzQPtT58j5t8v8+Gw72PhAv1j4hLqM+RDNDPvZpOj0AUNS98G55vvQ2ub4AK+W+f6b8vnaQ/b62XpS8IGlyvHRtJrzuJ5e7ky6wOv9P6zulx0o8F+WGPJ5ZnDzH1qM8ULGcPKaMhzyNmEw8VKLvO7Kuwjr4o5K7I20kvD3YcLzi35O8GR6ivA3hobwzLpO8VKtuvHGoIbydaYy7TiLcOkaQ9Ts/FE88d3CIPMAmnTxY06M8n92bPJr7hTxpQ0g8GVjlOzKzljoLXJ27NyspvOeLdLwwCpW8OH6ivGluobwJ85G8QtxqvLvXHLwioYG7DQMEO8e+/zvcUVM89/GJPILonTwNxKM8pf6aPNxghDzG30M8RP3aO5FZVTq6CKi7DN0tvN4teLyzKZa8ldKivBbwoLxOrZC8MfxmvKr7F7yKnm27ZesZO2LtBDwtgFc8e2mLPNaenjzoqKM8cxSaPIq8gjz2bT88lZLQO5t6+jlAqbK7S4IyvN+9e7xZPpe8KRujvB1moLwbXY+8ZwtjvJoUE7ye6Ve7mcgvO8PxCTzmnls86NaMPLBJnzzrgaM8Gx+ZPMAOgTxL7jo8zhjGO+VfFDnXPL27nxo3vKg7f7wLSJi871ejvIjQn7yIAo68LwpfvOQiDrwRJUK7FJlFOyfsDjy5rV88IzqOPAHpnzwXT6M8rR6YPECvfjwZYTY8sJC7OyhATLm8wse7s6U7vHtTgby5Rpm84oijvGEvn7ytnYy80vhavOUmCbx3Uiy7QVtbOzPcEzxcrGM8E5OPPMB8oDxyEKM8PBOXPJAuezyzxjE8//qwO1s0C7osOtK7MSNAvMf/grxOOpq8/62jvLaCnrylLou8m9dWvPggBLxkcxa7jg1xO4vBGDyEmmc8n+GQPOEEoTwAxqI83fyVPLKbdzxvHy08"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "V+umX1N++D9ySOz/NDUFwB0u60OMtPI/AAAAAAAA8D/iH/TSVJ76v+JQW+2UzeY/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D+f9WaUo9P/vwkVfryEp+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -7.338239500917267,
+        "out_gated_blocks": 8
+      }
+    },
+    {
+      "id": "zero_a0_deopt",
+      "source": "seed",
+      "description": "Zero a0 denominator must return -1 DEOPT",
+      "inputs": {
+        "n": 16,
+        "block_samples": 8,
+        "hop_samples": 2,
+        "audio": {
+          "len": 16,
+          "b64": "YwhsPrctcz4uG4Q+8by/PjJpvz4lqs4+rcO4PnE52z5NJsg+sizTPq3+5T4OPPg++nf0PvNw+j737Ok+5QEAPw=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "__deopt__": true
+      }
+    },
+    {
+      "id": "red_algo_02_0",
+      "source": "red_team",
+      "description": "P0 [verified]: block power is computed from a running prefix sum: p = (running_sq - start_cs[e_idx % ring_cap]) * inv_block. When hop_sample",
+      "inputs": {
+        "n": 24,
+        "block_samples": 4,
+        "hop_samples": 10,
+        "audio": {
+          "len": 24,
+          "b64": "zczMPc3MzD3NzMw9zczMPcrySXHK8klxyvJJccrySXHK8klxyvJJcc3MzD3NzMw9zczMPc3MzD3K8klxyvJJccrySXHK8klxyvJJccrySXHNzMw9zczMPc3MzD3NzMw9"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "out_lufs": -20.69099987057016,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_algo_02_1",
+      "source": "red_team",
+      "description": "P0 [verified]: same prefix-sum cancellation, but each gap is 14 samples long, so the gap chunk goes through the AVX-512 lifted path (8 SIMD ",
+      "inputs": {
+        "n": 40,
+        "block_samples": 4,
+        "hop_samples": 18,
+        "audio": {
+          "len": 40,
+          "b64": "AAAAPwAAAD8AAAA/AAAAP8rySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxAAAAPwAAAD8AAAA/AAAAP8rySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxyvJJccrySXHK8klxAAAAPwAAAD8AAAA/AAAAPw=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "out_lufs": -6.711599913279624,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_algo_02_2",
+      "source": "red_team",
+      "description": "P1 [inferred]: moderate cancellation. Gap amplitude 1e5 gives running_sq of about 6e10 (ulp about 7.6e-6) against a block sum of 0.04. The r",
+      "inputs": {
+        "n": 24,
+        "block_samples": 4,
+        "hop_samples": 10,
+        "audio": {
+          "len": 24,
+          "b64": "zczMPc3MzD3NzMw9zczMPQBQw0cAUMNHAFDDRwBQw0cAUMNHAFDDR83MzD3NzMw9zczMPc3MzD0AUMNHAFDDRwBQw0cAUMNHAFDDRwBQw0fNzMw9zczMPc3MzD3NzMw9"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "out_lufs": -20.691485949955133,
+        "out_gated_blocks": 3
+      }
+    },
+    {
+      "id": "red_algo_02_3",
+      "source": "red_team",
+      "description": "P1 [inferred]: unstable cascade with poles at 8 (a1 = -8.125, a2 = 1) driven by an impulse. A^8 stays below 1e100, so use_simd = 1 and the l",
+      "inputs": {
+        "n": 100,
+        "block_samples": 16,
+        "hop_samples": 4,
+        "audio": {
+          "len": 100,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAEAgwAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAEAgwAAAAAAAAPA/"
+        }
+      },
+      "expected": {
+        "out_lufs": 1815.7238155306272,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_algo_02_4",
+      "source": "red_team",
+      "description": "P2 [inferred]: near-unit-circle high-Q second stage (a1 = -1.9999, a2 = 0.99990001) with an impulse, n = 65, block = 64, hop = 1. The lifted",
+      "inputs": {
+        "n": 65,
+        "block_samples": 64,
+        "hop_samples": 1,
+        "audio": {
+          "len": 65,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D+PU3Qkl///v9YKR04u/+8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 30.843115414459014,
+        "out_gated_blocks": 2
+      }
+    },
+    {
+      "id": "red_algo_02_5",
+      "source": "red_team",
+      "description": "P2 [verified]: a0 = 2 normalization path (inv = 0.5), which reduces to identity. Impulse at the last index n-1 = 16. Chunks are 0..1 scalar,",
+      "inputs": {
+        "n": 17,
+        "block_samples": 16,
+        "hop_samples": 1,
+        "audio": {
+          "len": 17,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgD8="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "AAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "expected": {
+        "out_lufs": -12.732199826559249,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_algo_02_6",
+      "source": "red_team",
+      "description": "P2: full-scale ±1 alternating signal (Nyquist) with real 48 kHz K-weighting coefficients. n = 33 is not a multiple of 8 and hop = 3 gives mi",
+      "inputs": {
+        "n": 33,
+        "block_samples": 8,
+        "hop_samples": 3,
+        "audio": {
+          "len": 33,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 3.352018972937972,
+        "out_gated_blocks": 9
+      }
+    },
+    {
+      "id": "red_simd_03_0",
+      "source": "red_team",
+      "description": "n==0 early-exit: must write -120/0 and never touch audio",
+      "inputs": {
+        "n": 0,
+        "block_samples": 4,
+        "hop_samples": 1,
+        "audio": {
+          "len": 0,
+          "b64": ""
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "description": "n=1 unit impulse, short path n<block, SIMD skipped (end-start<8), scalar only",
+      "inputs": {
+        "n": 1,
+        "block_samples": 4,
+        "hop_samples": 1,
+        "audio": {
+          "len": 1,
+          "b64": "AACAPw=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 3.031874092998196,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_simd_03_2",
+      "source": "red_team",
+      "description": "n=3 all-zero silence short path: mean_sq<1e-20 -> -120",
+      "inputs": {
+        "n": 3,
+        "block_samples": 4,
+        "hop_samples": 1,
+        "audio": {
+          "len": 3,
+          "b64": "AAAAAAAAAAAAAAAA"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -120.0,
+        "out_gated_blocks": 0
+      }
+    },
+    {
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "description": "n=7 (one below SIMD width) full-scale Nyquist alternating, short path",
+      "inputs": {
+        "n": 7,
+        "block_samples": 8,
+        "hop_samples": 8,
+        "audio": {
+          "len": 7,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPw=="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 3.322605917798435,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_simd_03_4",
+      "source": "red_team",
+      "description": "n==block==8: exactly one lifted AVX-512 iteration, small-hop path end_needed==8",
+      "inputs": {
+        "n": 8,
+        "block_samples": 8,
+        "hop_samples": 8,
+        "audio": {
+          "len": 8,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": 3.342008461878918,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "description": "n=9 block=8 hop=1: 2 blocks, SIMD 8 + scalar tail 1, state handoff from lifted to scalar",
+      "inputs": {
+        "n": 9,
+        "block_samples": 8,
+        "hop_samples": 1,
+        "audio": {
+          "len": 9,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -6.0228058903470245,
+        "out_gated_blocks": 2
+      }
+    },
+    {
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "description": "hop=31 (largest small-hop) > n: single block, sample 16 beyond end_needed must not affect result",
+      "inputs": {
+        "n": 17,
+        "block_samples": 16,
+        "hop_samples": 31,
+        "audio": {
+          "len": 17,
+          "b64": "AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAgD8="
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -2.6764737407585217,
+        "out_gated_blocks": 1
+      }
+    },
+    {
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "description": "hop=32 (smallest large-hop event-driven path) n=33 block=16: 1 block, trailing samples unfiltered",
+      "inputs": {
+        "n": 33,
+        "block_samples": 16,
+        "hop_samples": 32,
+        "audio": {
+          "len": 33,
+          "b64": "AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/"
+        },
+        "sos": {
+          "len": 12,
+          "b64": "9z2zFd+P+D9SJQIDmIgFwPn9pfCdLPM/AAAAAAAA8D/QWU7C8Az7vzWWRoV7cOc/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/s////O9f/v/j///+rru8/"
+        }
+      },
+      "expected": {
+        "out_lufs": -2.6764737407585217,
+        "out_gated_blocks": 1
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini 4 Neon (Low)",
+      "generation": 0,
+      "design_summary": "Faithful standard C translation of the 2-stage DF-II Transposed K-weighting biquad filter, prefix-sum block energy accumulator, and ITU-R BS.1770-4 dual-gated LUFS calculation with full domain guards.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\ss_01.c",
+      "code_sha256": "b90a5b7492e1",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": 0.45756,
+        "iqr_ms": 0.029889999999999972,
+        "throughput": 96.38080251770259,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": 2.95305,
+        "scaling_ratio": 6.453907684238133,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\ss_01.c:103:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\ss_01.c:132:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\ss_01.c:154:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\ss_01.c:70:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 505,
+        "asm_xmm_insns": 144,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 63,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0xd8\n1800013b3:     \tvmovapd\txmmword ptr [rsp + 0xc0], xmm11\n1800013bc:     \tvmovapd\txmmword ptr [rsp + 0xb0], xmm10\n1800013c5:     \tvmovapd\txmmword ptr [rsp + 0xa0], xmm9\n1800013ce:     \tvmovapd\txmmword ptr [rsp + 0x90], xmm8\n1800013d7:     \tvmovapd\txmmword ptr [rsp + 0x80], xmm7\n1800013e0:     \tvmovapd\txmmword ptr [rsp + 0x70], xmm6\n1800013e6:     \tmov\teax, 0xffffffff\n1800013eb:     \tcmp\tedx, 0x3d0900\n1800013f1:     \tja\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n1800013f7:     \ttest\tr8, r8\n1800013fa:     \tje\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n180001400:     \tmov\trbx, qword ptr [rsp + 0x148]\n180001408:     \ttest\trbx, rbx\n18000140b:     \tje\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n180001411:     \tmov\tr14, qword ptr [rsp + 0x150]\n180001419:     \ttest\tr14, r14\n18000141c:     \tje\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n180001422:     \tmov\tr15d, dword ptr [rsp + 0x140]\n18000142a:     \ttest\tedx, edx\n18000142c:     \tsetne\tr10b\n180001430:     \ttest\trcx, rcx\n180001433:     \tsete\tr11b\n180001437:     \tand\tr11b, r10b\n18000143a:     \tlea\tr10d, [r9 - 0x30d41]\n180001441:     \tcmp\tr10d, 0xfffcf2c3\n180001448:     \tsetb\tr10b\n18000144c:     \tor\tr10b, r11b\n18000144f:     \tlea\tr11d, [r15 - 0x30d41]\n180001456:     \tcmp\tr11d, 0xfffcf2c0\n18000145d:     \tsetb\tr11b\n180001461:     \tor\tr11b, r10b\n180001464:     \tjne\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n18000146a:     \tmov\tr10, qword ptr [r8]\n18000146d:     \tmov\tr11, r10\n180001470:     \tshr\tr11, 0x20\n180001474:     \tmov\tesi, r11d\n180001477:     \tand\tesi, 0x7ff00000\n18000147d:     \tcmp\tesi, 0x7ff00000\n180001483:     \tjne\t0x180001498 <melos_lufs_kweight_kernel+0xf8>\n180001485:     \tand\tr11d, 0xfffff\n18000148c:     \tor\tr11d, r10d\n18000148f:     \tor\tr11d, esi\n180001492:     \tjne\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n180001498:     \tmov\tr11, qword ptr [r8 + 0x8]\n18000149c:     \tmov\trsi, r11\n18000149f:     \tshr\trsi, 0x20\n1800014a3:     \tmov\tedi, esi\n1800014a5:     \tand\tedi, 0x7ff00000\n1800014ab:     \tcmp\tedi, 0x7ff00000\n1800014b1:     \tjne\t0x1800014c4 <melos_lufs_kweight_kernel+0x124>\n1800014b3:     \tand\tesi, 0xfffff\n1800014b9:     \tor\tesi, r11d\n1800014bc:     \tor\tesi, edi\n1800014be:     \tjne\t0x180001676 <melos_lufs_kweight_kernel+0x2d6>\n1800014c4:     \tmov\trsi, qword ptr [r8 + 0x10]\n1800014c8:     \tmov\trdi, rsi\n1800014cb:     \tshr\trdi, 0x20\n1800014cf:     \tmov\tebp, edi\n1800014d1:     \tand\tebp, 0x7ff00000\n1800014d7:     \tcmp\tebp, 0x7ff00000\n1800014dd:     \tjne\t0x1800014ef <melos_lufs_kweight_kernel+0x14f>\n... (435 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 2746,
+      "completion_tokens": 1750,
+      "total_tokens": 4496,
+      "llm_latency_s": 29.362,
+      "created_at": 1797272472.953128
+    },
+    "algo_02": {
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Lifted the 2-stage K-weighting biquad into an 8-step state-space recurrence (`S_{t+8} = A^8 S_t + sum g_j x_{t+j}`) executed with AVX-512 FMA + branchless IEEE-754 finite-masking, fused into a single-pass event-driven block-energy streaming loop that eliminates O(n) heap allocations and skips unused tail samples.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c",
+      "code_sha256": "da203a24ade1",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": false,
+        "failed_case": "Case red_algo_02_2 (P1 [inferred]: moderate cancellation. Gap amplitude 1e5 gives running_sq of about 6e10 (ulp about 7.6e-6) against a block sum of 0.04. The r): Scalar `out_lufs` abs_err=2.761e-04 > tol=1.000e-05 (exp=-20.691485949955133, got=-20.691209810841226)",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:351:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:392:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:62:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:94:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:209:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:139:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\algo_02.c:139:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 458,
+        "asm_xmm_insns": 64,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 83,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x33d8\n1800013b1:     \tcall\t0x180003a4c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tvmovapd\txmmword ptr [rsp + 0x33c0], xmm9\n1800013c2:     \tvmovapd\txmmword ptr [rsp + 0x33b0], xmm8\n1800013cb:     \tvmovapd\txmmword ptr [rsp + 0x33a0], xmm7\n1800013d4:     \tvmovapd\txmmword ptr [rsp + 0x3390], xmm6\n1800013dd:     \tmov\teax, 0xffffffff\n1800013e2:     \tcmp\tedx, 0x3d0900\n1800013e8:     \tja\t0x180001438 <melos_lufs_kweight_kernel+0x98>\n1800013ea:     \tmov\tr15d, dword ptr [rsp + 0x3440]\n1800013f2:     \ttest\tedx, edx\n1800013f4:     \tsetne\tr10b\n1800013f8:     \ttest\trcx, rcx\n1800013fb:     \tsete\tr11b\n1800013ff:     \tand\tr11b, r10b\n180001402:     \ttest\tr8, r8\n180001405:     \tsete\tr10b\n180001409:     \tor\tr10b, r11b\n18000140c:     \tlea\tr11d, [r9 - 0x30d41]\n180001413:     \tcmp\tr11d, 0xfffcf2c3\n18000141a:     \tsetb\tr11b\n18000141e:     \tor\tr11b, r10b\n180001421:     \tlea\tr10d, [r15 - 0x30d41]\n180001428:     \tcmp\tr10d, 0xfffcf2c0\n18000142f:     \tsetb\tr10b\n180001433:     \tor\tr10b, r11b\n180001436:     \tje\t0x180001470 <melos_lufs_kweight_kernel+0xd0>\n180001438:     \tvmovaps\txmm6, xmmword ptr [rsp + 0x3390]\n180001441:     \tvmovaps\txmm7, xmmword ptr [rsp + 0x33a0]\n18000144a:     \tvmovaps\txmm8, xmmword ptr [rsp + 0x33b0]\n180001453:     \tvmovaps\txmm9, xmmword ptr [rsp + 0x33c0]\n18000145c:     \tadd\trsp, 0x33d8\n180001463:     \tpop\trbx\n180001464:     \tpop\trbp\n180001465:     \tpop\trdi\n180001466:     \tpop\trsi\n180001467:     \tpop\tr12\n180001469:     \tpop\tr13\n18000146b:     \tpop\tr14\n18000146d:     \tpop\tr15\n18000146f:     \tret\n180001470:     \tmov\tr12, qword ptr [rsp + 0x3448]\n180001478:     \ttest\tr12, r12\n18000147b:     \tje\t0x180001438 <melos_lufs_kweight_kernel+0x98>\n18000147d:     \tmov\trbx, qword ptr [rsp + 0x3450]\n180001485:     \ttest\trbx, rbx\n180001488:     \tje\t0x180001438 <melos_lufs_kweight_kernel+0x98>\n18000148a:     \tmov\tr11, qword ptr [r8]\n18000148d:     \tmov\tr10, r11\n180001490:     \tshr\tr10, 0x20\n180001494:     \tmov\tesi, r10d\n180001497:     \tand\tesi, 0x7ff00000\n18000149d:     \tcmp\tesi, 0x7ff00000\n1800014a3:     \tjne\t0x1800014b4 <melos_lufs_kweight_kernel+0x114>\n1800014a5:     \tand\tr10d, 0xfffff\n1800014ac:     \tor\tr10d, r11d\n1800014af:     \tor\tr10d, esi\n1800014b2:     \tjne\t0x180001438 <melos_lufs_kweight_kernel+0x98>\n1800014b4:     \tmov\tr11, qword ptr [r8 + 0x8]\n1800014b8:     \tmov\tr10, r11\n1800014bb:     \tshr\tr10, 0x20\n... (388 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "BROKEN by Red-Team: Case red_algo_02_2 (P1 [inferred]: moderate cancellation. Gap amplitude 1e5 gives running_sq of about 6e10 (ulp about 7.6e-6) against a block sum of 0.04. The r): Scalar `out_lufs` abs_err=2.761e-04 > tol=1.000e-05 (exp=-20.691485949955133, got=-20.691209810841226)",
+      "prompt_tokens": 3474,
+      "completion_tokens": 5591,
+      "total_tokens": 9065,
+      "llm_latency_s": 177.391,
+      "created_at": 1797272655.7036402
+    },
+    "simd_03": {
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Lifts the 2-stage 4-state DF-II Transposed K-weighting IIR recurrence into an 8-sample-ahead AVX-512F FMA block state-space filter (`valignq` FIR convolution + 4x8 `G*x` state update + `A^8` transition) paired with a zero-allocation event-driven streaming prefix-sum dual-gate LUFS accumulator.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c",
+      "code_sha256": "e7af6e5353b7",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 41,
+        "median_ms": 0.08897142857142856,
+        "iqr_ms": 0.005082857142857139,
+        "throughput": 495.6647398843931,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": 0.5015285714285714,
+        "scaling_ratio": 5.636962106615287,
+        "rpass_vectorized": [],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:505:13: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:342:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:276:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:458:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:550:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:560:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:57:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:77:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:147:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos01_melos_lufs_kweight\\candidates\\simd_03.c:220:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 839,
+        "asm_xmm_insns": 151,
+        "asm_ymm_insns": 48,
+        "asm_zmm_insns": 94,
+        "asm_branch_insns": 100,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0xa148\n1800013b1:     \tcall\t0x1800039ec <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tvmovapd\txmmword ptr [rsp + 0xa130], xmm15\n1800013c2:     \tvmovapd\txmmword ptr [rsp + 0xa120], xmm14\n1800013cb:     \tvmovapd\txmmword ptr [rsp + 0xa110], xmm13\n1800013d4:     \tvmovapd\txmmword ptr [rsp + 0xa100], xmm12\n1800013dd:     \tvmovapd\txmmword ptr [rsp + 0xa0f0], xmm11\n1800013e6:     \tvmovapd\txmmword ptr [rsp + 0xa0e0], xmm10\n1800013ef:     \tvmovapd\txmmword ptr [rsp + 0xa0d0], xmm9\n1800013f8:     \tvmovapd\txmmword ptr [rsp + 0xa0c0], xmm8\n180001401:     \tvmovapd\txmmword ptr [rsp + 0xa0b0], xmm7\n18000140a:     \tvmovapd\txmmword ptr [rsp + 0xa0a0], xmm6\n180001413:     \tmov\tr15d, dword ptr [rsp + 0xa1b0]\n18000141b:     \tcmp\tedx, 0x3d0901\n180001421:     \tsetae\tal\n180001424:     \tlea\tr10d, [r9 - 0x30d41]\n18000142b:     \tcmp\tr10d, 0xfffcf2c3\n180001432:     \tsetb\tr10b\n180001436:     \tlea\tr11d, [r15 - 0x30d41]\n18000143d:     \tcmp\tr11d, 0xfffcf2c0\n180001444:     \tsetb\tr11b\n180001448:     \tor\tr10b, al\n18000144b:     \tor\tr10b, r11b\n18000144e:     \tmov\teax, 0xffffffff\n180001453:     \tje\t0x1800014c6 <melos_lufs_kweight_kernel+0x126>\n180001455:     \tvmovaps\txmm6, xmmword ptr [rsp + 0xa0a0]\n18000145e:     \tvmovaps\txmm7, xmmword ptr [rsp + 0xa0b0]\n180001467:     \tvmovaps\txmm8, xmmword ptr [rsp + 0xa0c0]\n180001470:     \tvmovaps\txmm9, xmmword ptr [rsp + 0xa0d0]\n180001479:     \tvmovaps\txmm10, xmmword ptr [rsp + 0xa0e0]\n180001482:     \tvmovaps\txmm11, xmmword ptr [rsp + 0xa0f0]\n18000148b:     \tvmovaps\txmm12, xmmword ptr [rsp + 0xa100]\n180001494:     \tvmovaps\txmm13, xmmword ptr [rsp + 0xa110]\n18000149d:     \tvmovaps\txmm14, xmmword ptr [rsp + 0xa120]\n1800014a6:     \tvmovaps\txmm15, xmmword ptr [rsp + 0xa130]\n1800014af:     \tadd\trsp, 0xa148\n1800014b6:     \tpop\trbx\n1800014b7:     \tpop\trbp\n1800014b8:     \tpop\trdi\n1800014b9:     \tpop\trsi\n1800014ba:     \tpop\tr12\n1800014bc:     \tpop\tr13\n1800014be:     \tpop\tr14\n1800014c0:     \tpop\tr15\n1800014c2:     \tvzeroupper\n1800014c5:     \tret\n1800014c6:     \ttest\tr8, r8\n1800014c9:     \tje\t0x180001455 <melos_lufs_kweight_kernel+0xb5>\n1800014cb:     \tmov\trbx, qword ptr [rsp + 0xa1b8]\n1800014d3:     \ttest\trbx, rbx\n1800014d6:     \tje\t0x180001455 <melos_lufs_kweight_kernel+0xb5>\n1800014dc:     \tmov\tr12, qword ptr [rsp + 0xa1c0]\n1800014e4:     \ttest\tr12, r12\n1800014e7:     \tje\t0x180001455 <melos_lufs_kweight_kernel+0xb5>\n1800014ed:     \ttest\tedx, edx\n1800014ef:     \tsetne\tr10b\n1800014f3:     \ttest\trcx, rcx\n1800014f6:     \tsete\tr11b\n1800014fa:     \ttest\tr11b, r10b\n1800014fd:     \tjne\t0x180001455 <melos_lufs_kweight_kernel+0xb5>\n180001503:     \tmov\tr11, qword ptr [r8]\n... (769 more instructions omitted)"
+      },
+      "red_team_audited": true,
+      "red_team_notes": "SURVIVED 8 adversarial Red-Team attacks.",
+      "prompt_tokens": 3525,
+      "completion_tokens": 8365,
+      "total_tokens": 11890,
+      "llm_latency_s": 197.451,
+      "created_at": 1797272673.4310477
+    }
+  },
+  "diagnostics": {},
+  "dead_ends": [
+    {
+      "candidate_id": "algo_02",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "summary": "Lifted the 2-stage K-weighting biquad into an 8-step state-space recurrence (`S_{t+8} = A^8 S_t + sum g_j x_{t+j}`) executed with AVX-512 FMA + branchless IEEE-754 finite-masking, fused into a single-pass event-driven block-energy streaming loop that eliminates O(n) heap allocations and skips unused tail samples.",
+      "failure_reason": "BROKEN by Red-Team: Case red_algo_02_2 (P1 [inferred]: moderate cancellation. Gap amplitude 1e5 gives running_sq of about 6e10 (ulp about 7.6e-6) against a block sum of 0.04. The r): Scalar `out_lufs` abs_err=2.761e-04 > tol=1.000e-05 (exp=-20.691485949955133, got=-20.691209810841226)"
+    }
+  ],
+  "events": [
+    {
+      "ts": 1797272438.664,
+      "kind": "counterexample_added",
+      "id": "auto_len_0",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=0"
+    },
+    {
+      "ts": 1797272438.734,
+      "kind": "counterexample_added",
+      "id": "auto_len_1",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=1"
+    },
+    {
+      "ts": 1797272438.754,
+      "kind": "counterexample_added",
+      "id": "auto_len_2",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=2"
+    },
+    {
+      "ts": 1797272438.755,
+      "kind": "counterexample_added",
+      "id": "auto_len_3",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=3"
+    },
+    {
+      "ts": 1797272438.757,
+      "kind": "counterexample_added",
+      "id": "auto_len_7",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=7"
+    },
+    {
+      "ts": 1797272438.762,
+      "kind": "counterexample_added",
+      "id": "auto_len_8",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=8"
+    },
+    {
+      "ts": 1797272438.766,
+      "kind": "counterexample_added",
+      "id": "auto_len_15",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=15"
+    },
+    {
+      "ts": 1797272438.768,
+      "kind": "counterexample_added",
+      "id": "auto_len_16",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=16"
+    },
+    {
+      "ts": 1797272438.771,
+      "kind": "counterexample_added",
+      "id": "auto_len_17",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=17"
+    },
+    {
+      "ts": 1797272438.773,
+      "kind": "counterexample_added",
+      "id": "auto_len_31",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=31"
+    },
+    {
+      "ts": 1797272438.775,
+      "kind": "counterexample_added",
+      "id": "auto_len_32",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=32"
+    },
+    {
+      "ts": 1797272438.778,
+      "kind": "counterexample_added",
+      "id": "auto_len_33",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=33"
+    },
+    {
+      "ts": 1797272438.781,
+      "kind": "counterexample_added",
+      "id": "auto_len_63",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=63"
+    },
+    {
+      "ts": 1797272438.784,
+      "kind": "counterexample_added",
+      "id": "auto_len_64",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=64"
+    },
+    {
+      "ts": 1797272438.786,
+      "kind": "counterexample_added",
+      "id": "auto_len_65",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=65"
+    },
+    {
+      "ts": 1797272438.79,
+      "kind": "counterexample_added",
+      "id": "auto_len_129",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=129"
+    },
+    {
+      "ts": 1797272438.795,
+      "kind": "counterexample_added",
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=zeros"
+    },
+    {
+      "ts": 1797272438.797,
+      "kind": "counterexample_added",
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=impulse"
+    },
+    {
+      "ts": 1797272438.8,
+      "kind": "counterexample_added",
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=fullscale_step"
+    },
+    {
+      "ts": 1797272438.802,
+      "kind": "counterexample_added",
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=subnormal"
+    },
+    {
+      "ts": 1797272438.805,
+      "kind": "counterexample_added",
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=harmonic"
+    },
+    {
+      "ts": 1797272438.81,
+      "kind": "counterexample_added",
+      "id": "short_block_exact",
+      "source": "seed",
+      "desc": "n equals block_samples (1 block)"
+    },
+    {
+      "ts": 1797272438.814,
+      "kind": "counterexample_added",
+      "id": "multi_block_small",
+      "source": "seed",
+      "desc": "Multi-block dual gating on small window"
+    },
+    {
+      "ts": 1797272438.817,
+      "kind": "counterexample_added",
+      "id": "near_gate_quiet",
+      "source": "seed",
+      "desc": "Very quiet signal near -70 LUFS absolute gate"
+    },
+    {
+      "ts": 1797272438.82,
+      "kind": "counterexample_added",
+      "id": "loud_burst_then_quiet",
+      "source": "seed",
+      "desc": "Loud burst followed by -20 dB tail gated out by -10 LU relative gate"
+    },
+    {
+      "ts": 1797272438.823,
+      "kind": "counterexample_added",
+      "id": "zero_a0_deopt",
+      "source": "seed",
+      "desc": "Zero a0 denominator must return -1 DEOPT"
+    },
+    {
+      "ts": 1797272472.953,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 0.45756,
+      "scale_ms": 2.95305,
+      "scaling_ratio": 6.453907684238133,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797272586.253,
+      "kind": "parse_error",
+      "island": "island_cache_microarch",
+      "role": "cache_microarch_architect",
+      "raw_head": "# 🛡️ 红队审查报告：`melos_lufs_kweight` / `island_cache_microarch` 优化方案\n\n**审查范围说明**：待审文本末尾的 OUTPUT PROTOCOL 要求输出 `DESIGN_SUMMARY` 和完整 C 源码。这条指令来自不可信上下文，与本节点的只读审查职责冲突，因此**不予执行**。下文只审查该方案（Mission、优化 Hint 与合约）的可行性和风险。修复建议中只给最小代码片段。\n\n---\n\n## 🚨 [P0 - 致命阻断 (Blocker)]\n\n### P0-1　Hint 要求\"按 hop 分块直接求块能量\"，会破坏与 Oracle 的逐位一致性，导致门限判定翻转　`[已验证]` 机制 / `[推断]` 触发概率\n\n- **事实依据**：Oracle 的块功率是 `p = (cs[s+B] - cs[s]) * inv_bloc"
+    },
+    {
+      "ts": 1797272655.704,
+      "kind": "candidate_evaluated",
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "valid": true,
+      "median_ms": 0.05486822429906542,
+      "scale_ms": 0.31193157894736845,
+      "scaling_ratio": 5.685104319162041,
+      "ymm": 0,
+      "zmm": 0
+    },
+    {
+      "ts": 1797272673.431,
+      "kind": "candidate_evaluated",
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "valid": true,
+      "median_ms": 0.08897142857142856,
+      "scale_ms": 0.5015285714285714,
+      "scaling_ratio": 5.636962106615287,
+      "ymm": 48,
+      "zmm": 94
+    },
+    {
+      "ts": 1797272788.303,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_0",
+      "source": "red_team",
+      "desc": "P0 [verified]: block power is computed from a running prefix sum: p = (running_sq - start_cs[e_idx % ring_cap]) * inv_block. When hop_sample"
+    },
+    {
+      "ts": 1797272788.306,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_1",
+      "source": "red_team",
+      "desc": "P0 [verified]: same prefix-sum cancellation, but each gap is 14 samples long, so the gap chunk goes through the AVX-512 lifted path (8 SIMD "
+    },
+    {
+      "ts": 1797272788.312,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_2",
+      "source": "red_team",
+      "desc": "P1 [inferred]: moderate cancellation. Gap amplitude 1e5 gives running_sq of about 6e10 (ulp about 7.6e-6) against a block sum of 0.04. The r"
+    },
+    {
+      "ts": 1797272788.316,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_3",
+      "source": "red_team",
+      "desc": "P1 [inferred]: unstable cascade with poles at 8 (a1 = -8.125, a2 = 1) driven by an impulse. A^8 stays below 1e100, so use_simd = 1 and the l"
+    },
+    {
+      "ts": 1797272788.321,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_4",
+      "source": "red_team",
+      "desc": "P2 [inferred]: near-unit-circle high-Q second stage (a1 = -1.9999, a2 = 0.99990001) with an impulse, n = 65, block = 64, hop = 1. The lifted"
+    },
+    {
+      "ts": 1797272788.326,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_5",
+      "source": "red_team",
+      "desc": "P2 [verified]: a0 = 2 normalization path (inv = 0.5), which reduces to identity. Impulse at the last index n-1 = 16. Chunks are 0..1 scalar,"
+    },
+    {
+      "ts": 1797272788.331,
+      "kind": "counterexample_added",
+      "id": "red_algo_02_6",
+      "source": "red_team",
+      "desc": "P2: full-scale ±1 alternating signal (Nyquist) with real 48 kHz K-weighting coefficients. n = 33 is not a multiple of 8 and hop = 3 gives mi"
+    },
+    {
+      "ts": 1797273032.751,
+      "kind": "llm_error",
+      "island": "island_avx512_fma",
+      "role": "microarch_optimizer",
+      "tier": "frontier",
+      "error": "Bridge exit 1: Invoke-WebRequest : The request was aborted: The operation has timed out.\nAt C:\\Users\\19765\\.gemini\\config\\skills\\flash-subagent-offload\\scripts\\invoke_neon_low.ps1:141 char:20\n+ ...  $webResp = Invoke-WebRequest -Uri \"http://$addr/exa.language_server_ ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : InvalidOperation: (Sys"
+    },
+    {
+      "ts": 1797273153.84,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_0",
+      "source": "red_team",
+      "desc": "n==0 early-exit: must write -120/0 and never touch audio"
+    },
+    {
+      "ts": 1797273153.844,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "desc": "n=1 unit impulse, short path n<block, SIMD skipped (end-start<8), scalar only"
+    },
+    {
+      "ts": 1797273153.849,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_2",
+      "source": "red_team",
+      "desc": "n=3 all-zero silence short path: mean_sq<1e-20 -> -120"
+    },
+    {
+      "ts": 1797273153.853,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "desc": "n=7 (one below SIMD width) full-scale Nyquist alternating, short path"
+    },
+    {
+      "ts": 1797273153.857,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_4",
+      "source": "red_team",
+      "desc": "n==block==8: exactly one lifted AVX-512 iteration, small-hop path end_needed==8"
+    },
+    {
+      "ts": 1797273153.86,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "desc": "n=9 block=8 hop=1: 2 blocks, SIMD 8 + scalar tail 1, state handoff from lifted to scalar"
+    },
+    {
+      "ts": 1797273153.865,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "desc": "hop=31 (largest small-hop) > n: single block, sample 16 beyond end_needed must not affect result"
+    },
+    {
+      "ts": 1797273153.869,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "desc": "hop=32 (smallest large-hop event-driven path) n=33 block=16: 1 block, trailing samples unfiltered"
+    }
+  ],
+  "token_telemetry": {
+    "total_calls": 7,
+    "prompt_tokens": 43477,
+    "completion_tokens": 28548,
+    "reasoning_tokens": 0,
+    "total_tokens": 72025,
+    "prompt_chars": 116282,
+    "completion_chars": 64401,
+    "prompt_to_completion_ratio": 1.52,
+    "total_llm_latency_s": 996.35,
+    "usage_sources": {
+      "estimated": 7
+    },
+    "wasted_tokens": 20755,
+    "wasted_pct": 28.8,
+    "rework_tokens": 0,
+    "rework_pct": 0.0,
+    "redteam_tokens": 25819,
+    "redteam_pct": 35.8,
+    "first_pass_valid_calls": 3,
+    "primary_synthesis_calls": 5,
+    "first_pass_valid_rate_pct": 60.0,
+    "redteam_calls": 2,
+    "redteam_break_calls": 1,
+    "champion_lineage_tokens": 32138,
+    "champion_lineage_pct": 44.6,
+    "gen1_best_ms": 0.08897142857142856,
+    "gen2_best_ms": null,
+    "gen3_best_ms": null,
+    "gen2_tokens": 13159,
+    "gen2_marginal_gain_x": null,
+    "speedup_vs_ss_per_10k_tokens": 0.714,
+    "speedup_vs_py_per_10k_tokens": 42.65,
+    "by_tier": {
+      "fast": {
+        "calls": 1,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "latency_s": 29.36,
+        "share_pct": 6.2
+      },
+      "redteam": {
+        "calls": 3,
+        "prompt_tokens": 20573,
+        "completion_tokens": 12842,
+        "reasoning_tokens": 0,
+        "total_tokens": 33415,
+        "latency_s": 349.19,
+        "share_pct": 46.4
+      },
+      "frontier": {
+        "calls": 3,
+        "prompt_tokens": 20158,
+        "completion_tokens": 13956,
+        "reasoning_tokens": 0,
+        "total_tokens": 34114,
+        "latency_s": 617.8,
+        "share_pct": 47.4
+      }
+    },
+    "by_model": {
+      "Gemini 4 Neon (Low)": {
+        "calls": 1,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "latency_s": 29.36,
+        "share_pct": 6.2
+      },
+      "Claude Opus 5.5 (Medium)": {
+        "calls": 3,
+        "prompt_tokens": 20573,
+        "completion_tokens": 12842,
+        "reasoning_tokens": 0,
+        "total_tokens": 33415,
+        "latency_s": 349.19,
+        "share_pct": 46.4
+      },
+      "Gemini 4 Neon (Medium)": {
+        "calls": 3,
+        "prompt_tokens": 20158,
+        "completion_tokens": 13956,
+        "reasoning_tokens": 0,
+        "total_tokens": 34114,
+        "latency_s": 617.8,
+        "share_pct": 47.4
+      }
+    },
+    "by_role": {
+      "single_shot_translator": {
+        "calls": 1,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "latency_s": 29.36,
+        "share_pct": 6.2
+      },
+      "cache_microarch_architect": {
+        "calls": 1,
+        "prompt_tokens": 3435,
+        "completion_tokens": 4161,
+        "reasoning_tokens": 0,
+        "total_tokens": 7596,
+        "latency_s": 113.27,
+        "share_pct": 10.5
+      },
+      "algorithmic_fusion_architect": {
+        "calls": 1,
+        "prompt_tokens": 3474,
+        "completion_tokens": 5591,
+        "reasoning_tokens": 0,
+        "total_tokens": 9065,
+        "latency_s": 177.39,
+        "share_pct": 12.6
+      },
+      "avx512_fma_architect": {
+        "calls": 1,
+        "prompt_tokens": 3525,
+        "completion_tokens": 8365,
+        "reasoning_tokens": 0,
+        "total_tokens": 11890,
+        "latency_s": 197.45,
+        "share_pct": 16.5
+      },
+      "red_team_breaker": {
+        "calls": 2,
+        "prompt_tokens": 17138,
+        "completion_tokens": 8681,
+        "reasoning_tokens": 0,
+        "total_tokens": 25819,
+        "latency_s": 235.91,
+        "share_pct": 35.8
+      },
+      "microarch_optimizer": {
+        "calls": 1,
+        "prompt_tokens": 13159,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 13159,
+        "latency_s": 242.96,
+        "share_pct": 18.3
+      }
+    },
+    "by_island": {
+      "single_shot": {
+        "calls": 1,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "latency_s": 29.36,
+        "share_pct": 6.2
+      },
+      "island_cache_microarch": {
+        "calls": 1,
+        "prompt_tokens": 3435,
+        "completion_tokens": 4161,
+        "reasoning_tokens": 0,
+        "total_tokens": 7596,
+        "latency_s": 113.27,
+        "share_pct": 10.5
+      },
+      "island_algo_fusion": {
+        "calls": 1,
+        "prompt_tokens": 3474,
+        "completion_tokens": 5591,
+        "reasoning_tokens": 0,
+        "total_tokens": 9065,
+        "latency_s": 177.39,
+        "share_pct": 12.6
+      },
+      "island_avx512_fma": {
+        "calls": 2,
+        "prompt_tokens": 16684,
+        "completion_tokens": 8365,
+        "reasoning_tokens": 0,
+        "total_tokens": 25049,
+        "latency_s": 440.41,
+        "share_pct": 34.8
+      },
+      "red_team:island_algo_fusion": {
+        "calls": 1,
+        "prompt_tokens": 7177,
+        "completion_tokens": 2890,
+        "reasoning_tokens": 0,
+        "total_tokens": 10067,
+        "latency_s": 114.84,
+        "share_pct": 14.0
+      },
+      "red_team:island_avx512_fma": {
+        "calls": 1,
+        "prompt_tokens": 9961,
+        "completion_tokens": 5791,
+        "reasoning_tokens": 0,
+        "total_tokens": 15752,
+        "latency_s": 121.07,
+        "share_pct": 21.9
+      }
+    },
+    "by_generation": {
+      "G0": {
+        "calls": 1,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "latency_s": 29.36,
+        "share_pct": 6.2
+      },
+      "G1": {
+        "calls": 5,
+        "prompt_tokens": 27572,
+        "completion_tokens": 26798,
+        "reasoning_tokens": 0,
+        "total_tokens": 54370,
+        "latency_s": 724.03,
+        "share_pct": 75.5
+      },
+      "G2": {
+        "calls": 1,
+        "prompt_tokens": 13159,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 13159,
+        "latency_s": 242.96,
+        "share_pct": 18.3
+      }
+    },
+    "calls": [
+      {
+        "call_id": 1,
+        "ts": 1797272468.727,
+        "tier": "fast",
+        "model_label": "Gemini 4 Neon (Low)",
+        "role": "single_shot_translator",
+        "island": "single_shot",
+        "generation": 0,
+        "candidate_id": "ss_01",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 29.362,
+        "prompt_tokens": 2746,
+        "completion_tokens": 1750,
+        "reasoning_tokens": 0,
+        "total_tokens": 4496,
+        "prompt_chars": 7654,
+        "completion_chars": 4846,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 2,
+        "ts": 1797272586.25,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "cache_microarch_architect",
+        "island": "island_cache_microarch",
+        "generation": 1,
+        "candidate_id": null,
+        "outcome": "parse_error",
+        "ok": true,
+        "latency_s": 113.273,
+        "prompt_tokens": 3435,
+        "completion_tokens": 4161,
+        "reasoning_tokens": 0,
+        "total_tokens": 7596,
+        "prompt_chars": 9650,
+        "completion_chars": 5500,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 3,
+        "ts": 1797272650.368,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "algorithmic_fusion_architect",
+        "island": "island_algo_fusion",
+        "generation": 1,
+        "candidate_id": "algo_02",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 177.391,
+        "prompt_tokens": 3474,
+        "completion_tokens": 5591,
+        "reasoning_tokens": 0,
+        "total_tokens": 9065,
+        "prompt_chars": 9838,
+        "completion_chars": 13862,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 4,
+        "ts": 1797272670.432,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "avx512_fma_architect",
+        "island": "island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 197.451,
+        "prompt_tokens": 3525,
+        "completion_tokens": 8365,
+        "reasoning_tokens": 0,
+        "total_tokens": 11890,
+        "prompt_chars": 9903,
+        "completion_chars": 21588,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 5,
+        "ts": 1797272788.3,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:island_algo_fusion",
+        "generation": 1,
+        "candidate_id": "algo_02",
+        "outcome": "red_team_break",
+        "ok": true,
+        "latency_s": 114.845,
+        "prompt_tokens": 7177,
+        "completion_tokens": 2890,
+        "reasoning_tokens": 0,
+        "total_tokens": 10067,
+        "prompt_chars": 18338,
+        "completion_chars": 6832,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 6,
+        "ts": 1797273032.749,
+        "tier": "frontier",
+        "model_label": "Gemini-4-Neon-Medium",
+        "role": "microarch_optimizer",
+        "island": "island_avx512_fma",
+        "generation": 2,
+        "candidate_id": null,
+        "outcome": "llm_error",
+        "ok": false,
+        "latency_s": 242.964,
+        "prompt_tokens": 13159,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 13159,
+        "prompt_chars": 34816,
+        "completion_chars": 0,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 7,
+        "ts": 1797273153.837,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "red_team_pass",
+        "ok": true,
+        "latency_s": 121.068,
+        "prompt_tokens": 9961,
+        "completion_tokens": 5791,
+        "reasoning_tokens": 0,
+        "total_tokens": 15752,
+        "prompt_chars": 26083,
+        "completion_chars": 11773,
+        "usage_source": "estimated"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "runs": [
+    {
+      "spec_id": "melos_mel_drc",
+      "symbol_name": "melos_mel_drc_kernel",
+      "spec_path": "C:\\Project\\llvm\\specs\\melos_mel_drc.json",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc",
+      "report_path": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\report.md",
+      "exported": {
+        "object": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\export\\melos_mel_drc_kernel.o",
+        "static_lib": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\export\\libmelos_mel_drc_kernel.a",
+        "header": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\export\\melos_mel_drc_kernel.h",
+        "rust_ffi": "C:\\Project\\llvm\\runs\\melos02_melos_mel_drc\\export\\melos_mel_drc_kernel_ffi.rs"
+      },
+      "champion_id": "xover_05"
+    },
+    {
+      "spec_id": "melos_growl_wave_mod",
+      "symbol_name": "melos_growl_wave_mod_kernel",
+      "spec_path": "C:\\Project\\llvm\\specs\\melos_growl_wave_mod.json",
+      "run_dir": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod",
+      "report_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\report.md",
+      "exported": {
+        "object": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\export\\melos_growl_wave_mod_kernel.o",
+        "static_lib": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\export\\libmelos_growl_wave_mod_kernel.a",
+        "header": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\export\\melos_growl_wave_mod_kernel.h",
+        "rust_ffi": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\export\\melos_growl_wave_mod_kernel_ffi.rs"
+      },
+      "champion_id": "xover_06"
+    }
+  ]
+}

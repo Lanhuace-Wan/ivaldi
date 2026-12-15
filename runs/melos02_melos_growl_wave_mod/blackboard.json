@@ -1,0 +1,2332 @@
+{
+  "task_name": "melos_growl_wave_mod",
+  "quadrant": "MELOS_EFFECT_PIPELINE",
+  "primary_label": "44,100 samples (1.0s @ 44.1kHz, HG60 @ 80Hz LFO)",
+  "scale_label": "176,400 samples (4.0s @ 44.1kHz, HG60 @ 80Hz LFO)",
+  "scale_ratio_name": "4xLen/1xLen",
+  "throughput_unit": "MSamp/s",
+  "python_baseline_ms": 250.12019998393953,
+  "python_scale_ms": 778.0536999925971,
+  "single_shot_id": "ss_01",
+  "counterexamples": [
+    {
+      "id": "auto_len_0",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=0",
+      "inputs": {
+        "n": 0,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 0,
+          "b64": ""
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 0,
+          "b64": ""
+        }
+      }
+    },
+    {
+      "id": "auto_len_1",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=1",
+      "inputs": {
+        "n": 1,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 1,
+          "b64": "k3qFPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 1,
+          "b64": "k3qFPg=="
+        }
+      }
+    },
+    {
+      "id": "auto_len_2",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=2",
+      "inputs": {
+        "n": 2,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 2,
+          "b64": "xbluPgSWhD4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 2,
+          "b64": "xbluPgSWhD4="
+        }
+      }
+    },
+    {
+      "id": "auto_len_3",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=3",
+      "inputs": {
+        "n": 3,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 3,
+          "b64": "7U5sPhJzgT4A86Q+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 3,
+          "b64": "7U5sPhJzgT4A86Q+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_7",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=7",
+      "inputs": {
+        "n": 7,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 7,
+          "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 7,
+          "b64": "9YBkPqP+oD4tYZ8+afuyPvmRtz7JnLM+XmzfPg=="
+        }
+      }
+    },
+    {
+      "id": "auto_len_8",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=8",
+      "inputs": {
+        "n": 8,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 8,
+          "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 8,
+          "b64": "3tlqPrM1nT5af5s+O1u8PrHcuj6G6tw+6zjHPmIs4D4="
+        }
+      }
+    },
+    {
+      "id": "auto_len_15",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=15",
+      "inputs": {
+        "n": 15,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 15,
+          "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvfP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 15,
+          "b64": "299cPuZydT45nYA+Gii/PngHrj43CKo+mai/PvjP2D7AMO0+EE7cPg0l2T6tlNg+ZPkBP8cp6D5NfeY+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_16",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=16",
+      "inputs": {
+        "n": 16,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 16,
+          "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 16,
+          "b64": "roOIPrUAmD5rYp4+x+m8PvV7wz7hdNM+aG3APvhF8D7+luY+gA7pPpNC6D5Ke+M+mroCP8AX2j5R2+4+SlrhPg=="
+        }
+      }
+    },
+    {
+      "id": "auto_len_17",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=17",
+      "inputs": {
+        "n": 17,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 17,
+          "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9eTek+KxTjPoqc3T4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 17,
+          "b64": "SpxuPogWoD4eZ5E+5MGzPj3jzD6+kqw+8sfWPhyk6D5g2/I+n8LqPqIs1z4+oOY+y9vXPmZ1AD9fTek+KxTjPoqc3T4="
+        }
+      }
+    },
+    {
+      "id": "auto_len_31",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=31",
+      "inputs": {
+        "n": 31,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 31,
+          "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6HwOA+8ev9PsJQ8z6xl+s+eTzrPvzX1D5oG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9WHfPi00zT5/2sQ+RVrDPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 31,
+          "b64": "DtVLPo/4hz7N84M+9ECqPiiazD5M3NY+UazOPskS6D6GZe8+BnLXPlfq1T7VYd8+0Cn1Phnq+j6IwOA+8uv9PsJQ8z6xl+s+ejzrPv3X1D5nG+k+WN34Pn/Uyj7T6uM+WO7UPiSx4j5SsM4+9mHfPi00zT6A2sQ+RlrDPg=="
+        }
+      }
+    },
+    {
+      "id": "auto_len_32",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=32",
+      "inputs": {
+        "n": 32,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 32,
+          "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5bmNA+LS/3PmSD6z6O2e4+MScFPzTj9T5hAOA+0CbwPoqM/T6ZtOY+wP/UPmX56D5+4eY++sjVPqH15z57Gsg+eWbXPhl66T632us+H2HfPmEg6T65Fds+HGi/PnCYzD4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 32,
+          "b64": "bRd+Pp/fmj4GoIw+xcGTPv2/sz4eabI+YEjLPgKc4z5cmNA+LC/3PmSD6z6O2e4+MScFPzTj9T5iAOA+0SbwPomM/T6YtOY+wP/UPmT56D5+4eY++cjVPqL15z56Gsg+eWbXPhh66T632us+HmHfPmIg6T64Fds+G2i/Pm+YzD4="
+        }
+      }
+    },
+    {
+      "id": "auto_len_33",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=33",
+      "inputs": {
+        "n": 33,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 33,
+          "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmltxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhfH5j4RqNs+df7FPriX3z7Pq70+FvDmPjH1wT7b6uE+BOnmPocbvT4/Otw+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 33,
+          "b64": "B/RePscvYT4IEYk+liKmPoKmxT5RqcA+DsvOPmhtxz7a9N0+C6zbPsQr+j4JbOg+CuT2PnYz3j6qXuM+aLjtPhM88z4jS+w+mxXSPsju+D4lAfU+bpPiPhjH5j4RqNs+dv7FPriX3z7Oq70+F/DmPjD1wT7a6uE+BOnmPocbvT4/Otw+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_63",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=63",
+      "inputs": {
+        "n": 63,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 63,
+          "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv6O6D4SW9w+TXzwPg08+z4GTOc+x6DNPhZs5D4MTtw+aRPJPr814D660+s+J1PiPtrJ5j61oeM+8jjkPt2S0D4rVsM+3obTPh75zj5rdMk+DUjyPu1c9D51WvE+fGP2Pjzt6z6yQgE/z7n4Pqqn9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z55Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5ZxmQ+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 63,
+          "b64": "XgpcPnzdbD4ipIo+6AWRPsakqj6bitU+cDjQPltzyD4A9s0+vMHhPlDc5T6zCgI/z7PvPoUHAz9owQQ/lHvwPv+O6D4SW9w+TnzwPg48+z4HTOc+xqDNPhZs5D4MTtw+ahPJPsA14D670+s+JlPiPtrJ5j62oeM+8jjkPtyS0D4qVsM+3YbTPh75zj5qdMk+DEjyPuxc9D51WvE+fGP2Pjvt6z6yQgE/zrn4Pqun9z7fSQY/0aX9PhHBAj/c4PQ+l8P9PofW9j61leQ+dF4CP1qQ9z7CxNk+M8HzPtQQ5z56Y7s+qVnUPg1C0z7YaqQ+GsSvPq+4qT5axmQ+"
+        }
+      }
+    },
+    {
+      "id": "auto_len_64",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=64",
+      "inputs": {
+        "n": 64,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 64,
+          "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5BcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPm3c4D6EB+M+toH3PiI91j7Qffs+rc7XPrkt9D60MOY+HNvHPhND3T5EyMw+8EDMPot85T49J84+aUraPikDuj5yCNs+g7rcPiWXzD7TWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 64,
+          "b64": "pA2LPjw3lj5/N6M+waa0PjAwyD4Xt80+6ADSPuCuvz5AcvI+CFXPPpn/3T5HOOI+U973PgM+3D6YW+8+jJ7oPmzc4D6EB+M+toH3PiM91j7Qffs+rs7XPrkt9D6zMOY+HNvHPhJD3T5FyMw+8EDMPop85T48J84+aUraPigDuj5yCNs+grrcPiWXzD7UWN4++nPvPlXD1D6EY+w+BernPpmB6z763ew+UoX0Pqhr7T7Pxu0+H0b7PktU+z5pXec+Bj7yPpSH6j78/Ow+YA8BP9dF2T6W/+0+C7DgPi4+2T5Uor0+Sfu4PjRf1D610qk+9oG7PoV5jT46NXc+9/WIPg=="
+        }
+      }
+    },
+    {
+      "id": "auto_len_65",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=65",
+      "inputs": {
+        "n": 65,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 65,
+          "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Ym/0+omnkPnK8AT99weY+fgriPje49T5DL9c++Uv2PhiRxj6eus4+VxvePoIizT7qXM4+6c+4Pqfd5z4shd4+nhXiPjNtvz4gxNU+7y/RPuHrwT4nvMk+QzndPr2OyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7XoYw+So9FPheJSj4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 65,
+          "b64": "AyxuPnGJdj4bxIE+qnylPr5czz4618k+0tHMPp6N2D7S+NI+31rwPmx57z48Oto+Zq0BP63t/j4Xm/0+omnkPnK8AT9+weY+fgriPje49T5EL9c++kv2PheRxj6fus4+VhvePoIizT7qXM4+6c+4Pqbd5z4shd4+nhXiPjNtvz4fxNU+7y/RPuHrwT4nvMk+RDndPryOyT6zus0+rzfzPpVp+D7UKAE/WmkDP0cg4z52iuo+V6cIP6u/AD/YcPo+KwsDP0IDBj8mLgk/zXL8PgHK+T4wEtM+Wj7wPpDU0T5duL0+gxjOPnYQtz6g0rk+0ciQPlczlT7YoYw+S49FPhiJSj4="
+        }
+      }
+    },
+    {
+      "id": "auto_len_129",
+      "source": "seed",
+      "description": "Auto SIMD tail/edge length n=129",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+pI94+u87sPmt47z5j6Og+B/3hPur+7j4CcNY+5grTPoUWxj5HzN8+fzTtPhAn2T67Mrw+jNvMPhFa1D7uX+E+poDTPtzcxz53SsI+qRrqPiS3wT5Jecg+BozdPkJ04T7GNd4+wqvOPjuK3T6JqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/YniPh+YtT4AC6A+i/msPgQmpT7ycoY+U5qBPqIROT5krGQ+9+3+PQ0eHz4pjVc9o1BwPaMKiT3sPwu7UiJaPR6dM71LaZm9gm2Uu71vtb2N30C9mp54vaUbuL0cqKG9JHWRvbPwsb2fT8C9zfQZvUubXr2aT3m8hxW1PMcyAr057uy4oNlEPJCtmT1CMuA9YjcCPjuH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Y4Fc+iedFPiFLYz6bGmQ+k80PPhzoIj6JIwc+1378PRp3tj2y+IY9mHzPPKBmYb2lXCm9bB/FvSu38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "bgFEPlTafD790a8+nmmoPkFPwj7H6dA+/3nJPlij1D7kEeg+Ky7cPp4A9z7z5fQ+PcPXPqdrAz+qI94+vM7sPmt47z5j6Og+Bv3hPuv+7j4DcNY+5grTPoQWxj5IzN8+gDTtPhAn2T68Mrw+jNvMPhBa1D7uX+E+poDTPtzcxz52SsI+qRrqPiW3wT5Jecg+B4zdPkJ04T7GNd4+wqvOPjuK3T6IqOI+CykBP3YkAj9hjwc/mO7kPmmX7T7m+fs+6VEAP3CDAD+XQ+Y+xLIEP8ZK8j4UotM+6xnwPn1V2T5L1uI+/IniPh+YtT4AC6A+i/msPgQmpT7ycoY+UpqBPqIROT5krGQ++O3+PQ0eHz4qjVc9o1BwPaMKiT3wPwu7UiJaPR6dM71LaZm9gG2Uu75vtb2O30C9nJ54vaQbuL0cqKG9JHWRvbLwsb2eT8C9zPQZvUibXr2gT3m8gBW1PMgyAr0A8Oy4oNlEPJCtmT1CMuA9YjcCPjyH6D2f4SE+XYk7Pmqebj5tCVE+NQA1Pik5dD4xzY4+yh+HPkT9kT4ZB1s+bP1qPjSfaT6Z4Fc+iedFPiBLYz6cGmQ+lM0PPhzoIj6IIwc+2H78PRh3tj20+IY9oHzPPKBmYb2kXCm9bB/FvSy38L0yCR6+Sqw6vp0AML4EUHy+9TaRvvfznb6ww6G+"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=zeros",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=impulse",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC/"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=fullscale_step",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=subnormal",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA7uNsgO7jbADu42yA7uNsAO7jbIDu42wA"
+        }
+      }
+    },
+    {
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "description": "Auto numeric pathology pattern=harmonic",
+      "inputs": {
+        "n": 129,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.6,
+        "audio": {
+          "len": 129,
+          "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Rmu4+PTb3PiAa2T4J9vM+23juPmus3z6sc/Y+8vfMPtu/xz555MY+pwDrPsuX1D5R18Y+qEzWPoN7xz4bC9I+vgbcPtepxT4dAdM+2pXPPgzWzT5rV90+xxfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6N+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2kdIg8hzk+Pb+sVzx+d2O9fzMovRhYwb0Jqbu9heEAvR0XvL33w6C9lZIdvf/qmb2rHom9zmOVvDwyXL1/+Bq7H0JSvQnvjbzGqN87SF+APc6iBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+P54rPhQOPT6Myjo+kPEKPvtcOD6IhbY9fwyJPXJ4tDwe8yk9++xwPRKQtzvZ2Va9HnlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 129,
+          "b64": "ERhvPpRylz7/ioo+RnWiPtSzvz6hSMk+ZrjTPvGf7D5ZQ84+VQznPgY2/z5Tz/0+CTz5Ppj5Aj/Qmu4+PDb3PiEa2T4I9vM+23juPmys3z6sc/Y+8vfMPtq/xz555MY+qADrPsuX1D5S18Y+qEzWPoR7xz4cC9I+vgbcPtapxT4dAdM+2ZXPPg3WzT5rV90+yBfhPoHF4T5NnuM+PNj+Pq9F7D5eje0+C/MAPylE+T6IqQc/Zt0FP4H9/T70Iwg/AgsCP7KLBT9fZe4+LK7tPkkt8D7LMAE/u0HoPl026j5Hqc0+Ua3KPtlexD6HfbA+eAWiPq0eoD6O+HU+za2LPs6ETT74OxI++N4YPoEoID4xNoM9RWzlPdvhtD2ldIg8hzk+Pb+sVzx+d2O9fjMovRhYwb0Iqbu9hOEAvR0XvL32w6C9lJIdvQDrmb2sHom9yGOVvDwyXL2A+Bq7IEJSvRDvjbzAqN87SF+APdCiBj389AU+UhkhPuzOxz3nKwA+DRlZPq72Oj648UE+Jb5ePqaHcT5Agmc+dUGGPr7LeT5qkY4+w5yFPvpoQz5MRY4+QJ4rPhQOPT6Myjo+kfEKPvxcOD6IhbY9fgyJPXB4tDwg8yk9/OxwPSCQtzvY2Va9HHlJvdTP8r0+Cee9SzoTvsXIUr4JC3i+SLGKvlISlr5Duqi+"
+        }
+      }
+    },
+    {
+      "id": "zero_strength_bypass",
+      "source": "seed",
+      "description": "strength=0.0 exact passthrough",
+      "inputs": {
+        "n": 65,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.0,
+        "audio": {
+          "len": 65,
+          "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD7fC74+yeXaPqo86z69v8I+YNDtPvIW3z4vIOI+elfmPqZA8z7xngM/XicCP8sn/j6P3gg/LxIKP2yI6D7g/+0+ML73Pt0o6z4aYwY/Klb5Pq/3+j4yWNk+FlTVPqjG6z4JJNY+cMfMPq1nwT5hJq4+4J+uPvcXnT4YNHY+WFpiPnyfaD4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 65,
+          "b64": "L816PlsDfj58WI4+rKSwPpW5pD6pjMw+FJbLPsOVyT5RE+I+n3jXPqxC3D5VrP8+EH/9Pnpv6D4ySPg+yW3tPsem5D5y9Po+glTtPjF4AD8+39U+k6H5PvAY1z74Kcw+1fPkPmjkyz5/F+I+HdroPqLavD7lWrk+uxDhPq44zD7fC74+yeXaPqo86z69v8I+YNDtPvIW3z4vIOI+elfmPqZA8z7xngM/XicCP8sn/j6P3gg/LxIKP2yI6D7g/+0+ML73Pt0o6z4aYwY/Klb5Pq/3+j4yWNk+FlTVPqjG6z4JJNY+cMfMPq1nwT5hJq4+4J+uPvcXnT4YNHY+WFpiPnyfaD4="
+        }
+      }
+    },
+    {
+      "id": "boundary_n100_no_hp2",
+      "source": "seed",
+      "description": "n=100 skips hp2_sos drift filter",
+      "inputs": {
+        "n": 100,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.8,
+        "audio": {
+          "len": 100,
+          "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OS7ZPl45+T7BDdU+XMXnPrVYAD9tlPs+kVzQPhHE2D50f/A+Up7UPgywuz4e0OY+pi3QPokYxz6/SuI+rYHbPlkD4j5BRMA+02bPPu5lwT5tk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD7/aLs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPlc+Rz4CDzs+dh/2PTKcND5XYKk94U1EPYQIoT2co5s9SUhIvOZtLL05p1y8fOIZvTL4OL06UvS8ss+lvavvor060a69AjAqvSrua73vqLG9QhNNOYZPn72hlce79iX0PECui7yOlV49fbmaPC511T3KgJs9M2wTPs12tz2mYzE+hhBXPvw2SD7yNSk+8sSDPg=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 100,
+          "b64": "nDdXPsnBhT7l/ZE+Mu6bPj8BrD5VpMw+xW7kPuSn1j4xvfY+SRf7PttF8D763Oc+D7QBPzh3BD9+yfk+OC7ZPl45+T7CDdU+XMXnPrVYAD9ulPs+klzQPhDE2D51f/A+Up7UPgywuz4e0OY+pi3QPogYxz7ASuI+rYHbPlgD4j5CRMA+1GbPPu1lwT5uk8M+pLHRPiO76z6j4/s+7Jv1Psy3+D54Huo+bpEFP/KY6j4sav8+9J4EP77GBj/EHOs+9/gAP8zr6j6ZtwE/2UnvPmOh9j5gWO4+bHbTPmH0zD4Aabs+ZRLCPiVPxD4On6M+mtGdPmBWij6Em6M+78+JPlY+Rz4CDzs+dR/2PTKcND5WYKk94k1EPYQIoT2co5s9SUhIvOZtLL04p1y8fOIZvTL4OL08UvS8sc+lvarvor060a69ADAqvSzua73wqLG9ABBNOYhPn73Alce7+CX0PECui7yQlV49gLmaPC511T3KgJs9M2wTPs12tz2mYzE+hhBXPvw2SD7yNSk+8sSDPg=="
+        }
+      }
+    },
+    {
+      "id": "boundary_n101_with_hp2",
+      "source": "seed",
+      "description": "n=101 activates hp2_sos drift filter",
+      "inputs": {
+        "n": 101,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 0.8,
+        "audio": {
+          "len": 101,
+          "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6T9+4+t/r/PhTM2z5w8us+TW/5PjOd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D4Axrg+bnu5Ptg01D42bbg+eLG4PmI74T7Jcbw+zCW/Pjey0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Po8DAD9g+wA/R9naPsKq9z53GgU/QpzkPuZP6j5EQ/Q+VNEGPw3C+D5S7e4+cmnjPoT+3D5bsu8+5/X0PmzC1T6UMtw+xLXBPoAVwT68d5w+RRWrPs2fjT6JLp0+F6+JPkMlLz5Q3mE+CzMMPuXP4z05MQA+Rp2OPRazPz26MJO851mdPC2LV7tQIvq8fidnvTt8zr2gI5+9mo7QvUP/yb21pd+9bQLevWaSf73kfUu9YfKEvWF3C71wPSM8nfcGvVG5ZryKVwk9KjIpPQtC9z2wMHs9w5X6PRyY4D3GDBk+pAlVPn6uUj4AOng+4veGPgwWgT4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 101,
+          "b64": "zH5NPrNzjz7AYpQ+M7CSPuBHsT6ht8c+oMnZPpZb5T6ua84+5QnNPgH9+j7Zj+Y+h5PdPicD9D6S9+4+tvr/PhTM2z5x8us+Tm/5PjKd9T4CxvM+jbbhPvOD8T4P/MM+QT/JPu4i0D7/xbg+bnu5Ptg01D43bbg+ebG4PmI74T7Icbw+zCW/Pjiy0j6/Q+Y+bJXsPgcS2T6MHtM+G/j1Po8DAD9g+wA/R9naPsKq9z53GgU/QpzkPuZP6j5EQ/Q+VNEGPw3C+D5S7e4+cmnjPoT+3D5bsu8+5/X0PmzC1T6UMtw+xLXBPoAVwT68d5w+RRWrPs2fjT6JLp0+F6+JPkQlLz5Q3mE+CjMMPuXP4z05MQA+Rp2OPRezPz26MJO851mdPDCLV7tRIvq8fidnvTt8zr2gI5+9mo7QvUP/yb20pd+9bgLevWSSf73kfUu9YvKEvWR3C72APSM8nPcGvVC5ZryIVwk9KDIpPQxC9z2wMHs9xJX6PRyY4D3GDBk+pAlVPn6uUj4AOng+4veGPgwWgT4="
+        }
+      }
+    },
+    {
+      "id": "high_strength_clamp",
+      "source": "seed",
+      "description": "Maximum vibrato strength=1.5 boundary gather clamping",
+      "inputs": {
+        "n": 257,
+        "sample_rate": 44100,
+        "lfo_freq": 80.0,
+        "strength": 1.5,
+        "audio": {
+          "len": 257,
+          "b64": "eU1yPolVlD4SU6I+u6esPoYcyz6kbdg+67S3PmAL7j66+8g+4CXZPtGp7D5dwAE/38TXPoOW/z5M0Pw+0b7aPmCXAT8eK+Y+fG32Ptvm5T6Nv/o+dbTHPj6a6T5zmOw++tS/PlQg5D6yxeg+DtzSPvkV2j7sibw+O67APkdX0z48FLk+EJrZPvhi2T5hjM4+YpDdPlhQzD51des+bb3xPr+C8j5MDgE/8arwPjvc4j6J8OY+y2jyPtsLCD8KA+U+aUQFP4W04j6n4v0+63P1PmVy3j5wMfQ+o07ePosb2z6Wges+JEfTPih8pj5o3sg+ieSvPvVmpj7ukYo+mpmCPlPSPz45lmE+aF8aPltSEz6TD/Y9GHisPScHHz2IBjc90MytPPzDuLs/B3Q7xGC0vJoHsL2ognG94eG0vXLzxL3aicm9SF0WvRjSmbzdbcK8pwhEvKSkPr1IQ3m9aS3/u38RvbwzD8U82DBTPdm/JT2ygg8+H4QPPraUxD1G3989wlgaPhByPj6/4ns+SOZZPhYRhz4Tgmo+uG2IPt2BVD6ChnA+lVZhPqhihD6LBjo+UW9VPoIRMz5GZBo+PAr0PYbsET4CAKY9ecLrPd8+yz1Mfo08s7hMPbCnAr1bMCu9K8i6vZvBjb08Jy++QbDyvVqFOL5ufE++btdFvm7jhL6/mqm+wq+ivsvSqr4w2cO+FSOZvhuztL7oZaO+PNWvvgWO177bVb2+joXXvpGkxL4tMsi+avKxvs1f1b6iNcO+Msi5viWOwb4BSuC+LBLAvgfUur7Ctty+8QDLvnO04b5a0tW+ynbTvgdK9r50xdS+z+LbvkSl4L4YoAq/oXj/vhXGAr978gy/Y04ZvwtSF78Schu/m7ogv/r6Lb8K0y2/mZ0cv4KyI787EjC/y/ckvwItLb91Kyu/NJUxv8YlN7+CvyS/MGIpv4gtIL9UFSa/oa8ev4X7Cr8Kwxi/MrUMv2T06r5O7vK+K8/bvj5bs76Eb6u+5yWPvuLLgL6a4xa+Pc4DvpYSuL3g2/G8ObFlPHxPjj0+6sU9PcMiPmSsTT5XGnY+wQphPlFJij6iZp4+zYmvPlRm0T5Ti7k+jCrYPlWO3T7/PuA+fiHzPsKx7j4UzPE+wAzmPqEE3T7sX+E+0CHdPj3SAT839do+boHRPpAu3z5EIvs++R/JPkR+1D639s4+iLLZPr5+yD6lRro+sRe5Pk0E5T6zlME+eMDHPr3t2T7Tesw+2BPRPhcd3z6n7d8+5qrpPpUl7D57F94+Rd3pPn5Z2T46Ff4+nC79PskQCD+givc+/2EHP0qM/T7WOf0+RMcIP2mHAz8uT/8+wxTePm3DAD86l/E+mPnhPhh/0z4="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "5Ggv5BC07T/kaC/kELT9v+RoL+QQtO0/AAAAAAAA8D8/CWdb0Fn+vxRIZBHmzOw/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D++QRZUOUT/v4TV0y97ou4/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "4/QK0ILv7z/j9ArQgu//v+P0CtCC7+8/AAAAAAAA8D+30n2Qfu//vysuMB8O3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 257,
+          "b64": "eU1yPolVlD4SU6I+u6esPoYcyz6kbdg+67S3PmAL7j66+8g+4CXZPtGp7D5dwAE/38TXPoOW/z5L0Pw+0L7aPmCXAT8eK+Y+fG32Ptvm5T6Nv/o+drTHPj6a6T5ymOw++tS/PlMg5D6yxeg+DtzSPvgV2j7sibw+Oq7APkZX0z48FLk+EZrZPvli2T5gjM4+YpDdPlhQzD51des+bb3xPr+C8j5MDgE/8arwPjvc4j6J8OY+y2jyPtsLCD8KA+U+aUQFP4W04j6n4v0+63P1PmVy3j5wMfQ+o07ePosb2z6Wges+JEfTPih8pj5o3sg+ieSvPvVmpj7ukYo+mpmCPlTSPz45lmE+aF8aPltSEz6SD/Y9GHisPSgHHz2IBjc90MytPPzDuLtAB3Q7xGC0vJoHsL2qgnG94eG0vXPzxL3Zicm9SF0WvRjSmbzgbcK8oAhEvKSkPr1IQ3m9YC3/u4ARvbwwD8U82DBTPdi/JT2ygg8+H4QPPraUxD1G3989wlgaPhByPj6/4ns+SOZZPhYRhz4Tgmo+uG2IPt2BVD6ChnA+lVZhPqhihD6KBjo+UW9VPoIRMz5GZBo+Pgr0PYbsET4EAKY9eMLrPd4+yz1Qfo08sLhMPbCnAr1cMCu9LMi6vZrBjb08Jy++QbDyvVqFOL5ufE++btdFvm7jhL6/mqm+wq+ivsvSqr4w2cO+FSOZvhuztL7oZaO+PNWvvgWO177bVb2+joXXvpGkxL4tMsi+avKxvs1f1b6iNcO+Msi5viaOwb4BSuC+LBLAvgjUur7Ctty+8QDLvnS04b5a0tW+ynbTvghK9r51xdS+0OLbvkWl4L4YoAq/oXj/vhXGAr978gy/Y04ZvwtSF78Schu/m7ogv/r6Lb8K0y2/mZ0cv4KyI787EjC/y/ckvwItLb91Kyu/NJUxv8YlN7+CvyS/MGIpv4gtIL9UFSa/oa8ev4b7Cr8Kwxi/MrUMv2T06r5O7vK+Ks/bvj5bs76Eb6u+5iWPvuLLgL6a4xa+Pc4DvpgSuL3g2/G8QLFlPHxPjj0+6sU9PcMiPmSsTT5XGnY+wQphPlFJij6iZp4+zYmvPlRm0T5Ui7k+jCrYPlWO3T7+PuA+fiHzPsKx7j4UzPE+vwzmPqEE3T7tX+E+0CHdPjzSAT829do+boHRPpAu3z5FIvs++B/JPkN+1D629s4+iLLZPr9+yD6lRro+sBe5PkwE5T6zlME+eMDHPr7t2T7Tesw+2BPRPhcd3z6m7d8+5qrpPpUl7D58F94+Rd3pPn5Z2T46Ff4+nC79PskQCD+givc+/2EHP0qM/T7WOf0+RMcIP2mHAz8uT/8+wxTePm3DAD86l/E+mPnhPhh/0z4="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "description": "[NaN propagation in block path] Same overflow, but a2=-1. Y becomes +Inf without forming NaN. The scalar clamp handles Inf correctly, so the",
+      "inputs": {
+        "n": 104,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 104,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAGr4wAAAAAAAAPC/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 104,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "description": "[Marginally unstable, high-gain hp4 vs block-8 Toeplitz rounding] Pole at 1.05 with b0=100 keeps h[k] below 1e6, so the block path is taken.",
+      "inputs": {
+        "n": 40,
+        "sample_rate": 48000,
+        "lfo_freq": 5.0,
+        "strength": 1.0,
+        "audio": {
+          "len": 40,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "AAAAAAAAWUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D/NzMzMzMzwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 40,
+          "b64": "AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPw=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "description": "[Non-normalized a0 convention] a0=2 in both sections. The kernel divides every coefficient by a0. If the reference DF-IIT does not normalize",
+      "inputs": {
+        "n": 16,
+        "sample_rate": 16000,
+        "lfo_freq": 250.0,
+        "strength": 1.5,
+        "audio": {
+          "len": 16,
+          "b64": "AACAPwAAAAAAAIC/AAAAAAAAgD8AAAAAAACAvwAAAAAAAAA/AAAAAAAAAL8AAAAAAACAPgAAAAAAAIC+AAAAAA=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "zczMzMzM/D/NzMzMzMwMwM3MzMzMzPw/AAAAAAAAAEB7FK5H4XoMwJqZmZmZmfk/AAAAAAAAAEAAAAAAAAAQwAAAAAAAAABAAAAAAAAAAEBmZmZmZmYOwB+F61G4Hv0/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "ya8fYoOl/z/Jrx9ig6UPwMmvH2KDpf8/AAAAAAAAAEClIqFvA6UPwCAW3qMGTP8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 16,
+          "b64": "AACAPwAAAAAAAIC/AAAAAAAAgD8AAAAAAACAvwAAAAAAAAA/AAAAAAAAAL8AAAAAAACAPgAAAAAAAIC+AAAAAA=="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "description": "[f32 step rounding trap] step=(float)(2*441/44100)=0.0199999996f. In float, 50*step rounds to exactly 1.0f, giving bit=1. In double it is 0.",
+      "inputs": {
+        "n": 101,
+        "sample_rate": 44100,
+        "lfo_freq": 441.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 101,
+          "b64": "AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAC/AAAAPwAAAL8AAAA/AAAAvwAAAD8="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "zczMzMzM7D/NzMzMzMz8v83MzMzMzOw/AAAAAAAA8D97FK5H4Xr8v5qZmZmZmek/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D9mZmZmZmb+vx+F61G4Hu0/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 101,
+          "b64": "ZARJP5TNLb8KRNU+V66Rvk8+ez0waLY9rsqPvhKF4j5FLRy/WsFGPxYgWL+GiDM/3aEJv7V8zz6kwn2+9tT7PbTz1Twz7xS+AemRPg/JzL7BjAc/cgUkv7OgQj+aaUy/Q1sxP7xbFr/MpPg+5AXHvjIulT7TGU++6ozgPfDy4by9cXW9aNsKPs/yXr5qQpM+6nG6vpmG2z7ayv++tTAPPzjbH7/6/C0/yzI9v7g7Sj/pA1i/p1VjP1rbV79PI0w/F6hBvy0/Nz+bGDW/0WK2PhDwS7zMn6a+4wwoPxgZML8uJr0+2CdqvTGhfr7YeAw/HZlXvw+XJj8Zs7y+q8a+PXKtNT5H2OG+2EYzP6BGN78nS/A+HjJovoD9D7yBVnY+2D3uvmPALz/DA2G/TX4rP6ue7b6+wYc+kwiOvVo+9b2Pjpw+wnf4vuJpKT9e+1S/b7grP9IYAr/K+LM+4qNKvpRgTD0GgsI9CydwvjPkvT7fkQC/flshP+PwQL8Uq18/OoRKv3XiLT+ZIhK/4MzuPnevQr8="
+        }
+      }
+    },
+    {
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "description": "[n=1 degenerate case] max_idx=0, so i0 is always 0. Sentinel band[1]=band[0] is written into scratch. check_audio_finite uses a masked load ",
+      "inputs": {
+        "n": 1,
+        "sample_rate": 8000,
+        "lfo_freq": 1.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 1,
+          "b64": "AACAPw=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "zczMzMzM7D/NzMzMzMz8v83MzMzMzOw/AAAAAAAA8D97FK5H4Xr8v5qZmZmZmek/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D9mZmZmZmb+vx+F61G4Hu0/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "ya8fYoOl7z/Jrx9ig6X/v8mvH2KDpe8/AAAAAAAA8D+lIqFvA6X/vyAW3qMGTO8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 1,
+          "b64": "AACAPw=="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_0",
+      "source": "red_team",
+      "description": "n==0 early return must happen after all scalar and SOS guards and must touch no buffers. Valid params with an empty audio buffer: expect 0.",
+      "inputs": {
+        "n": 0,
+        "sample_rate": 44100,
+        "lfo_freq": 5.0,
+        "strength": 1.0,
+        "audio": {
+          "len": 0,
+          "b64": ""
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 0,
+          "b64": ""
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_1",
+      "source": "red_team",
+      "description": "n=1: max_idx=0, so idx is always clamped to 0 and band[1] sentinel = band[0]. The pass-3 tail mask is k=1. Must not read band[1] past scratc",
+      "inputs": {
+        "n": 1,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 1,
+          "b64": "AAAAPw=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 1,
+          "b64": "AAAAPw=="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_2",
+      "source": "red_team",
+      "description": "n=2 full-scale step on the n<=100 scalar drift path. idx is clamped to n-1=1, so frac must be 0 and the read hits the band[2] sentinel.",
+      "inputs": {
+        "n": 2,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 2,
+          "b64": "AACAPwAAgL8="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 2,
+          "b64": "AACAPwAAgL8="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_3",
+      "source": "red_team",
+      "description": "n=7 (<16) forces the scalar hp4 path (stable requires n>=16) and the 7-lane masked pass-3 tail. step=0.25 is exact, so bit flips land at i=4",
+      "inputs": {
+        "n": 7,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 7,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPw=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 7,
+          "b64": "D8WgPwImjL8bEkQ/cSQPvyttXT9+fZ6/uFSFPw=="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_4",
+      "source": "red_team",
+      "description": "n=15 subnormal f32 input (1e-38, 1e-45 denormals). The exp-mask finite check must not flag denormals, and the f64 filter with sq_orig ~1e-76",
+      "inputs": {
+        "n": 15,
+        "sample_rate": 44100,
+        "lfo_freq": 100.0,
+        "strength": 1.5,
+        "audio": {
+          "len": 15,
+          "b64": "7uNsAO7jbIABAAAAAQAAgO7jbADu42yAAQAAAAEAAIDu42wA7uNsgAEAAAABAACA7uNsAO7jbIABAAAA"
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 15,
+          "b64": "7uNsAO7jbIABAAAAAQAAgO7jbADu42yAAQAAAAEAAIDu42wA7uNsgAEAAAABAACA7uNsAO7jbIABAAAA"
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_5",
+      "source": "red_team",
+      "description": "n=16 exactly: first case to enter the block-8 AVX-512 hp4 path, with zero scalar tail. Block state vS, Z/A/B matrices and total_ones reducti",
+      "inputs": {
+        "n": 16,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 16,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvw=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 16,
+          "b64": "VFGkP76Cir8iFDI/gnbivgIiNj/XVYa/KK6qPxB8hb8U+Ks/+viDv66dPD+po9K+QxY9P4xSg78CPK0/kFmDvw=="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_6",
+      "source": "red_team",
+      "description": "n=17: SIMD hp4 block followed by a 1-sample scalar tail resumed from the stored vS state. A state handoff error shows up at index 16.",
+      "inputs": {
+        "n": 17,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 17,
+          "b64": "AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8AAIC/AACAPwAAgL8AAIA/AACAvwAAgD8="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 17,
+          "b64": "BOKiP8o/i7/Epjk/VpH7vjmeRj+je5C/8h6bP+BwaL9iyZc/wFqXv9tdaD8D0xq/+g1yP/zQn78dYYs/ml8/v8+yhj8="
+        }
+      }
+    },
+    {
+      "id": "red_xover_06_7",
+      "source": "red_team",
+      "description": "n=31 unit impulse at index 0. Checks h[] (impulse response) and the B matrix orientation (B[7-k]) in the block hp4. The tail of 15 exercises",
+      "inputs": {
+        "n": 31,
+        "sample_rate": 8000,
+        "lfo_freq": 1000.0,
+        "strength": 2.0,
+        "audio": {
+          "len": 31,
+          "b64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+        },
+        "hp4_sos": {
+          "len": 12,
+          "b64": "TRWMSuoE6j9NFYxK6gT6v00VjErqBOo/AAAAAAAA8D/YgXNGlPb7vwfwFkhQ/Og/AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8D/Xo3A9Ctf9v5f/kH77Ouw/"
+        },
+        "hp2_sos": {
+          "len": 6,
+          "b64": "c4V3uYjv7z9zhXe5iO//v3OFd7mI7+8/AAAAAAAA8D8BwRw9fu//v8mTpGsm3+8/"
+        }
+      },
+      "expected": {
+        "out_audio": {
+          "len": 31,
+          "b64": "aBWBPwAfNTuArxQ8oLVtPHDUBTygGzI7AHPdukD6r7uYqoK6EF7TOmC7PDtwy007gCG+OgAKNTqABwc6QJpMOoCrRDoA9UE5QKMxukCE0rrAo1m6AKYcuCBbPTogdrc6rH4ROnAnC7lghRe6UCZcukDW3bkA3jy5APSqtw=="
+        }
+      }
+    }
+  ],
+  "candidates": {
+    "ss_01": {
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "model_tier": "Gemini 4 Neon (Low)",
+      "generation": 0,
+      "design_summary": "Faithful standard C translation of the 4-stage Melos growl pipeline using DF-II Transposed biquad cascades, IEEE-754 float LFO stepping, zero-mean drift integration, and clamped linear gather with f64 RMS compensation.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c",
+      "code_sha256": "798fd6f806d0",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": 1.2389,
+        "iqr_ms": 0.30128,
+        "throughput": 35.5960933085802,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": 4.4123,
+        "scaling_ratio": 3.561465816450077,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:194:9: remark: vectorized loop (vectorization width: 8, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:190:9: remark: vectorized loop (vectorization width: 8, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:67:5: remark: the cost-model indicates that vectorization is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:67:5: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:116:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:135:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:149:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:166:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\ss_01.c:16:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 833,
+        "asm_xmm_insns": 266,
+        "asm_ymm_insns": 25,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 128,
+        "asm_snippet": "1800013a0:     \tpush\tr15\n1800013a2:     \tpush\tr14\n1800013a4:     \tpush\tr13\n1800013a6:     \tpush\tr12\n1800013a8:     \tpush\trsi\n1800013a9:     \tpush\trdi\n1800013aa:     \tpush\trbp\n1800013ab:     \tpush\trbx\n1800013ac:     \tsub\trsp, 0xe8\n1800013b3:     \tvmovapd\txmmword ptr [rsp + 0xd0], xmm11\n1800013bc:     \tvmovapd\txmmword ptr [rsp + 0xc0], xmm10\n1800013c5:     \tvmovdqa\txmmword ptr [rsp + 0xb0], xmm9\n1800013ce:     \tvmovdqa\txmmword ptr [rsp + 0xa0], xmm8\n1800013d7:     \tvmovapd\txmmword ptr [rsp + 0x90], xmm7\n1800013e0:     \tvmovapd\txmmword ptr [rsp + 0x80], xmm6\n1800013e9:     \tmov\tr14d, r8d\n1800013ec:     \tmov\tr13, rcx\n1800013ef:     \tcmp\tedx, 0x1e8481\n1800013f5:     \tsetae\tal\n1800013f8:     \tlea\tecx, [r14 - 0x2ee01]\n1800013ff:     \tcmp\tecx, 0xfffd313f\n180001405:     \tsetb\tcl\n180001408:     \tor\tcl, al\n18000140a:     \tmov\teax, 0xffffffff\n18000140f:     \tje\t0x18000145b <melos_growl_wave_mod_kernel+0xbb>\n180001411:     \tvmovaps\txmm6, xmmword ptr [rsp + 0x80]\n18000141a:     \tvmovaps\txmm7, xmmword ptr [rsp + 0x90]\n180001423:     \tvmovaps\txmm8, xmmword ptr [rsp + 0xa0]\n18000142c:     \tvmovaps\txmm9, xmmword ptr [rsp + 0xb0]\n180001435:     \tvmovaps\txmm10, xmmword ptr [rsp + 0xc0]\n18000143e:     \tvmovaps\txmm11, xmmword ptr [rsp + 0xd0]\n180001447:     \tadd\trsp, 0xe8\n18000144e:     \tpop\trbx\n18000144f:     \tpop\trbp\n180001450:     \tpop\trdi\n180001451:     \tpop\trsi\n180001452:     \tpop\tr12\n180001454:     \tpop\tr13\n180001456:     \tpop\tr14\n180001458:     \tpop\tr15\n18000145a:     \tret\n18000145b:     \tvmovq\trcx, xmm3\n180001460:     \tshr\trcx, 0x34\n180001464:     \tand\tecx, 0x7ff\n18000146a:     \tcmp\tecx, 0x7ff\n180001470:     \tsetae\tcl\n180001473:     \tvucomisd\txmm3, qword ptr [rip + 0x1bdd] # 0x180003058 <.refptr.__xi_z+0x8>\n18000147b:     \tja\t0x180001411 <melos_growl_wave_mod_kernel+0x71>\n18000147d:     \tvmovsd\txmm0, qword ptr [rip + 0x1bdb] # 0x180003060 <.refptr.__xi_z+0x10>\n180001485:     \tvucomisd\txmm0, xmm3\n180001489:     \tja\t0x180001411 <melos_growl_wave_mod_kernel+0x71>\n18000148b:     \ttest\tcl, cl\n18000148d:     \tjne\t0x180001411 <melos_growl_wave_mod_kernel+0x71>\n18000148f:     \tvmovq\txmm6, qword ptr [rsp + 0x150]\n180001498:     \tmov\tcl, 0x3f\n18000149a:     \tvmovq\tr8, xmm6\n18000149f:     \tbzhi\trcx, r8, rcx\n1800014a4:     \tlea\tr9, [rcx - 0x1]\n1800014a8:     \tmovabs\tr10, 0xfffffffffffff\n1800014b2:     \tcmp\tr9, r10\n1800014b5:     \tsetb\tr9b\n1800014b9:     \ttest\tr8, r8\n1800014bc:     \tsets\tr8b\n1800014c0:     \tand\tr9b, r8b\n1800014c3:     \tmovabs\tr10, 0x7ff0000000000000\n1800014cd:     \tcmp\trcx, r10\n1800014d0:     \tsetg\tr10b\n1800014d4:     \tsete\tr11b\n1800014d8:     \tor\tr11b, r10b\n1800014db:     \tor\tr11b, r9b\n... (763 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 3562,
+      "completion_tokens": 2231,
+      "total_tokens": 5793,
+      "llm_latency_s": 33.965,
+      "created_at": 1797274406.654771
+    },
+    "algo_02": {
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Eliminates 5 of 6 temporary buffers via 4-pass streaming fusion with k=8 AVX-512 state-space block biquads (cutting IIR recurrence latency to ~1 cyc/sample), register-resident LFO prefix-sum + gather + RMS accumulation, and AVX-512 FMA complement mixing.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c",
+      "code_sha256": "5e7ed7795dc0",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 38,
+        "median_ms": 0.33003571428571427,
+        "iqr_ms": 0.06747857142857144,
+        "throughput": 133.6219023915161,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": 1.675675,
+        "scaling_ratio": 5.077253543988746,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:326:9: remark: vectorized loop (vectorization width: 4, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:500:9: remark: vectorized loop (vectorization width: 8, interleaved count: 4) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:488:9: remark: vectorized loop (vectorization width: 8, interleaved count: 4) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:277:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:225:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:254:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:319:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:369:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:418:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:444:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:493:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:480:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\algo_02.c:134:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 1225,
+        "asm_xmm_insns": 339,
+        "asm_ymm_insns": 115,
+        "asm_zmm_insns": 92,
+        "asm_branch_insns": 162,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x2fbb8\n1800013b1:     \tcall\t0x1800039ac <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0x2fb20], xmm13\n1800013c9:     \tvmovapd\txmmword ptr [rbp + 0x2fb10], xmm12\n1800013d1:     \tvmovapd\txmmword ptr [rbp + 0x2fb00], xmm11\n1800013d9:     \tvmovaps\txmmword ptr [rbp + 0x2faf0], xmm10\n1800013e1:     \tvmovapd\txmmword ptr [rbp + 0x2fae0], xmm9\n1800013e9:     \tvmovapd\txmmword ptr [rbp + 0x2fad0], xmm8\n1800013f1:     \tvmovapd\txmmword ptr [rbp + 0x2fac0], xmm7\n1800013f9:     \tvmovapd\txmmword ptr [rbp + 0x2fab0], xmm6\n180001401:     \tand\trsp, -0x40\n180001405:     \tcmp\tedx, 0x1e8481\n18000140b:     \tsetae\tal\n18000140e:     \tlea\tr9d, [r8 - 0x2ee01]\n180001415:     \tcmp\tr9d, 0xfffd313f\n18000141c:     \tsetb\tr9b\n180001420:     \tor\tr9b, al\n180001423:     \tmov\teax, 0xffffffff\n180001428:     \tje\t0x18000147e <melos_growl_wave_mod_kernel+0xde>\n18000142a:     \tvmovaps\txmm6, xmmword ptr [rbp + 0x2fab0]\n180001432:     \tvmovaps\txmm7, xmmword ptr [rbp + 0x2fac0]\n18000143a:     \tvmovaps\txmm8, xmmword ptr [rbp + 0x2fad0]\n180001442:     \tvmovaps\txmm9, xmmword ptr [rbp + 0x2fae0]\n18000144a:     \tvmovaps\txmm10, xmmword ptr [rbp + 0x2faf0]\n180001452:     \tvmovaps\txmm11, xmmword ptr [rbp + 0x2fb00]\n18000145a:     \tvmovaps\txmm12, xmmword ptr [rbp + 0x2fb10]\n180001462:     \tvmovaps\txmm13, xmmword ptr [rbp + 0x2fb20]\n18000146a:     \tlea\trsp, [rbp + 0x2fb38]\n180001471:     \tpop\trbx\n180001472:     \tpop\trdi\n180001473:     \tpop\trsi\n180001474:     \tpop\tr12\n180001476:     \tpop\tr13\n180001478:     \tpop\tr14\n18000147a:     \tpop\tr15\n18000147c:     \tpop\trbp\n18000147d:     \tret\n18000147e:     \tvmovq\tr9, xmm3\n180001483:     \tshr\tr9, 0x34\n180001487:     \tand\tr9d, 0x7ff\n18000148e:     \tcmp\tr9d, 0x7ff\n180001495:     \tsetae\tr9b\n180001499:     \tvucomisd\txmm3, qword ptr [rip + 0x2bdf] # 0x180004080 <.refptr.__xi_z+0x30>\n1800014a1:     \tja\t0x18000142a <melos_growl_wave_mod_kernel+0x8a>\n1800014a3:     \tvmovsd\txmm8, qword ptr [rip + 0x2bdd] # 0x180004088 <.refptr.__xi_z+0x38>\n1800014ab:     \tvucomisd\txmm8, xmm3\n1800014af:     \tja\t0x18000142a <melos_growl_wave_mod_kernel+0x8a>\n1800014b5:     \ttest\tr9b, r9b\n1800014b8:     \tjne\t0x18000142a <melos_growl_wave_mod_kernel+0x8a>\n1800014be:     \tvmovq\txmm6, qword ptr [rbp + 0x2fba0]\n1800014c6:     \tmov\tr9b, 0x3f\n1800014c9:     \tvmovq\tr10, xmm6\n1800014ce:     \tbzhi\tr9, r10, r9\n1800014d3:     \tlea\tr11, [r9 - 0x1]\n1800014d7:     \tmovabs\trsi, 0xfffffffffffff\n1800014e1:     \tcmp\tr11, rsi\n1800014e4:     \tsetb\tr11b\n1800014e8:     \ttest\tr10, r10\n1800014eb:     \tsets\tr10b\n1800014ef:     \tand\tr11b, r10b\n... (1155 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 4133,
+      "completion_tokens": 7426,
+      "total_tokens": 11559,
+      "llm_latency_s": 187.962,
+      "created_at": 1797274598.8651628
+    },
+    "simd_03": {
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Eliminates 5 of 6 temporary buffers via a static 64-byte-aligned scratch buffer, accelerates both 4th-order `hp4_sos` and 2nd-order `hp2_sos` IIR cascades with block-8 AVX-512F state-space matrix vectorization, fuses LFO synthesis, AVX2 integer prefix-sum drift, `hp2_sos`, single-instruction 64-bit `vpgatherdq` adjacent-pair gather, and f64 RMS accumulation into one streaming pass, and finishes with an AVX-512F FMA mix pass with masked tails.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\simd_03.c",
+      "code_sha256": "6aec5fb71860",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`.",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": true,
+      "red_team_notes": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent cal",
+      "prompt_tokens": 4184,
+      "completion_tokens": 10714,
+      "total_tokens": 14898,
+      "llm_latency_s": 203.513,
+      "created_at": 1797274612.6031342
+    },
+    "micro_04": {
+      "id": "micro_04",
+      "parent_id": "ss_01",
+      "island": "island_cache_microarch",
+      "role": "cache_microarch_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 1,
+      "design_summary": "Fused 3-pass Tiger Lake kernel combining 4x-unrolled AVX-512 finite-check/LFO reduction, K=4 AVX2/FMA block state-space biquad cascades (halving IIR recurrence latency to 2 cycles/sample) with 64-byte aligned persistent scratch, branchless padded 64-bit pair-gather interpolation, and 4x-unrolled AVX-512 FMA final mix.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\micro_04.c",
+      "code_sha256": "97bf266d3362",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_raw, g_band_dyn, g_mod_cap, g_mod_raw, g_mod_dyn). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`.",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_raw, g_band_dyn, g_mod_cap, g_mod_raw, g_mod_dyn). Every kernel MUST be 100% thread-safe and ree",
+      "prompt_tokens": 4094,
+      "completion_tokens": 8147,
+      "total_tokens": 12241,
+      "llm_latency_s": 231.005,
+      "created_at": 1797274640.3048005
+    },
+    "refine_05": {
+      "id": "refine_05",
+      "parent_id": "simd_03",
+      "island": "island_avx512_fma",
+      "role": "microarch_optimizer",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 2,
+      "design_summary": "Fuses input finiteness validation into the 4th-order block-8 AVX-512 state-space IIR pass, replaces `valignq` Toeplitz shifts and `B*x` horizontal reductions with shared column-broadcast FMAs (cutting Port 5 shuffle pressure nearly in half), replaces 64-bit `vpgatherdq` in the fused LFO/drift/HP2 pass with a guarded single-load 16-float `vpermps` window lookup, and runs the final AVX-512 FMA mix backward for L2 cache locality.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\refine_05.c",
+      "code_sha256": "4c2856373d89",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`.",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": false,
+      "red_team_notes": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent cal",
+      "prompt_tokens": 16119,
+      "completion_tokens": 11664,
+      "total_tokens": 27783,
+      "llm_latency_s": 245.868,
+      "created_at": 1797275068.4157872
+    },
+    "xover_06": {
+      "id": "xover_06",
+      "parent_id": "simd_03",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 2,
+      "design_summary": "Fuses audio finite-validation and exact f32-step LFO bit-counting into a 16-wide 2x-unrolled block-8 AVX-512F 4th-order `hp4_sos` pass (eliminating Pass 0 and cutting Port 5 shuffle pressure via `vpermpd` unified state broadcasts and `unpack/perm2f128` reductions), accelerates the streaming LFO/prefix-sum/`hp2_sos`/`vpgatherdq` pass by folding `-2*half_diff` into the precomputed Toeplitz/input matrices and using AVX-512VL masked bit-prefix sums, and finishes with a 4x-unrolled AVX-512F FMA mix over a static 64-byte-aligned scratch buffer with masked tails.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\xover_06.c",
+      "code_sha256": "eace3ac07012",
+      "telemetry": {
+        "compiled": false,
+        "compile_error": "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_dyn, g_band_raw, g_mod_cap, g_mod_dyn, g_mod_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`.",
+        "ubsan_passed": false,
+        "ubsan_error": "",
+        "guard_passed": false,
+        "correctness_passed": false,
+        "failed_case": "",
+        "verified_ce_count": 0,
+        "median_ms": null,
+        "iqr_ms": null,
+        "throughput": null,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": null,
+        "scaling_ratio": null,
+        "rpass_vectorized": [],
+        "rpass_missed": [],
+        "asm_total_insns": 0,
+        "asm_xmm_insns": 0,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 0,
+        "asm_branch_insns": 0,
+        "asm_snippet": ""
+      },
+      "red_team_audited": true,
+      "red_team_notes": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_dyn, g_band_raw, g_mod_cap, g_mod_dyn, g_mod_raw). Every kernel MUST be 100% thread-safe and ree",
+      "prompt_tokens": 22615,
+      "completion_tokens": 13140,
+      "total_tokens": 35755,
+      "llm_latency_s": 267.093,
+      "created_at": 1797275089.453906
+    },
+    "reent_07": {
+      "id": "reent_07",
+      "parent_id": "xover_06",
+      "island": "crossover",
+      "role": "post_redteam_repair",
+      "model_tier": "Gemini 4 Neon (Medium)",
+      "generation": 3,
+      "design_summary": "Replaces non-reentrant static/global scratch buffers with a 64-byte-aligned stack buffer (<= 192 KB) and `malloc`/`free` fallback while preserving the fused 16-wide 2x-unrolled AVX-512F `hp4_sos`/finite-check/LFO pass, folded-scale AVX-512VL prefix-sum/`hp2_sos`/`vpgatherdq` pass, and 4x-unrolled AVX-512F FMA mix pass.",
+      "code_path": "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c",
+      "code_sha256": "b2963e26ee4d",
+      "telemetry": {
+        "compiled": true,
+        "compile_error": "",
+        "ubsan_passed": true,
+        "ubsan_error": "",
+        "guard_passed": true,
+        "correctness_passed": true,
+        "failed_case": "",
+        "verified_ce_count": 38,
+        "median_ms": 0.1594909090909091,
+        "iqr_ms": 0.023977272727272736,
+        "throughput": 276.50478796169625,
+        "throughput_unit": "MSamp/s",
+        "scale_median_ms": 0.7658333333333334,
+        "scaling_ratio": 4.801736586107311,
+        "rpass_vectorized": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:64:5: remark: vectorized loop (vectorization width: 4, interleaved count: 1) [-Rpass=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:64:5: remark: vectorized loop (vectorization width: 4, interleaved count: 1) [-Rpass=loop-vectorize]"
+        ],
+        "rpass_missed": [
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:731:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:755:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:781:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:13:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:24:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:102:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:198:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:326:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:136:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]",
+          "C:\\Project\\llvm\\runs\\melos02_melos_growl_wave_mod\\candidates\\reent_07.c:456:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]"
+        ],
+        "asm_total_insns": 598,
+        "asm_xmm_insns": 144,
+        "asm_ymm_insns": 0,
+        "asm_zmm_insns": 27,
+        "asm_branch_insns": 98,
+        "asm_snippet": "1800013a0:     \tpush\trbp\n1800013a1:     \tpush\tr15\n1800013a3:     \tpush\tr14\n1800013a5:     \tpush\tr13\n1800013a7:     \tpush\tr12\n1800013a9:     \tpush\trsi\n1800013aa:     \tpush\trdi\n1800013ab:     \tpush\trbx\n1800013ac:     \tmov\teax, 0x2efb8\n1800013b1:     \tcall\t0x18000648c <___chkstk_ms>\n1800013b6:     \tsub\trsp, rax\n1800013b9:     \tlea\trbp, [rsp + 0x80]\n1800013c1:     \tvmovapd\txmmword ptr [rbp + 0x2ef20], xmm11\n1800013c9:     \tvmovapd\txmmword ptr [rbp + 0x2ef10], xmm10\n1800013d1:     \tvmovapd\txmmword ptr [rbp + 0x2ef00], xmm9\n1800013d9:     \tvmovapd\txmmword ptr [rbp + 0x2eef0], xmm8\n1800013e1:     \tvmovapd\txmmword ptr [rbp + 0x2eee0], xmm7\n1800013e9:     \tvmovapd\txmmword ptr [rbp + 0x2eed0], xmm6\n1800013f1:     \tand\trsp, -0x40\n1800013f5:     \tcmp\tedx, 0x1e8481\n1800013fb:     \tsetae\tal\n1800013fe:     \tlea\tr9d, [r8 - 0x2ee01]\n180001405:     \tcmp\tr9d, 0xfffd313f\n18000140c:     \tsetb\tr9b\n180001410:     \tor\tr9b, al\n180001413:     \tmov\teax, 0xffffffff\n180001418:     \tje\t0x18000145e <melos_growl_wave_mod_kernel+0xbe>\n18000141a:     \tvmovaps\txmm6, xmmword ptr [rbp + 0x2eed0]\n180001422:     \tvmovaps\txmm7, xmmword ptr [rbp + 0x2eee0]\n18000142a:     \tvmovaps\txmm8, xmmword ptr [rbp + 0x2eef0]\n180001432:     \tvmovaps\txmm9, xmmword ptr [rbp + 0x2ef00]\n18000143a:     \tvmovaps\txmm10, xmmword ptr [rbp + 0x2ef10]\n180001442:     \tvmovaps\txmm11, xmmword ptr [rbp + 0x2ef20]\n18000144a:     \tlea\trsp, [rbp + 0x2ef38]\n180001451:     \tpop\trbx\n180001452:     \tpop\trdi\n180001453:     \tpop\trsi\n180001454:     \tpop\tr12\n180001456:     \tpop\tr13\n180001458:     \tpop\tr14\n18000145a:     \tpop\tr15\n18000145c:     \tpop\trbp\n18000145d:     \tret\n18000145e:     \tvucomisd\txmm3, qword ptr [rip + 0x5c1a] # 0x180007080 <.refptr.__xi_z+0x30>\n180001466:     \tjb\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n180001468:     \tvmovsd\txmm0, qword ptr [rip + 0x5c18] # 0x180007088 <.refptr.__xi_z+0x38>\n180001470:     \tvucomisd\txmm0, xmm3\n180001474:     \tjb\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n180001476:     \tvmovsd\txmm7, qword ptr [rbp + 0x2efa0]\n18000147e:     \tvxorpd\txmm0, xmm0, xmm0\n180001482:     \tvucomisd\txmm7, xmm0\n180001486:     \tjb\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n180001488:     \tvmovsd\txmm0, qword ptr [rip + 0x5c00] # 0x180007090 <.refptr.__xi_z+0x40>\n180001490:     \tvucomisd\txmm0, xmm7\n180001494:     \tjb\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n180001496:     \tmov\tr10, qword ptr [rbp + 0x2efa8]\n18000149d:     \ttest\tr10, r10\n1800014a0:     \tje\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n1800014a6:     \tmov\tr12, qword ptr [rbp + 0x2efb0]\n1800014ad:     \ttest\tr12, r12\n1800014b0:     \tje\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n1800014b6:     \tmov\trsi, qword ptr [rbp + 0x2efb8]\n1800014bd:     \ttest\tedx, edx\n1800014bf:     \tje\t0x1800014d3 <melos_growl_wave_mod_kernel+0x133>\n1800014c1:     \ttest\trcx, rcx\n1800014c4:     \tje\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n1800014ca:     \ttest\trsi, rsi\n1800014cd:     \tje\t0x18000141a <melos_growl_wave_mod_kernel+0x7a>\n1800014d3:     \tmov\tr14, qword ptr [r10]\n1800014d6:     \tmov\tr9, r14\n... (528 more instructions omitted)"
+      },
+      "red_team_audited": false,
+      "red_team_notes": "",
+      "prompt_tokens": 15318,
+      "completion_tokens": 12873,
+      "total_tokens": 28191,
+      "llm_latency_s": 112.64,
+      "created_at": 1797277804.2373595
+    }
+  },
+  "diagnostics": {
+    "crossover": {
+      "target_candidate_id": "reent_07",
+      "island": "crossover",
+      "bottleneck_type": "MICROARCH",
+      "headline": "Vectorized candidate (0 YMM, 27 ZMM insns; 0.159ms, 276.5 MSamp/s) — micro-arch / crossover headroom",
+      "evidence": [
+        "Static ASM: 598 insns, 98 branches, 0 YMM, 27 ZMM.",
+        "Scaling 4xLen/1xLen = 4.80x.",
+        "Inspect hot ASM loop for wasted instructions, branch mispredictions, memory traffic, or wider AVX-512 saturation."
+      ],
+      "recommended_role": "microarch_optimizer"
+    },
+    "island_avx512_fma": {
+      "target_candidate_id": "refine_05",
+      "island": "island_avx512_fma",
+      "bottleneck_type": "COMPILE_OR_UB",
+      "headline": "Compilation failed",
+      "evidence": [
+        "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`."
+      ],
+      "recommended_role": "fast_fixer"
+    },
+    "island_cache_microarch": {
+      "target_candidate_id": "micro_04",
+      "island": "island_cache_microarch",
+      "bottleneck_type": "COMPILE_OR_UB",
+      "headline": "Compilation failed",
+      "evidence": [
+        "Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_raw, g_band_dyn, g_mod_cap, g_mod_raw, g_mod_dyn). Every kernel MUST be 100% thread-safe and reentrant across concurrent callers: use 64-byte-aligned stack buffers (<= 192 KB) with malloc/free fallback for larger sizes, or mark read-only constant tables `static const`."
+      ],
+      "recommended_role": "fast_fixer"
+    }
+  },
+  "dead_ends": [
+    {
+      "candidate_id": "xover_06",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "summary": "Fuses audio finite-validation and exact f32-step LFO bit-counting into a 16-wide 2x-unrolled block-8 AVX-512F 4th-order `hp4_sos` pass (eliminating Pass 0 and cutting Port 5 shuffle pressure via `vpermpd` unified state broadcasts and `unpack/perm2f128` reductions), accelerates the streaming LFO/prefix-sum/`hp2_sos`/`vpgatherdq` pass by folding `-2*half_diff` into the precomputed Toeplitz/input matrices and using AVX-512VL masked bit-prefix sums, and finishes with a 4x-unrolled AVX-512F FMA mix over a static 64-byte-aligned scratch buffer with masked tails.",
+      "failure_reason": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_dyn, g_band_raw, g_mod_cap, g_mod_dyn, g_mod_raw). Every kernel MUST be 100% thread-safe and ree"
+    },
+    {
+      "candidate_id": "simd_03",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "summary": "Eliminates 5 of 6 temporary buffers via a static 64-byte-aligned scratch buffer, accelerates both 4th-order `hp4_sos` and 2nd-order `hp2_sos` IIR cascades with block-8 AVX-512F state-space matrix vectorization, fuses LFO synthesis, AVX2 integer prefix-sum drift, `hp2_sos`, single-instruction 64-bit `vpgatherdq` adjacent-pair gather, and f64 RMS accumulation into one streaming pass, and finishes with an AVX-512F FMA mix pass with masked tails.",
+      "failure_reason": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent cal"
+    },
+    {
+      "candidate_id": "refine_05",
+      "island": "island_avx512_fma",
+      "role": "microarch_optimizer",
+      "summary": "Fuses input finiteness validation into the 4th-order block-8 AVX-512 state-space IIR pass, replaces `valignq` Toeplitz shifts and `B*x` horizontal reductions with shared column-broadcast FMAs (cutting Port 5 shuffle pressure nearly in half), replaces 64-bit `vpgatherdq` in the fused LFO/drift/HP2 pass with a guarded single-load 16-float `vpermps` window lookup, and runs the final AVX-512 FMA mix backward for L2 cache locality.",
+      "failure_reason": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_scratch_cap_floats, g_scratch_aligned, g_scratch_raw). Every kernel MUST be 100% thread-safe and reentrant across concurrent cal"
+    },
+    {
+      "candidate_id": "micro_04",
+      "island": "island_cache_microarch",
+      "role": "cache_microarch_architect",
+      "summary": "Fused 3-pass Tiger Lake kernel combining 4x-unrolled AVX-512 finite-check/LFO reduction, K=4 AVX2/FMA block state-space biquad cascades (halving IIR recurrence latency to 2 cycles/sample) with 64-byte aligned persistent scratch, branchless padded 64-bit pair-gather interpolation, and 4x-unrolled AVX-512 FMA final mix.",
+      "failure_reason": "REJECTED by Reentrancy/Zone-1 Gate: Non-reentrant mutable global/static state is forbidden (.bss/.data/.common symbols found: g_band_static, g_band_cap, g_band_raw, g_band_dyn, g_mod_cap, g_mod_raw, g_mod_dyn). Every kernel MUST be 100% thread-safe and ree"
+    }
+  ],
+  "events": [
+    {
+      "ts": 1797274369.419,
+      "kind": "counterexample_added",
+      "id": "auto_len_0",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=0"
+    },
+    {
+      "ts": 1797274369.468,
+      "kind": "counterexample_added",
+      "id": "auto_len_1",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=1"
+    },
+    {
+      "ts": 1797274369.487,
+      "kind": "counterexample_added",
+      "id": "auto_len_2",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=2"
+    },
+    {
+      "ts": 1797274369.49,
+      "kind": "counterexample_added",
+      "id": "auto_len_3",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=3"
+    },
+    {
+      "ts": 1797274369.492,
+      "kind": "counterexample_added",
+      "id": "auto_len_7",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=7"
+    },
+    {
+      "ts": 1797274369.495,
+      "kind": "counterexample_added",
+      "id": "auto_len_8",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=8"
+    },
+    {
+      "ts": 1797274369.499,
+      "kind": "counterexample_added",
+      "id": "auto_len_15",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=15"
+    },
+    {
+      "ts": 1797274369.502,
+      "kind": "counterexample_added",
+      "id": "auto_len_16",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=16"
+    },
+    {
+      "ts": 1797274369.504,
+      "kind": "counterexample_added",
+      "id": "auto_len_17",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=17"
+    },
+    {
+      "ts": 1797274369.506,
+      "kind": "counterexample_added",
+      "id": "auto_len_31",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=31"
+    },
+    {
+      "ts": 1797274369.51,
+      "kind": "counterexample_added",
+      "id": "auto_len_32",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=32"
+    },
+    {
+      "ts": 1797274369.513,
+      "kind": "counterexample_added",
+      "id": "auto_len_33",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=33"
+    },
+    {
+      "ts": 1797274369.516,
+      "kind": "counterexample_added",
+      "id": "auto_len_63",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=63"
+    },
+    {
+      "ts": 1797274369.519,
+      "kind": "counterexample_added",
+      "id": "auto_len_64",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=64"
+    },
+    {
+      "ts": 1797274369.523,
+      "kind": "counterexample_added",
+      "id": "auto_len_65",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=65"
+    },
+    {
+      "ts": 1797274369.526,
+      "kind": "counterexample_added",
+      "id": "auto_len_129",
+      "source": "seed",
+      "desc": "Auto SIMD tail/edge length n=129"
+    },
+    {
+      "ts": 1797274369.53,
+      "kind": "counterexample_added",
+      "id": "auto_pat_zeros",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=zeros"
+    },
+    {
+      "ts": 1797274369.533,
+      "kind": "counterexample_added",
+      "id": "auto_pat_impulse",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=impulse"
+    },
+    {
+      "ts": 1797274369.537,
+      "kind": "counterexample_added",
+      "id": "auto_pat_fullscale_step",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=fullscale_step"
+    },
+    {
+      "ts": 1797274369.54,
+      "kind": "counterexample_added",
+      "id": "auto_pat_subnormal",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=subnormal"
+    },
+    {
+      "ts": 1797274369.544,
+      "kind": "counterexample_added",
+      "id": "auto_pat_harmonic",
+      "source": "seed",
+      "desc": "Auto numeric pathology pattern=harmonic"
+    },
+    {
+      "ts": 1797274369.549,
+      "kind": "counterexample_added",
+      "id": "zero_strength_bypass",
+      "source": "seed",
+      "desc": "strength=0.0 exact passthrough"
+    },
+    {
+      "ts": 1797274369.553,
+      "kind": "counterexample_added",
+      "id": "boundary_n100_no_hp2",
+      "source": "seed",
+      "desc": "n=100 skips hp2_sos drift filter"
+    },
+    {
+      "ts": 1797274369.557,
+      "kind": "counterexample_added",
+      "id": "boundary_n101_with_hp2",
+      "source": "seed",
+      "desc": "n=101 activates hp2_sos drift filter"
+    },
+    {
+      "ts": 1797274369.561,
+      "kind": "counterexample_added",
+      "id": "high_strength_clamp",
+      "source": "seed",
+      "desc": "Maximum vibrato strength=1.5 boundary gather clamping"
+    },
+    {
+      "ts": 1797274406.655,
+      "kind": "candidate_evaluated",
+      "id": "ss_01",
+      "parent_id": null,
+      "island": "single_shot",
+      "role": "single_shot_translator",
+      "valid": true,
+      "median_ms": 1.2389,
+      "scale_ms": 4.4123,
+      "scaling_ratio": 3.561465816450077,
+      "ymm": 25,
+      "zmm": 0
+    },
+    {
+      "ts": 1797274598.865,
+      "kind": "candidate_evaluated",
+      "id": "algo_02",
+      "parent_id": "ss_01",
+      "island": "island_algo_fusion",
+      "role": "algorithmic_fusion_architect",
+      "valid": true,
+      "median_ms": 0.33003571428571427,
+      "scale_ms": 1.675675,
+      "scaling_ratio": 5.077253543988746,
+      "ymm": 115,
+      "zmm": 92
+    },
+    {
+      "ts": 1797274612.603,
+      "kind": "candidate_evaluated",
+      "id": "simd_03",
+      "parent_id": "ss_01",
+      "island": "island_avx512_fma",
+      "role": "avx512_fma_architect",
+      "valid": true,
+      "median_ms": 0.17753157894736843,
+      "scale_ms": 0.85898,
+      "scaling_ratio": 4.838463134801814,
+      "ymm": 0,
+      "zmm": 19
+    },
+    {
+      "ts": 1797274640.305,
+      "kind": "candidate_evaluated",
+      "id": "micro_04",
+      "parent_id": "ss_01",
+      "island": "island_cache_microarch",
+      "role": "cache_microarch_architect",
+      "valid": true,
+      "median_ms": 0.30946666666666667,
+      "scale_ms": 1.44595,
+      "scaling_ratio": 4.67239336492891,
+      "ymm": 77,
+      "zmm": 78
+    },
+    {
+      "ts": 1797274817.57,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_1",
+      "source": "red_team",
+      "desc": "[NaN propagation in block path] Same overflow, but a2=-1. Y becomes +Inf without forming NaN. The scalar clamp handles Inf correctly, so the"
+    },
+    {
+      "ts": 1797274817.573,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_3",
+      "source": "red_team",
+      "desc": "[Marginally unstable, high-gain hp4 vs block-8 Toeplitz rounding] Pole at 1.05 with b0=100 keeps h[k] below 1e6, so the block path is taken."
+    },
+    {
+      "ts": 1797274817.577,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_5",
+      "source": "red_team",
+      "desc": "[Non-normalized a0 convention] a0=2 in both sections. The kernel divides every coefficient by a0. If the reference DF-IIT does not normalize"
+    },
+    {
+      "ts": 1797274817.581,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_6",
+      "source": "red_team",
+      "desc": "[f32 step rounding trap] step=(float)(2*441/44100)=0.0199999996f. In float, 50*step rounds to exactly 1.0f, giving bit=1. In double it is 0."
+    },
+    {
+      "ts": 1797274817.585,
+      "kind": "counterexample_added",
+      "id": "red_simd_03_7",
+      "source": "red_team",
+      "desc": "[n=1 degenerate case] max_idx=0, so i0 is always 0. Sentinel band[1]=band[0] is written into scratch. check_audio_finite uses a masked load "
+    },
+    {
+      "ts": 1797275068.416,
+      "kind": "candidate_evaluated",
+      "id": "refine_05",
+      "parent_id": "simd_03",
+      "island": "island_avx512_fma",
+      "role": "microarch_optimizer",
+      "valid": true,
+      "median_ms": 0.2169782608695652,
+      "scale_ms": 0.88342,
+      "scaling_ratio": 4.071467788798718,
+      "ymm": 0,
+      "zmm": 21
+    },
+    {
+      "ts": 1797275089.454,
+      "kind": "candidate_evaluated",
+      "id": "xover_06",
+      "parent_id": "simd_03",
+      "island": "crossover",
+      "role": "crossover_architect",
+      "valid": true,
+      "median_ms": 0.15581538461538463,
+      "scale_ms": 0.7874666666666666,
+      "scaling_ratio": 5.053844128488677,
+      "ymm": 0,
+      "zmm": 27
+    },
+    {
+      "ts": 1797275243.054,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_0",
+      "source": "red_team",
+      "desc": "n==0 early return must happen after all scalar and SOS guards and must touch no buffers. Valid params with an empty audio buffer: expect 0."
+    },
+    {
+      "ts": 1797275243.059,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_1",
+      "source": "red_team",
+      "desc": "n=1: max_idx=0, so idx is always clamped to 0 and band[1] sentinel = band[0]. The pass-3 tail mask is k=1. Must not read band[1] past scratc"
+    },
+    {
+      "ts": 1797275243.063,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_2",
+      "source": "red_team",
+      "desc": "n=2 full-scale step on the n<=100 scalar drift path. idx is clamped to n-1=1, so frac must be 0 and the read hits the band[2] sentinel."
+    },
+    {
+      "ts": 1797275243.068,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_3",
+      "source": "red_team",
+      "desc": "n=7 (<16) forces the scalar hp4 path (stable requires n>=16) and the 7-lane masked pass-3 tail. step=0.25 is exact, so bit flips land at i=4"
+    },
+    {
+      "ts": 1797275243.072,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_4",
+      "source": "red_team",
+      "desc": "n=15 subnormal f32 input (1e-38, 1e-45 denormals). The exp-mask finite check must not flag denormals, and the f64 filter with sq_orig ~1e-76"
+    },
+    {
+      "ts": 1797275243.076,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_5",
+      "source": "red_team",
+      "desc": "n=16 exactly: first case to enter the block-8 AVX-512 hp4 path, with zero scalar tail. Block state vS, Z/A/B matrices and total_ones reducti"
+    },
+    {
+      "ts": 1797275243.083,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_6",
+      "source": "red_team",
+      "desc": "n=17: SIMD hp4 block followed by a 1-sample scalar tail resumed from the stored vS state. A state handoff error shows up at index 16."
+    },
+    {
+      "ts": 1797275243.088,
+      "kind": "counterexample_added",
+      "id": "red_xover_06_7",
+      "source": "red_team",
+      "desc": "n=31 unit impulse at index 0. Checks h[] (impulse response) and the B matrix orientation (B[7-k]) in the block hp4. The tail of 15 exercises"
+    },
+    {
+      "ts": 1797277804.237,
+      "kind": "candidate_evaluated",
+      "id": "reent_07",
+      "parent_id": "xover_06",
+      "island": "crossover",
+      "role": "post_redteam_repair",
+      "valid": true,
+      "median_ms": 0.1594909090909091,
+      "scale_ms": 0.7658333333333334,
+      "scaling_ratio": 4.801736586107311,
+      "ymm": 0,
+      "zmm": 27
+    }
+  ],
+  "token_telemetry": {
+    "total_calls": 9,
+    "prompt_tokens": 97795,
+    "completion_tokens": 81743,
+    "reasoning_tokens": 0,
+    "total_tokens": 179538,
+    "prompt_chars": 254090,
+    "completion_chars": 195632,
+    "prompt_to_completion_ratio": 1.2,
+    "total_llm_latency_s": 1612.84,
+    "usage_sources": {
+      "estimated": 9
+    },
+    "wasted_tokens": 0,
+    "wasted_pct": 0.0,
+    "rework_tokens": 28191,
+    "rework_pct": 15.7,
+    "redteam_tokens": 43318,
+    "redteam_pct": 24.1,
+    "first_pass_valid_calls": 6,
+    "primary_synthesis_calls": 6,
+    "first_pass_valid_rate_pct": 100.0,
+    "redteam_calls": 2,
+    "redteam_break_calls": 0,
+    "champion_lineage_tokens": 127955,
+    "champion_lineage_pct": 71.3,
+    "gen1_best_ms": 0.33003571428571427,
+    "gen2_best_ms": null,
+    "gen3_best_ms": 0.1594909090909091,
+    "gen2_tokens": 63538,
+    "gen2_marginal_gain_x": null,
+    "speedup_vs_ss_per_10k_tokens": 0.433,
+    "speedup_vs_py_per_10k_tokens": 87.35,
+    "by_tier": {
+      "fast": {
+        "calls": 1,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "latency_s": 33.97,
+        "share_pct": 3.2
+      },
+      "frontier": {
+        "calls": 6,
+        "prompt_tokens": 66463,
+        "completion_tokens": 63964,
+        "reasoning_tokens": 0,
+        "total_tokens": 130427,
+        "latency_s": 1248.08,
+        "share_pct": 72.6
+      },
+      "redteam": {
+        "calls": 2,
+        "prompt_tokens": 27770,
+        "completion_tokens": 15548,
+        "reasoning_tokens": 0,
+        "total_tokens": 43318,
+        "latency_s": 330.79,
+        "share_pct": 24.1
+      }
+    },
+    "by_model": {
+      "Gemini 4 Neon (Low)": {
+        "calls": 1,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "latency_s": 33.97,
+        "share_pct": 3.2
+      },
+      "Gemini 4 Neon (Medium)": {
+        "calls": 6,
+        "prompt_tokens": 66463,
+        "completion_tokens": 63964,
+        "reasoning_tokens": 0,
+        "total_tokens": 130427,
+        "latency_s": 1248.08,
+        "share_pct": 72.6
+      },
+      "Claude Opus 5.5 (Medium)": {
+        "calls": 2,
+        "prompt_tokens": 27770,
+        "completion_tokens": 15548,
+        "reasoning_tokens": 0,
+        "total_tokens": 43318,
+        "latency_s": 330.79,
+        "share_pct": 24.1
+      }
+    },
+    "by_role": {
+      "single_shot_translator": {
+        "calls": 1,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "latency_s": 33.97,
+        "share_pct": 3.2
+      },
+      "algorithmic_fusion_architect": {
+        "calls": 1,
+        "prompt_tokens": 4133,
+        "completion_tokens": 7426,
+        "reasoning_tokens": 0,
+        "total_tokens": 11559,
+        "latency_s": 187.96,
+        "share_pct": 6.4
+      },
+      "avx512_fma_architect": {
+        "calls": 1,
+        "prompt_tokens": 4184,
+        "completion_tokens": 10714,
+        "reasoning_tokens": 0,
+        "total_tokens": 14898,
+        "latency_s": 203.51,
+        "share_pct": 8.3
+      },
+      "cache_microarch_architect": {
+        "calls": 1,
+        "prompt_tokens": 4094,
+        "completion_tokens": 8147,
+        "reasoning_tokens": 0,
+        "total_tokens": 12241,
+        "latency_s": 231.0,
+        "share_pct": 6.8
+      },
+      "red_team_breaker": {
+        "calls": 2,
+        "prompt_tokens": 27770,
+        "completion_tokens": 15548,
+        "reasoning_tokens": 0,
+        "total_tokens": 43318,
+        "latency_s": 330.79,
+        "share_pct": 24.1
+      },
+      "microarch_optimizer": {
+        "calls": 1,
+        "prompt_tokens": 16119,
+        "completion_tokens": 11664,
+        "reasoning_tokens": 0,
+        "total_tokens": 27783,
+        "latency_s": 245.87,
+        "share_pct": 15.5
+      },
+      "crossover_architect": {
+        "calls": 1,
+        "prompt_tokens": 22615,
+        "completion_tokens": 13140,
+        "reasoning_tokens": 0,
+        "total_tokens": 35755,
+        "latency_s": 267.09,
+        "share_pct": 19.9
+      },
+      "post_redteam_repair": {
+        "calls": 1,
+        "prompt_tokens": 15318,
+        "completion_tokens": 12873,
+        "reasoning_tokens": 0,
+        "total_tokens": 28191,
+        "latency_s": 112.64,
+        "share_pct": 15.7
+      }
+    },
+    "by_island": {
+      "single_shot": {
+        "calls": 1,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "latency_s": 33.97,
+        "share_pct": 3.2
+      },
+      "island_algo_fusion": {
+        "calls": 1,
+        "prompt_tokens": 4133,
+        "completion_tokens": 7426,
+        "reasoning_tokens": 0,
+        "total_tokens": 11559,
+        "latency_s": 187.96,
+        "share_pct": 6.4
+      },
+      "island_avx512_fma": {
+        "calls": 2,
+        "prompt_tokens": 20303,
+        "completion_tokens": 22378,
+        "reasoning_tokens": 0,
+        "total_tokens": 42681,
+        "latency_s": 449.38,
+        "share_pct": 23.8
+      },
+      "island_cache_microarch": {
+        "calls": 1,
+        "prompt_tokens": 4094,
+        "completion_tokens": 8147,
+        "reasoning_tokens": 0,
+        "total_tokens": 12241,
+        "latency_s": 231.0,
+        "share_pct": 6.8
+      },
+      "red_team:island_avx512_fma": {
+        "calls": 1,
+        "prompt_tokens": 12693,
+        "completion_tokens": 6475,
+        "reasoning_tokens": 0,
+        "total_tokens": 19168,
+        "latency_s": 177.23,
+        "share_pct": 10.7
+      },
+      "crossover": {
+        "calls": 2,
+        "prompt_tokens": 37933,
+        "completion_tokens": 26013,
+        "reasoning_tokens": 0,
+        "total_tokens": 63946,
+        "latency_s": 379.73,
+        "share_pct": 35.6
+      },
+      "red_team:crossover": {
+        "calls": 1,
+        "prompt_tokens": 15077,
+        "completion_tokens": 9073,
+        "reasoning_tokens": 0,
+        "total_tokens": 24150,
+        "latency_s": 153.56,
+        "share_pct": 13.5
+      }
+    },
+    "by_generation": {
+      "G0": {
+        "calls": 1,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "latency_s": 33.97,
+        "share_pct": 3.2
+      },
+      "G1": {
+        "calls": 4,
+        "prompt_tokens": 25104,
+        "completion_tokens": 32762,
+        "reasoning_tokens": 0,
+        "total_tokens": 57866,
+        "latency_s": 799.71,
+        "share_pct": 32.2
+      },
+      "G2": {
+        "calls": 3,
+        "prompt_tokens": 53811,
+        "completion_tokens": 33877,
+        "reasoning_tokens": 0,
+        "total_tokens": 87688,
+        "latency_s": 666.52,
+        "share_pct": 48.8
+      },
+      "G3": {
+        "calls": 1,
+        "prompt_tokens": 15318,
+        "completion_tokens": 12873,
+        "reasoning_tokens": 0,
+        "total_tokens": 28191,
+        "latency_s": 112.64,
+        "share_pct": 15.7
+      }
+    },
+    "calls": [
+      {
+        "call_id": 1,
+        "ts": 1797274404.738,
+        "tier": "fast",
+        "model_label": "Gemini 4 Neon (Low)",
+        "role": "single_shot_translator",
+        "island": "single_shot",
+        "generation": 0,
+        "candidate_id": "ss_01",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 33.965,
+        "prompt_tokens": 3562,
+        "completion_tokens": 2231,
+        "reasoning_tokens": 0,
+        "total_tokens": 5793,
+        "prompt_chars": 10280,
+        "completion_chars": 6106,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 2,
+        "ts": 1797274594.65,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "algorithmic_fusion_architect",
+        "island": "island_algo_fusion",
+        "generation": 1,
+        "candidate_id": "algo_02",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 187.962,
+        "prompt_tokens": 4133,
+        "completion_tokens": 7426,
+        "reasoning_tokens": 0,
+        "total_tokens": 11559,
+        "prompt_chars": 12111,
+        "completion_chars": 18617,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 3,
+        "ts": 1797274610.191,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "avx512_fma_architect",
+        "island": "island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 203.513,
+        "prompt_tokens": 4184,
+        "completion_tokens": 10714,
+        "reasoning_tokens": 0,
+        "total_tokens": 14898,
+        "prompt_chars": 12176,
+        "completion_chars": 26283,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 4,
+        "ts": 1797274637.682,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "cache_microarch_architect",
+        "island": "island_cache_microarch",
+        "generation": 1,
+        "candidate_id": "micro_04",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 231.005,
+        "prompt_tokens": 4094,
+        "completion_tokens": 8147,
+        "reasoning_tokens": 0,
+        "total_tokens": 12241,
+        "prompt_chars": 11923,
+        "completion_chars": 19931,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 5,
+        "ts": 1797274817.565,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:island_avx512_fma",
+        "generation": 1,
+        "candidate_id": "simd_03",
+        "outcome": "red_team_pass",
+        "ok": true,
+        "latency_s": 177.232,
+        "prompt_tokens": 12693,
+        "completion_tokens": 6475,
+        "reasoning_tokens": 0,
+        "total_tokens": 19168,
+        "prompt_chars": 31779,
+        "completion_chars": 14040,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 6,
+        "ts": 1797275065.781,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "microarch_optimizer",
+        "island": "island_avx512_fma",
+        "generation": 2,
+        "candidate_id": "refine_05",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 245.868,
+        "prompt_tokens": 16119,
+        "completion_tokens": 11664,
+        "reasoning_tokens": 0,
+        "total_tokens": 27783,
+        "prompt_chars": 41346,
+        "completion_chars": 28672,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 7,
+        "ts": 1797275087.011,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "crossover_architect",
+        "island": "crossover",
+        "generation": 2,
+        "candidate_id": "xover_06",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 267.093,
+        "prompt_tokens": 22615,
+        "completion_tokens": 13140,
+        "reasoning_tokens": 0,
+        "total_tokens": 35755,
+        "prompt_chars": 57188,
+        "completion_chars": 32752,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 8,
+        "ts": 1797275243.052,
+        "tier": "redteam",
+        "model_label": "Claude Opus 5.5 (Medium)",
+        "role": "red_team_breaker",
+        "island": "red_team:crossover",
+        "generation": 2,
+        "candidate_id": "xover_06",
+        "outcome": "red_team_pass",
+        "ok": true,
+        "latency_s": 153.559,
+        "prompt_tokens": 15077,
+        "completion_tokens": 9073,
+        "reasoning_tokens": 0,
+        "total_tokens": 24150,
+        "prompt_chars": 38125,
+        "completion_chars": 17387,
+        "usage_source": "estimated"
+      },
+      {
+        "call_id": 9,
+        "ts": 1797277800.214,
+        "tier": "frontier",
+        "model_label": "Gemini 4 Neon (Medium)",
+        "role": "post_redteam_repair",
+        "island": "crossover",
+        "generation": 3,
+        "candidate_id": "reent_07",
+        "outcome": "pass",
+        "ok": true,
+        "latency_s": 112.64,
+        "prompt_tokens": 15318,
+        "completion_tokens": 12873,
+        "reasoning_tokens": 0,
+        "total_tokens": 28191,
+        "prompt_chars": 39162,
+        "completion_chars": 31844,
+        "usage_source": "estimated"
+      }
+    ]
+  }
+}
