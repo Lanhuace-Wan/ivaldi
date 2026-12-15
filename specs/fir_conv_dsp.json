@@ -8,11 +8,14 @@
   "oracle_func": "fir_linear_pad_oracle",
   "semantics_doc": "Given input signal `x[0..n-1]` and FIR taps `h[0..n_taps-1]`, compute `y[i] = sum_{k=0..n_taps-1} h[k] * x_ext[i + (n_taps/2) - k]` in `double` (f64) precision and store `(float)acc` into `y[i]`. For out-of-bounds `p < 0`, `x_ext[p] = x[0] + p * slope`; for `p >= n`, `x_ext[p] = x[n-1] + (p - (n-1)) * slope`, where `slope = (n > 1) ? ((double)x[n-1] - (double)x[0]) / (double)(n - 1) : 0.0`. Notice the interior `i` where `i >= n_taps/2` and `i + n_taps/2 < n` needs ZERO boundary checks!",
   "params": [
-    {"name": "x",      "kind": "buffer", "dtype": "f32", "direction": "in",  "len_expr": "n",      "role": "audio"},
+    {"name": "x",      "kind": "buffer", "dtype": "f32", "direction": "in",  "len_expr": "n",      "role": "audio", "elem_min": -10.0, "elem_max": 10.0, "domain_check": "precondition"},
     {"name": "n",      "kind": "scalar", "dtype": "i32", "direction": "in",  "min_val": 0, "max_val": 2000000, "role": "length"},
-    {"name": "h",      "kind": "buffer", "dtype": "f32", "direction": "in",  "len_expr": "n_taps", "role": "coeff"},
+    {"name": "h",      "kind": "buffer", "dtype": "f32", "direction": "in",  "len_expr": "n_taps", "role": "coeff", "elem_min": -4.0, "elem_max": 4.0, "domain_check": "precondition"},
     {"name": "n_taps", "kind": "scalar", "dtype": "i32", "direction": "in",  "min_val": 1, "max_val": 512, "role": "length"},
     {"name": "y",      "kind": "buffer", "dtype": "f32", "direction": "out", "len_expr": "n",      "role": "audio"}
+  ],
+  "domain_constraints": [
+    {"expr": "n_taps >= 1 and n_taps <= 512", "enforcement": "deopt", "description": "Valid FIR tap count range"}
   ],
   "primary_workload": {"n": 22050, "n_taps": 63, "_patterns": {"x": "harmonic", "h": "harmonic"}},
   "scale_workload":   {"n": 88200, "n_taps": 63, "_patterns": {"x": "harmonic", "h": "harmonic"}},

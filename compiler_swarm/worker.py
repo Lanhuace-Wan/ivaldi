@@ -147,7 +147,7 @@ def run_verify(
         fn = spec.bind_dll(lib)
         cases = json.loads(cases_path.read_text(encoding="utf-8"))
 
-        # 1. Runtime Contract Guard tests (must return -1 DEOPT_FALLBACK without crashing or corrupting canaries)
+        # 1. Runtime Contract Guard tests (must return -1 DEOPT_FALLBACK without crashing, mutating outputs, or corrupting canaries)
         for label, bad_inputs in spec.guard_violation_cases():
             rc, bad_got = spec.call_dll(fn, bad_inputs)
             if bad_got.get("__canary_corrupted__"):
@@ -155,6 +155,12 @@ def run_verify(
                     "guard_passed": False,
                     "correctness_passed": False,
                     "failed_case": f"Contract Guard memory canary corrupted on {label}: {bad_got['__canary_corrupted__']}",
+                }
+            if bad_got.get("__deopt_mutated__"):
+                return {
+                    "guard_passed": False,
+                    "correctness_passed": False,
+                    "failed_case": f"Contract Guard output mutated on {label}: {bad_got['__deopt_mutated__']}",
                 }
             if rc != -1:
                 return {
@@ -173,6 +179,12 @@ def run_verify(
                     "failed_case": f"Case {case['id']} ({case['description']}): MEMORY CANARY CORRUPTION: {got['__canary_corrupted__']}",
                 }
             if isinstance(case["expected"], dict) and case["expected"].get("__deopt__"):
+                if got.get("__deopt_mutated__"):
+                    return {
+                        "guard_passed": True,
+                        "correctness_passed": False,
+                        "failed_case": f"Case {case['id']} ({case['description']}): DEOPT mutated outputs: {got['__deopt_mutated__']}",
+                    }
                 if rc != -1:
                     return {
                         "guard_passed": True,
@@ -194,6 +206,24 @@ def run_verify(
                     "guard_passed": True,
                     "correctness_passed": False,
                     "failed_case": f"Case {case['id']} ({case['description']}): {diff_msg}",
+                }
+
+        # 2b. Out-of-Domain Memory Safety Fuzz Gate (precondition bounds relax numerical accuracy, NEVER memory safety!)
+        for ood_label, ood_inputs in spec.out_of_domain_safety_cases():
+            if hasattr(spec, "kspec"):
+                from .auto_fuzzer import CanaryBufferPool
+
+                ood_pool = CanaryBufferPool(spec.kspec, ood_inputs, misalign=True)
+                _, ood_got = ood_pool.invoke(fn, check_canaries=True, check_deopt_immutability=False)
+            else:
+                _, ood_got = spec.call_dll(fn, ood_inputs)
+            if ood_got.get("__canary_corrupted__"):
+                return {
+                    "guard_passed": True,
+                    "correctness_passed": False,
+                    "failed_case": (
+                        f"Out-of-domain memory safety failure on `{ood_label}`: {ood_got['__canary_corrupted__']}"
+                    ),
                 }
 
         # 3. 4-Thread Concurrent Reentrancy Verification

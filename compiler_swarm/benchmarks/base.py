@@ -93,6 +93,15 @@ class BenchmarkSpec(ABC):
         """Compute throughput in `self.throughput_unit` for a payload."""
 
     @property
+    def compact_contract_spec(self) -> str:
+        """Compact contract omitting verbose optimization hints while preserving 100% of ABI & safety invariants."""
+        return self.contract_spec
+
+    def out_of_domain_safety_cases(self) -> list[tuple[str, dict[str, Any]]]:
+        """Optional out-of-precondition inputs tested strictly for memory/UBSan/canary safety (no crash/OOB)."""
+        return []
+
+    @property
     def extra_release_flags(self) -> list[str]:
         """Optional extra Clang flags (e.g. -fno-fast-math or -mfma -fno-math-errno)."""
         return []

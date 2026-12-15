@@ -83,9 +83,9 @@ def build_specs() -> None:
             "`O(n)` `sq_weighted` + `cs` heap allocations completely!"
         ),
         "params": [
-            {"name": "audio", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n", "role": "audio"},
+            {"name": "audio", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n", "role": "audio", "elem_min": -10.0, "elem_max": 10.0, "domain_check": "precondition"},
             {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 4000000, "role": "length"},
-            {"name": "sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "12", "role": "coeff"},
+            {"name": "sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "12", "role": "coeff", "elem_min": -16.0, "elem_max": 16.0, "domain_check": "precondition"},
             {"name": "block_samples", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 4, "max_val": 200000, "role": "dim"},
             {"name": "hop_samples", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 200000, "role": "dim"},
             {"name": "out_lufs", "kind": "scalar", "dtype": "f64", "direction": "out"},
@@ -180,9 +180,9 @@ def build_specs() -> None:
             "branch-free interior AVX-512F `vcvtps2pd` + `vfmadd231pd` vectorization and multi-output phase blocking!"
         ),
         "params": [
-            {"name": "x", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_in", "role": "audio"},
+            {"name": "x", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_in", "role": "audio", "elem_min": -10.0, "elem_max": 10.0, "domain_check": "precondition"},
             {"name": "n_in", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 2000000, "role": "length"},
-            {"name": "branches", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "up * branch_len", "role": "coeff"},
+            {"name": "branches", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "up * branch_len", "role": "coeff", "elem_min": -8.0, "elem_max": 8.0, "domain_check": "precondition"},
             {"name": "up", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 256, "role": "dim"},
             {"name": "down", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 256, "role": "dim"},
             {"name": "branch_len", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 512, "role": "dim"},
@@ -313,15 +313,15 @@ def build_specs() -> None:
             "(mantissa/exponent decomposition accurate to `< 1e-6`) in-register!"
         ),
         "params": [
-            {"name": "spec_re", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_frames * n_bins", "role": "audio"},
-            {"name": "spec_im", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_frames * n_bins", "role": "audio"},
+            {"name": "spec_re", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_frames * n_bins", "role": "audio", "elem_min": -2048.0, "elem_max": 2048.0, "domain_check": "precondition"},
+            {"name": "spec_im", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_frames * n_bins", "role": "audio", "elem_min": -2048.0, "elem_max": 2048.0, "domain_check": "precondition"},
             {"name": "n_frames", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 65536, "role": "length"},
             {"name": "n_bins", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 8192, "role": "dim"},
             {"name": "row_k_start", "kind": "buffer", "dtype": "i32", "direction": "in", "len_expr": "n_mels", "role": "index"},
             {"name": "row_offset", "kind": "buffer", "dtype": "i32", "direction": "in", "len_expr": "n_mels", "role": "index"},
             {"name": "row_len", "kind": "buffer", "dtype": "i32", "direction": "in", "len_expr": "n_mels", "role": "index"},
             {"name": "n_mels", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 1, "max_val": 512, "role": "dim"},
-            {"name": "weights", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_weights", "role": "coeff"},
+            {"name": "weights", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n_weights", "role": "coeff", "elem_min": 0.0, "elem_max": 8.0, "domain_check": "precondition"},
             {"name": "n_weights", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 262144, "role": "dim"},
             {"name": "mag_scale", "kind": "scalar", "dtype": "f32", "direction": "in", "min_val": 0.0, "max_val": 1000.0},
             {"name": "clip_val", "kind": "scalar", "dtype": "f32", "direction": "in", "min_val": 1e-12, "max_val": 10.0},
@@ -430,7 +430,7 @@ def build_specs() -> None:
         ),
         "params": [
             {"name": "x", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "n_knots", "role": "grid_inc"},
-            {"name": "y", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "n_knots", "role": "audio"},
+            {"name": "y", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "n_knots", "role": "audio", "elem_min": -128.0, "elem_max": 256.0, "domain_check": "precondition"},
             {"name": "n_knots", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 2, "max_val": 262144, "role": "dim"},
             {"name": "xq", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "n_query", "role": "grid_inc"},
             {"name": "n_query", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 2000000, "role": "length"},
@@ -527,13 +527,13 @@ def build_specs() -> None:
             "`out_audio[i] = (audio[i] - band[i]) + mod[i] * scale` into a single AVX-512 FMA pass (eliminating `complement[]`, `lfo[]`, and `drift[]` completely!)."
         ),
         "params": [
-            {"name": "audio", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n", "role": "audio"},
+            {"name": "audio", "kind": "buffer", "dtype": "f32", "direction": "in", "len_expr": "n", "role": "audio", "elem_min": -10.0, "elem_max": 10.0, "domain_check": "precondition"},
             {"name": "n", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 0, "max_val": 2000000, "role": "length"},
             {"name": "sample_rate", "kind": "scalar", "dtype": "i32", "direction": "in", "min_val": 8000, "max_val": 192000, "role": "dim"},
             {"name": "lfo_freq", "kind": "scalar", "dtype": "f64", "direction": "in", "min_val": 1.0, "max_val": 1000.0},
             {"name": "strength", "kind": "scalar", "dtype": "f64", "direction": "in", "min_val": 0.0, "max_val": 2.0},
-            {"name": "hp4_sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "12", "role": "coeff"},
-            {"name": "hp2_sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "6", "role": "coeff"},
+            {"name": "hp4_sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "12", "role": "coeff", "elem_min": -16.0, "elem_max": 16.0, "domain_check": "precondition"},
+            {"name": "hp2_sos", "kind": "buffer", "dtype": "f64", "direction": "in", "len_expr": "6", "role": "coeff", "elem_min": -16.0, "elem_max": 16.0, "domain_check": "precondition"},
             {"name": "out_audio", "kind": "buffer", "dtype": "f32", "direction": "out", "len_expr": "n", "role": "audio"},
         ],
         "primary_workload": {

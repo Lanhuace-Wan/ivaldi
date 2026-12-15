@@ -29,7 +29,10 @@
       "dtype": "f64",
       "direction": "in",
       "len_expr": "n_knots",
-      "role": "audio"
+      "role": "audio",
+      "elem_min": -128.0,
+      "elem_max": 256.0,
+      "domain_check": "precondition"
     },
     {
       "name": "n_knots",

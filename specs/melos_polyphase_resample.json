@@ -21,7 +21,10 @@
       "dtype": "f32",
       "direction": "in",
       "len_expr": "n_in",
-      "role": "audio"
+      "role": "audio",
+      "elem_min": -10.0,
+      "elem_max": 10.0,
+      "domain_check": "precondition"
     },
     {
       "name": "n_in",
@@ -38,7 +41,10 @@
       "dtype": "f32",
       "direction": "in",
       "len_expr": "up * branch_len",
-      "role": "coeff"
+      "role": "coeff",
+      "elem_min": -8.0,
+      "elem_max": 8.0,
+      "domain_check": "precondition"
     },
     {
       "name": "up",

@@ -23,10 +23,12 @@ from .auto_fuzzer import (
     CanaryBufferPool,
     build_auto_guard_cases,
     build_auto_seed_cases,
+    build_out_of_domain_safety_cases,
     materialize_workload,
 )
 from .benchmarks.base import BenchmarkSpec, IslandSpec
 from .blackboard import Counterexample
+from .domain_constraints import safe_eval_expr, validate_inputs_against_domain
 from .float_metrics import (
     compare_kernel_outputs,
     decode_typed_array,
@@ -88,7 +90,11 @@ class GenericBenchmarkAdapter(BenchmarkSpec):
 
     @property
     def contract_spec(self) -> str:
-        return self.kspec.render_contract_text()
+        return self.kspec.render_contract_text(compact=False)
+
+    @property
+    def compact_contract_spec(self) -> str:
+        return self.kspec.render_contract_text(compact=True)
 
     @property
     def island_specs(self) -> list[IslandSpec]:
@@ -105,8 +111,9 @@ class GenericBenchmarkAdapter(BenchmarkSpec):
                     role="algorithmic_fusion_architect",
                     tier="frontier",
                     guidance="""
-Mission: eliminate redundant passes, temporary heap allocations, backward-indexed loops, and scalar transcendentals!
+Mission: eliminate redundant passes, temporary heap allocations, backward-indexed loops, and scalar transcendentals in **100% ISA-portable C11**!
 - Transform data layout / coefficient ordering (e.g., reverse FIR taps once so inner dot products are forward contiguous, fuse multi-pass pipelines into single L1-resident streaming loops, hoist invariants).
+- Write clean, auto-vectorizable portable C11 (avoid raw unguarded `_mm512_*` intrinsics without `#ifdef` fallbacks) so this candidate compiles cleanly across `generic` (x86-64/ARM64), `x86-64-v3` (AVX2+FMA), AND `x86-64-v4` (AVX-512)!
 - Replace branch-heavy boundary checks inside the hot inner loop by splitting clean `prefix_boundary` / `fast_interior` / `suffix_boundary` regions!
 - Respect the exact floating-point accuracy policy (`all_finite`, `max_abs_err`, `rmse`, `pearson_corr`) and NEVER touch memory outside `[0, len - 1]`!
 """,
@@ -117,10 +124,10 @@ Mission: eliminate redundant passes, temporary heap allocations, backward-indexe
                     role="avx512_fma_architect",
                     tier="frontier",
                     guidance="""
-Mission: saturate Intel Tiger Lake **AVX-512F FMA (`vfmadd231ps` / `vfmadd231pd`)** and **AVX2** pipelines!
-- Vectorize across output samples OR inner dot-product taps (16x `float` or 8x `double` per `__m512`/`__m512d` register, 2x-4x unrolled with multiple independent FMA accumulators to hide 4-cycle FMA latency!).
-- Use explicit masked tail handling (`_mm512_mask_loadu_ps` / `_mm512_mask_storeu_ps`) or clean scalar tails so ZERO out-of-bounds memory reads/writes happen (64-byte pre/post canaries are enforced!).
-- For transcendental functions (`sin/cos/exp/log/sqrt`), consider vectorized minimax/Estrin polynomial approximations within the contract error budget (or exact `_mm512_sqrt_ps`!).
+Mission: saturate **AVX-512 (`x86-64-v4`)** and **AVX2+FMA (`x86-64-v3`)** SIMD pipelines with clean `#if defined(...)` multi-ISA portability!
+- Provide `#if defined(__AVX512F__) && defined(__AVX512DQ__) && defined(__AVX512BW__) && defined(__AVX512VL__)` (16x `float` / 8x `double` `__m512`, 2x-4x unrolled independent FMA accumulators), `#elif defined(__AVX2__) && defined(__FMA__)` (8x `float` / 4x `double` `__m256` FMA), and `#else` clean portable scalar C fallback!
+- Use explicit masked tail handling or clean scalar tails so ZERO out-of-bounds memory reads/writes happen (64-byte pre/post canaries are enforced!).
+- For transcendental functions (`sin/cos/exp/log/sqrt`), consider vectorized minimax/Estrin polynomial approximations within the contract error budget (or exact SIMD `sqrt`!).
 """,
                 ),
                 IslandSpec(
@@ -131,6 +138,7 @@ Mission: saturate Intel Tiger Lake **AVX-512F FMA (`vfmadd231ps` / `vfmadd231pd`
                     guidance="""
 Mission: co-design **L1D cache blocking / register tiling + multi-accumulator FMA + branch-free execution**!
 - Keep hot coefficient tables/state aligned to 64-byte cache lines (`__attribute__((aligned(64)))`) and compute 4 or 8 adjacent outputs simultaneously sharing loaded input vectors (register blocking cuts L1D load bandwidth by 4x!).
+- Guard any x86 intrinsics with `#if defined(__AVX512F__) ... #elif defined(__AVX2__) ... #else` so fallback ISA tiers remain buildable.
 - Watch carefully for denormals/subnormals, `n == 0` / tiny `n`, and exact `all_finite` safety!
 """,
                 ),
@@ -144,7 +152,7 @@ Mission: co-design **L1D cache blocking / register tiling + multi-accumulator FM
                 role="algorithmic_lifting_specialist",
                 tier="frontier",
                 guidance="""
-Mission: lift the Python reference to a strictly superior algorithmic complexity or compact data-structure representation (bit-parallelism, prefix/monotone bounds, algebraic factoring, zero-allocation single-pass fusion).
+Mission: lift the Python reference to a strictly superior algorithmic complexity or compact data-structure representation (bit-parallelism, prefix/monotone bounds, algebraic factoring, zero-allocation single-pass fusion) in 100% ISA-portable C11.
 """,
             ),
             IslandSpec(
@@ -153,7 +161,7 @@ Mission: lift the Python reference to a strictly superior algorithmic complexity
                 role="avx512_simd_architect",
                 tier="frontier",
                 guidance="""
-Mission: exploit Intel Tiger Lake AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ & BMI2 hardware instructions to process 8/16/32/64 elements per iteration with branchless masked accumulation and zero out-of-bounds canary violations.
+Mission: exploit x86-64-v4 (AVX-512F/BW/VL/DQ) & x86-64-v3 (AVX2/BMI2/POPCNT) hardware instructions (`#if defined(__AVX512F__) ... #elif defined(__AVX2__) ... #else` portable fallback) to process 8/16/32/64 elements per iteration with zero out-of-bounds canary violations.
 """,
             ),
             IslandSpec(
@@ -162,7 +170,7 @@ Mission: exploit Intel Tiger Lake AVX-512F/BW/VL/DQ/VBMI/VBMI2/VPOPCNTDQ & BMI2 
                 role="microarch_codesign_architect",
                 tier="frontier",
                 guidance="""
-Mission: combine algorithmic prefiltering / lookup tables / cache tiling with unrolled multi-accumulator SIMD or BMI2 port saturation to crush both primary and scaling workloads.
+Mission: combine algorithmic prefiltering / lookup tables / cache tiling with unrolled multi-accumulator SIMD or BMI2 port saturation (with `#ifdef` portable fallback) to crush both primary and scaling workloads.
 """,
             ),
         ]
@@ -173,17 +181,26 @@ Mission: combine algorithmic prefiltering / lookup tables / cache tiling with un
         buf_in = [f"{p.name} ({p.dtype}[{p.len_expr}])" for p in self.kspec.params if p.kind == "buffer" and p.direction in ("in", "inout")]
         fp_traps = (
             "- NaN/Inf generation from division by zero, `sqrt(<0)`, or overflow\n"
-            "- Subnormal/denormal numbers (`1e-38` f32 / `1e-308` f64) and catastrophic cancellation\n"
+            "- Subnormal/denormal numbers (`1e-38` f32 / `1e-308` f64) and catastrophic cancellation within valid domain bounds\n"
             "- Boundary/pad off-by-one at indices `0`, `1`, `n-2`, `n-1` and SIMD canary buffer overflow\n"
-            "- All-zero silence, unit impulse, full-scale `±1.0` alternating steps\n"
+            "- All-zero silence, unit impulse, full-scale alternating steps within domain bounds\n"
             if self.kspec.has_float_params()
             else "- Signed integer overflow, shift-by-width UB, signed vs unsigned comparison traps, high bytes `0x80..0xFF`\n"
         )
+        pre_lines = self.kspec.precondition_summary_lines()
+        dom_block = ""
+        if pre_lines:
+            dom_block = (
+                "\nIMPORTANT — Respect Input Value-Domain Preconditions (attack cases violating these preconditions "
+                "are automatically rejected by the validator; craft tricky cases INSIDE these bounds!):\n"
+                + "\n".join(f"- {pl}" for pl in pre_lines)
+                + "\n"
+            )
         return f"""
 Hunt for subtle bugs in THIS EXACT C implementation:
 {fp_traps}- Tail lengths not divisible by 8/16/32/64 (`0, 1, 2, 7, 15, 17, 31, 33, 65`)
 - Degenerate parameter combinations at domain boundaries
-
+{dom_block}
 Output ONLY a JSON array inside ```json ... ``` fences where each item has:
 - `"description"`: short trap description targeting a specific line/logic in the C code
 - Input scalar fields: {scalar_in}
@@ -191,6 +208,15 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
 """.strip()
 
     def run_python_oracle(self, inputs: dict[str, Any]) -> dict[str, Any]:
+        dom_res = validate_inputs_against_domain(
+            self.kspec,
+            inputs,
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        if not dom_res.ok and dom_res.violation_kind == "deopt":
+            return {"__deopt__": True}
+
         py_kwargs: dict[str, Any] = {}
         for p in self.kspec.params:
             if p.direction == "out":
@@ -243,6 +269,9 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
     def guard_violation_cases(self) -> list[tuple[str, dict[str, Any]]]:
         return build_auto_guard_cases(self.kspec)
 
+    def out_of_domain_safety_cases(self) -> list[tuple[str, dict[str, Any]]]:
+        return build_out_of_domain_safety_cases(self.kspec)
+
     def parse_red_team_case(self, item: dict[str, Any]) -> dict[str, Any] | None:
         scalars: dict[str, Any] = {}
         inputs: dict[str, Any] = {}
@@ -268,6 +297,15 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
                     return None
                 vals = [float(v) if DTYPE_INFO[p.dtype]["is_float"] else int(v) for v in raw_arr]
                 inputs[p.name] = {"len": expected_len, "b64": encode_typed_array(vals, p.dtype)}
+
+        dom_res = validate_inputs_against_domain(
+            self.kspec,
+            inputs,
+            decode_fn=decode_typed_array,
+            dtype_info=DTYPE_INFO,
+        )
+        if not dom_res.ok and dom_res.violation_kind == "precondition":
+            return None
         return inputs
 
     def prepare_benchmark_payloads(self, out_path: Path) -> tuple[dict[str, Any], float, float]:
@@ -289,12 +327,12 @@ Output ONLY a JSON array inside ```json ... ``` fences where each item has:
             "primary": {
                 "inputs": prim_in,
                 "expected": prim_exp,
-                "work_units": float(eval(self.kspec.throughput_work_expr, {"__builtins__": {}}, prim_scalars)),
+                "work_units": float(safe_eval_expr(self.kspec.throughput_work_expr, prim_scalars)),
             },
             "scale": {
                 "inputs": scale_in,
                 "expected": scale_exp,
-                "work_units": float(eval(self.kspec.throughput_work_expr, {"__builtins__": {}}, scale_scalars)),
+                "work_units": float(safe_eval_expr(self.kspec.throughput_work_expr, scale_scalars)),
             },
         }
         out_path.write_text(json.dumps(payload), encoding="utf-8")
