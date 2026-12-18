@@ -1051,6 +1051,7 @@ class LLVMIRTools:
     extract_exe: str
     as_exe: str | None = None
     dis_exe: str | None = None
+    mc_exe: str | None = None
     llvm_version: str = "unknown"
     llvm_major_minor: tuple[int, int] = (0, 0)
 
@@ -1151,8 +1152,10 @@ def _check_llvm_ir_dir(cand_dir: Path) -> LLVMIRTools | None:
         )
     as_p = cand_dir / f"llvm-as{exe_sfx}"
     dis_p = cand_dir / f"llvm-dis{exe_sfx}"
+    mc_p = cand_dir / f"llvm-mc{exe_sfx}"
     as_exe: str | None = None
     dis_exe: str | None = None
+    mc_exe: str | None = None
     if as_p.is_file():
         as_ver, as_mm = query_llvm_tool_version(str(as_p))
         if as_mm != opt_mm:
@@ -1163,6 +1166,11 @@ def _check_llvm_ir_dir(cand_dir: Path) -> LLVMIRTools | None:
         if dis_mm != opt_mm:
             raise RuntimeError(f"LLVM IR toolchain version mismatch in `{cand_dir}`: opt={opt_ver}, llvm-dis={dis_ver}")
         dis_exe = str(dis_p.resolve())
+    if mc_p.is_file():
+        mc_ver, mc_mm = query_llvm_tool_version(str(mc_p))
+        if mc_mm != opt_mm:
+            raise RuntimeError(f"LLVM IR toolchain version mismatch in `{cand_dir}`: opt={opt_ver}, llvm-mc={mc_ver}")
+        mc_exe = str(mc_p.resolve())
     return LLVMIRTools(
         bin_dir=cand_dir.resolve(),
         opt_exe=str(req["opt"].resolve()),
@@ -1171,6 +1179,7 @@ def _check_llvm_ir_dir(cand_dir: Path) -> LLVMIRTools | None:
         extract_exe=str(req["llvm-extract"].resolve()),
         as_exe=as_exe,
         dis_exe=dis_exe,
+        mc_exe=mc_exe,
         llvm_version=opt_ver,
         llvm_major_minor=opt_mm,
     )
