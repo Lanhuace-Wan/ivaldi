@@ -84,6 +84,12 @@ class Telemetry:
     asm_zmm_insns: int = 0
     asm_branch_insns: int = 0
     asm_snippet: str = ""
+    # LLVM IR middle-end & llvm-mca static microarchitecture telemetry (Route A/B/C)
+    opt_pipeline: str = ""
+    mca_ipc: float | None = None
+    mca_rthroughput: float | None = None
+    mca_spill_count: int = 0
+    mca_bottleneck_summary: str = ""
 
 
 @dataclass

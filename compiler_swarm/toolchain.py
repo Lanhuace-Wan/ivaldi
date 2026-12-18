@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -1031,3 +1032,258 @@ def _disassemble_symbol(
     xmm, ymm, zmm, branches = count_asm_telemetry(sym_insns, arch_family=arch)
     snippet = _extract_hot_asm_snippet(sym_insns, max_lines=38, arch_family=arch)
     return total, xmm, ymm, zmm, branches, snippet
+
+
+_LLVM_VER_RE = re.compile(r"LLVM version:?\s+(\d+)\.(\d+)(?:\.(\d+))?", re.IGNORECASE)
+_CLANG_VER_RE = re.compile(r"clang version\s+(\d+)\.(\d+)(?:\.(\d+))?", re.IGNORECASE)
+_LLC_DEFAULT_TRIPLE_RE = re.compile(r"Default target:\s*(\S+)", re.IGNORECASE)
+_LLC_HOST_CPU_RE = re.compile(r"Host CPU:\s*(\S+)", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class LLVMIRTools:
+    """Version-locked LLVM middle/back-end suite (`opt`, `llc`, `llvm-mca`, `llvm-extract`)."""
+
+    bin_dir: Path
+    opt_exe: str
+    llc_exe: str
+    mca_exe: str
+    extract_exe: str
+    as_exe: str | None = None
+    dis_exe: str | None = None
+    llvm_version: str = "unknown"
+    llvm_major_minor: tuple[int, int] = (0, 0)
+
+
+def query_llvm_tool_version(exe: str) -> tuple[str, tuple[int, int]]:
+    """Return `(version_string, (major, minor))` for an LLVM binary (`opt`, `llc`, `llvm-mca`, etc.)."""
+    proc = subprocess.run(
+        [exe, "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=10,
+        creationflags=_LOW_PRIO_FLAGS,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"Failed to query LLVM version from `{exe}`: {(proc.stderr or proc.stdout).strip()[:300]}")
+    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    m = _LLVM_VER_RE.search(combined)
+    if not m:
+        raise RuntimeError(f"Could not parse LLVM version from `{exe} --version`: {combined.strip()[:300]}")
+    major = int(m.group(1))
+    minor = int(m.group(2))
+    patch = m.group(3)
+    ver_str = f"{major}.{minor}.{patch}" if patch is not None else f"{major}.{minor}"
+    return ver_str, (major, minor)
+
+
+_HOST_INFO_CACHE: dict[str, tuple[str, str]] = {}
+
+
+def query_llvm_host_info(llc_exe: str) -> tuple[str, str]:
+    """Query concrete `(default_triple, host_cpu)` from `llc --version` (cached per `llc_exe`)."""
+    cached = _HOST_INFO_CACHE.get(llc_exe)
+    if cached is not None:
+        return cached
+    proc = subprocess.run(
+        [llc_exe, "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=10,
+        creationflags=_LOW_PRIO_FLAGS,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"Failed to query host info from `{llc_exe}`: {(proc.stderr or proc.stdout).strip()[:300]}")
+    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    tm = _LLC_DEFAULT_TRIPLE_RE.search(combined)
+    cm = _LLC_HOST_CPU_RE.search(combined)
+    info = (tm.group(1).strip() if tm else ""), (cm.group(1).strip() if cm else "")
+    _HOST_INFO_CACHE[llc_exe] = info
+    return info
+
+
+def query_clang_llvm_major(clang_exe: str) -> int | None:
+    """Return the Clang major version integer if parseable from `clang --version`, else `None`."""
+    try:
+        proc = subprocess.run(
+            [clang_exe, "--version"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+            creationflags=_LOW_PRIO_FLAGS,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if proc.returncode != 0:
+        return None
+    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    m = _CLANG_VER_RE.search(combined)
+    return int(m.group(1)) if m else None
+
+
+def _check_llvm_ir_dir(cand_dir: Path) -> LLVMIRTools | None:
+    if not cand_dir.is_dir():
+        return None
+    exe_sfx = ".exe" if sys.platform == "win32" else ""
+    req = {
+        "opt": cand_dir / f"opt{exe_sfx}",
+        "llc": cand_dir / f"llc{exe_sfx}",
+        "llvm-mca": cand_dir / f"llvm-mca{exe_sfx}",
+        "llvm-extract": cand_dir / f"llvm-extract{exe_sfx}",
+    }
+    if any(not p.is_file() for p in req.values()):
+        return None
+    opt_ver, opt_mm = query_llvm_tool_version(str(req["opt"]))
+    llc_ver, llc_mm = query_llvm_tool_version(str(req["llc"]))
+    mca_ver, mca_mm = query_llvm_tool_version(str(req["llvm-mca"]))
+    ext_ver, ext_mm = query_llvm_tool_version(str(req["llvm-extract"]))
+    if len({opt_mm, llc_mm, mca_mm, ext_mm}) != 1:
+        raise RuntimeError(
+            f"LLVM IR toolchain version mismatch in `{cand_dir}`: "
+            f"opt={opt_ver}, llc={llc_ver}, llvm-mca={mca_ver}, llvm-extract={ext_ver}. "
+            "Refusing mixed-version middle/back-end."
+        )
+    as_p = cand_dir / f"llvm-as{exe_sfx}"
+    dis_p = cand_dir / f"llvm-dis{exe_sfx}"
+    as_exe: str | None = None
+    dis_exe: str | None = None
+    if as_p.is_file():
+        as_ver, as_mm = query_llvm_tool_version(str(as_p))
+        if as_mm != opt_mm:
+            raise RuntimeError(f"LLVM IR toolchain version mismatch in `{cand_dir}`: opt={opt_ver}, llvm-as={as_ver}")
+        as_exe = str(as_p.resolve())
+    if dis_p.is_file():
+        dis_ver, dis_mm = query_llvm_tool_version(str(dis_p))
+        if dis_mm != opt_mm:
+            raise RuntimeError(f"LLVM IR toolchain version mismatch in `{cand_dir}`: opt={opt_ver}, llvm-dis={dis_ver}")
+        dis_exe = str(dis_p.resolve())
+    return LLVMIRTools(
+        bin_dir=cand_dir.resolve(),
+        opt_exe=str(req["opt"].resolve()),
+        llc_exe=str(req["llc"].resolve()),
+        mca_exe=str(req["llvm-mca"].resolve()),
+        extract_exe=str(req["llvm-extract"].resolve()),
+        as_exe=as_exe,
+        dis_exe=dis_exe,
+        llvm_version=opt_ver,
+        llvm_major_minor=opt_mm,
+    )
+
+
+def resolve_llvm_ir_tools(*, llvm_bin_dir: Path | str | None = None) -> LLVMIRTools:
+    """Locate a complete, version-locked LLVM middle/back-end suite (`opt`, `llc`, `llvm-mca`, `llvm-extract`).
+
+    Fail-closed if `llvm_bin_dir` or `IVALDI_LLVM_BIN` is explicitly set to an incomplete or mismatched directory.
+    """
+    if llvm_bin_dir is not None:
+        raw = str(llvm_bin_dir).strip()
+        if not raw:
+            raise ValueError("Explicit `llvm_bin_dir` must be a non-empty directory path")
+        p = Path(raw).resolve()
+        tools = _check_llvm_ir_dir(p)
+        if tools is None:
+            raise FileNotFoundError(
+                f"Explicit `llvm_bin_dir` `{p}` is missing one or more required tools "
+                "(`opt`, `llc`, `llvm-mca`, `llvm-extract`)."
+            )
+        return tools
+
+    env_dir = os.environ.get("IVALDI_LLVM_BIN", "").strip()
+    if env_dir:
+        p = Path(env_dir).resolve()
+        tools = _check_llvm_ir_dir(p)
+        if tools is None:
+            raise FileNotFoundError(
+                f"Environment variable `IVALDI_LLVM_BIN={env_dir}` points to an incomplete LLVM directory "
+                "(requires `opt`, `llc`, `llvm-mca`, `llvm-extract`)."
+            )
+        return tools
+
+    candidates: list[Path] = []
+    which_opt = shutil.which("opt")
+    if which_opt:
+        candidates.append(Path(which_opt).resolve().parent)
+
+    if sys.platform == "win32":
+        candidates.extend(
+            [
+                Path(r"C:\msys64\ucrt64\bin"),
+                Path(r"C:\msys64\clang64\bin"),
+                Path(r"C:\Program Files\LLVM\bin"),
+            ]
+        )
+    else:
+        # Include versioned Linux `/usr/lib/llvm-*/bin` and macOS Homebrew `llvm@*/bin` in descending version order
+        versioned_dirs: list[Path] = []
+        for parent, pat in (
+            (Path("/usr/lib"), "llvm-*"),
+            (Path("/opt/homebrew/opt"), "llvm@*"),
+            (Path("/usr/local/opt"), "llvm@*"),
+        ):
+            if parent.is_dir():
+                for child in parent.glob(pat):
+                    bdir = child / "bin"
+                    if bdir.is_dir():
+                        versioned_dirs.append(bdir)
+        versioned_dirs.sort(key=lambda d: _version_sort_key(d.parent.name), reverse=True)
+        candidates.extend(
+            [
+                Path("/opt/homebrew/opt/llvm/bin"),
+                Path("/usr/local/opt/llvm/bin"),
+                *versioned_dirs,
+                Path("/usr/bin"),
+            ]
+        )
+
+    seen: set[str] = set()
+    skip_reasons: list[str] = []
+    for cand in candidates:
+        key = str(cand).lower() if sys.platform == "win32" else str(cand)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            tools = _check_llvm_ir_dir(cand)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as exc:
+            skip_reasons.append(f"{cand}: {exc}")
+            continue
+        if tools is not None:
+            return tools
+
+    detail = f" Skipped candidates: {'; '.join(skip_reasons[:4])}" if skip_reasons else ""
+    raise FileNotFoundError(
+        "Complete LLVM IR toolchain (`opt`, `llc`, `llvm-mca`, `llvm-extract`) not found. "
+        "Install LLVM (e.g. MSYS2 `mingw-w64-ucrt-x86_64-llvm` on Windows, `apt install llvm` on Linux, "
+        "`brew install llvm` on macOS) or set `IVALDI_LLVM_BIN`." + detail
+    )
+
+
+def resolve_rustc_tool() -> tuple[str, str]:
+    """Return `(rustc_executable, llvm_version_str)` if `rustc` is installed."""
+    exe = shutil.which("rustc")
+    if not exe:
+        cand = Path.home() / ".cargo" / "bin" / ("rustc.exe" if sys.platform == "win32" else "rustc")
+        if cand.is_file():
+            exe = str(cand)
+    if not exe:
+        raise FileNotFoundError("`rustc` not found on PATH or `~/.cargo/bin`.")
+    proc = subprocess.run(
+        [exe, "--version", "--verbose"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=10,
+        creationflags=_LOW_PRIO_FLAGS,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"Failed to query rustc version: {(proc.stderr or proc.stdout).strip()[:300]}")
+    m = _LLVM_VER_RE.search(proc.stdout or "")
+    llvm_ver = f"{m.group(1)}.{m.group(2)}" + (f".{m.group(3)}" if m.group(3) else "") if m else "unknown"
+    return str(Path(exe).resolve()), llvm_ver
